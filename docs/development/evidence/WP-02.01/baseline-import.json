@@ -1,0 +1,74 @@
+[
+  {
+    "path": "docs/product/Travel-Planner-Design-System-v0.1.pdf",
+    "sha256": "a1d752600590c814da6cee2e2f3b30afd5a54b40255a666491c26925150b4ed1"
+  },
+  {
+    "path": "docs/product/Travel-Planner-Design-Tokens-v0.1.json",
+    "sha256": "954c406e3657aa97d19868b550cd3e093320f6ad5967e0d69ff5887c09daca23"
+  },
+  {
+    "path": "docs/product/Travel-Planner-High-Fidelity-v0.1.html",
+    "sha256": "1143a1c0777c6d0d9392a80f75408064543df6ae682813501dff4aa290958858"
+  },
+  {
+    "path": "docs/product/Travel-Planner-IA-User-Flow-v0.1.md",
+    "sha256": "38245dea196ff7f15c3336fbf1ba3b7947eed7bafac2b80af88cc2939d9e5692"
+  },
+  {
+    "path": "docs/product/Travel-Planner-Wireframe-v0.1.html",
+    "sha256": "701e10e2f93afdd532fc91d2ea2650b26b728de0222faa28be085f838439c7a4"
+  },
+  {
+    "path": "docs/product/PRD-Travel-Planner-v0.2.md",
+    "sha256": "560329722397f27ecfa21e8039423af7197b124347c10fa3efe297bdc9d126c6"
+  },
+  {
+    "path": "docs/technical/Travel-Planner-API-Specification-v0.1.md",
+    "sha256": "cd45add991d734ae2393344d8577b1f45fe664b9d0ea2fad97e1c09c95d8c1b7"
+  },
+  {
+    "path": "docs/technical/Travel-Planner-Database-Design-v0.1.md",
+    "sha256": "6011caeb664b2db1a32e6a37f9a23b5a43afc2fda5d06c4454107d1b406afa33"
+  },
+  {
+    "path": "docs/technical/Travel-Planner-ERD-v0.1.png",
+    "sha256": "20e615297620a9fc9492c8296b6d0e60b8a926b15115ef7425c627dca759f27e"
+  },
+  {
+    "path": "docs/technical/Travel-Planner-Itinerary-Engine-Fixtures-v0.1.json",
+    "sha256": "4a876eb4d273ecca166ea9bad093ecf84a48799c2281e7216c18c81e3ed5dbc1"
+  },
+  {
+    "path": "docs/technical/Travel-Planner-Itinerary-Engine-Specification-v0.1.md",
+    "sha256": "16c6f8c144855c591b58918e272a5d4114c8e9197a4adb654e8cd03a74b48d23"
+  },
+  {
+    "path": "docs/technical/Travel-Planner-OpenAPI-v0.1.yaml",
+    "sha256": "a73c45df1027f289597bcf413cdec37dca4129d2c847ffa1a63127fb6ec15e93"
+  },
+  {
+    "path": "docs/technical/Travel-Planner-System-Architecture-v0.1.md",
+    "sha256": "563f7972c0191a9ea5fd567a4d55d871a46cda85b1194e2cef00376a7ebc35b1"
+  },
+  {
+    "path": "docs/technical/Travel-Planner-TDD-v0.1.md",
+    "sha256": "145eaa3e17d81f63d99630bbba38eaa3ab1144cbbe2f521576c0187106e3d576"
+  },
+  {
+    "path": "docs/development/Travel-Planner-Development-Backlog-v0.1.json",
+    "sha256": "651e69424da802c98d23fb97f116f6ec082ba096ef4867a3036e404bea1ed559"
+  },
+  {
+    "path": "docs/development/Travel-Planner-Development-Backlog-v0.1.md",
+    "sha256": "6631de275e94895525f8d587230d7bff582b81b23d7bf465c7b312e0179c80be"
+  },
+  {
+    "path": "docs/development/Travel-Planner-Development-Workflow-v0.1.md",
+    "sha256": "0b41d524f3902caeae93886e3526b4d126a07d9d95aec72f3532a8f97fbaeaa6"
+  },
+  {
+    "path": "AGENTS.md",
+    "sha256": "0eab0536b7acc83edafeb57d18c94444e8e015bdf58714bbb36885782fc22204"
+  }
+]

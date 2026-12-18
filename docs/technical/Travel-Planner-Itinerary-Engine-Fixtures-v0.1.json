@@ -1,0 +1,617 @@
+{
+  "fixtureVersion": 1,
+  "purpose": "Synthetic, contract-level test design only; not live hours, routes or production seed. Case overrides are descriptive, not executable JSON Patch.",
+  "baseline": {
+    "api": {
+      "request": {
+        "intent": "generate",
+        "input": {
+          "schemaVersion": 1,
+          "regionId": "10000000-0000-4000-8000-000000000001",
+          "mode": "manual",
+          "days": 3,
+          "startDate": null,
+          "transport": "car",
+          "pace": "relaxed",
+          "dailyStartMinute": 540,
+          "dailyEndMinute": 1200,
+          "startPoint": {
+            "kind": "venue",
+            "venueId": "30000000-0000-4000-8000-000000000001",
+            "label": "Kuta — fixture"
+          },
+          "endPoint": {
+            "kind": "venue",
+            "venueId": "30000000-0000-4000-8000-000000000001",
+            "label": "Kuta — fixture"
+          },
+          "selections": [
+            {
+              "destinationId": "20000000-0000-4000-8000-000000000001",
+              "required": true,
+              "priority": 1
+            },
+            {
+              "destinationId": "20000000-0000-4000-8000-000000000002",
+              "required": true,
+              "priority": 2
+            },
+            {
+              "destinationId": "20000000-0000-4000-8000-000000000003",
+              "required": true,
+              "priority": 3
+            }
+          ],
+          "requiredIds": [],
+          "interests": [],
+          "locks": [],
+          "excludedIds": []
+        },
+        "cloudContext": null,
+        "edit": null
+      },
+      "queued": {
+        "id": "50000000-0000-4000-8000-000000000001",
+        "status": "queued",
+        "stage": null,
+        "createdAt": "2026-12-18T09:00:00Z",
+        "expiresAt": "2026-12-18T10:00:00Z",
+        "pollAfterMs": 1500,
+        "cancelRequested": false,
+        "result": null,
+        "errorCode": null,
+        "cloudContext": null
+      },
+      "ready": {
+        "id": "50000000-0000-4000-8000-000000000001",
+        "status": "ready",
+        "stage": null,
+        "createdAt": "2026-12-18T09:00:00Z",
+        "expiresAt": "2026-12-18T10:00:00Z",
+        "pollAfterMs": null,
+        "cancelRequested": false,
+        "result": {
+          "schemaVersion": 1,
+          "engineVersion": "fixture-v1",
+          "status": "ready",
+          "input": {
+            "schemaVersion": 1,
+            "regionId": "10000000-0000-4000-8000-000000000001",
+            "mode": "manual",
+            "days": 3,
+            "startDate": null,
+            "transport": "car",
+            "pace": "relaxed",
+            "dailyStartMinute": 540,
+            "dailyEndMinute": 1200,
+            "startPoint": {
+              "kind": "venue",
+              "venueId": "30000000-0000-4000-8000-000000000001",
+              "label": "Kuta — fixture"
+            },
+            "endPoint": {
+              "kind": "venue",
+              "venueId": "30000000-0000-4000-8000-000000000001",
+              "label": "Kuta — fixture"
+            },
+            "selections": [
+              {
+                "destinationId": "20000000-0000-4000-8000-000000000001",
+                "required": true,
+                "priority": 1
+              },
+              {
+                "destinationId": "20000000-0000-4000-8000-000000000002",
+                "required": true,
+                "priority": 2
+              },
+              {
+                "destinationId": "20000000-0000-4000-8000-000000000003",
+                "required": true,
+                "priority": 3
+              }
+            ],
+            "requiredIds": [],
+            "interests": [],
+            "locks": [],
+            "excludedIds": []
+          },
+          "timeZone": "Asia/Makassar",
+          "candidates": [
+            {
+              "destinationId": "20000000-0000-4000-8000-000000000001",
+              "name": "Tanah Lot",
+              "origin": "explicit",
+              "required": true,
+              "reasonCodes": [
+                "USER_SELECTED"
+              ],
+              "visitMinutes": 120
+            },
+            {
+              "destinationId": "20000000-0000-4000-8000-000000000002",
+              "name": "Pura Uluwatu",
+              "origin": "explicit",
+              "required": true,
+              "reasonCodes": [
+                "USER_SELECTED"
+              ],
+              "visitMinutes": 90
+            },
+            {
+              "destinationId": "20000000-0000-4000-8000-000000000003",
+              "name": "Tari Kecak Uluwatu",
+              "origin": "explicit",
+              "required": true,
+              "reasonCodes": [
+                "USER_SELECTED"
+              ],
+              "visitMinutes": 60
+            }
+          ],
+          "days": [
+            {
+              "dayIndex": 1,
+              "localDate": null,
+              "startMinute": 540,
+              "endMinute": 1200,
+              "status": "planned",
+              "items": [
+                {
+                  "destinationId": "20000000-0000-4000-8000-000000000001",
+                  "sequenceNo": 1,
+                  "startMinute": 960,
+                  "visitMinutes": 120,
+                  "locked": false,
+                  "scheduleStatus": "estimated"
+                }
+              ]
+            },
+            {
+              "dayIndex": 2,
+              "localDate": null,
+              "startMinute": 540,
+              "endMinute": 1200,
+              "status": "planned",
+              "items": [
+                {
+                  "destinationId": "20000000-0000-4000-8000-000000000002",
+                  "sequenceNo": 1,
+                  "startMinute": 900,
+                  "visitMinutes": 90,
+                  "locked": false,
+                  "scheduleStatus": "estimated"
+                },
+                {
+                  "destinationId": "20000000-0000-4000-8000-000000000003",
+                  "sequenceNo": 2,
+                  "startMinute": 1080,
+                  "visitMinutes": 60,
+                  "locked": false,
+                  "scheduleStatus": "estimated"
+                }
+              ]
+            },
+            {
+              "dayIndex": 3,
+              "localDate": null,
+              "startMinute": 540,
+              "endMinute": 1200,
+              "status": "flexible",
+              "items": []
+            }
+          ],
+          "unplaced": [],
+          "warnings": [
+            {
+              "code": "FIXTURE_ONLY",
+              "severity": "info",
+              "affectedIds": [],
+              "message": "Jadwal sintetis untuk pengujian; bukan jam operasional atau rute aktual.",
+              "suggestedAction": null
+            }
+          ],
+          "dataMode": "fixture",
+          "routeValidation": "fixture_only"
+        },
+        "errorCode": null,
+        "cloudContext": null
+      }
+    },
+    "catalog": [
+      {
+        "destinationId": "20000000-0000-4000-8000-000000000001",
+        "name": "Tanah Lot",
+        "venue": "TANAH",
+        "visitMinutes": 120,
+        "window": [
+          960,
+          1080
+        ],
+        "category": "culture",
+        "scheduleKind": "recurring_fixture"
+      },
+      {
+        "destinationId": "20000000-0000-4000-8000-000000000002",
+        "name": "Pura Uluwatu",
+        "venue": "ULU",
+        "visitMinutes": 90,
+        "window": [
+          900,
+          990
+        ],
+        "category": "culture",
+        "scheduleKind": "recurring_fixture"
+      },
+      {
+        "destinationId": "20000000-0000-4000-8000-000000000003",
+        "name": "Tari Kecak Uluwatu",
+        "venue": "ULU",
+        "visitMinutes": 60,
+        "window": [
+          1080,
+          1140
+        ],
+        "category": "culture",
+        "scheduleKind": "fixed_fixture",
+        "checkInMinutes": 15
+      }
+    ],
+    "originVenueId": "30000000-0000-4000-8000-000000000001",
+    "timeZone": "Asia/Makassar",
+    "config": {
+      "dailyStartMinute": 540,
+      "dailyEndMinute": 1200,
+      "roadBufferMinutes": 10,
+      "sameVenueTransferMinutes": 5,
+      "lunchReserveMinutes": 45,
+      "lunchWindow": [
+        690,
+        870
+      ],
+      "matrixElementCapProposal": 64,
+      "maxInsertEvaluations": 8000,
+      "maxLocalEvaluations": 2000
+    },
+    "directedRoadMinutes": {
+      "START": {
+        "START": 0,
+        "TANAH": 45,
+        "ULU": 35
+      },
+      "TANAH": {
+        "START": 40,
+        "TANAH": 0,
+        "ULU": 80
+      },
+      "ULU": {
+        "START": 40,
+        "TANAH": 85,
+        "ULU": 0
+      }
+    },
+    "internalReferenceDays": [
+      {
+        "dayIndex": 1,
+        "segments": [
+          {
+            "kind": "meal",
+            "startMinute": 720,
+            "endMinute": 765,
+            "venue": "START"
+          },
+          {
+            "kind": "road",
+            "startMinute": 905,
+            "endMinute": 950,
+            "fromVenue": "START",
+            "toVenue": "TANAH"
+          },
+          {
+            "kind": "road_buffer",
+            "startMinute": 950,
+            "endMinute": 960,
+            "venue": "TANAH"
+          },
+          {
+            "kind": "visit",
+            "startMinute": 960,
+            "endMinute": 1080,
+            "destinationId": "20000000-0000-4000-8000-000000000001",
+            "venue": "TANAH"
+          },
+          {
+            "kind": "road",
+            "startMinute": 1080,
+            "endMinute": 1120,
+            "fromVenue": "TANAH",
+            "toVenue": "START"
+          },
+          {
+            "kind": "road_buffer",
+            "startMinute": 1120,
+            "endMinute": 1130,
+            "venue": "START"
+          }
+        ],
+        "returnMinute": 1130
+      },
+      {
+        "dayIndex": 2,
+        "segments": [
+          {
+            "kind": "meal",
+            "startMinute": 720,
+            "endMinute": 765,
+            "venue": "START"
+          },
+          {
+            "kind": "road",
+            "startMinute": 855,
+            "endMinute": 890,
+            "fromVenue": "START",
+            "toVenue": "ULU"
+          },
+          {
+            "kind": "road_buffer",
+            "startMinute": 890,
+            "endMinute": 900,
+            "venue": "ULU"
+          },
+          {
+            "kind": "visit",
+            "startMinute": 900,
+            "endMinute": 990,
+            "destinationId": "20000000-0000-4000-8000-000000000002",
+            "venue": "ULU"
+          },
+          {
+            "kind": "venue_transfer",
+            "startMinute": 990,
+            "endMinute": 995,
+            "venue": "ULU"
+          },
+          {
+            "kind": "wait",
+            "startMinute": 995,
+            "endMinute": 1065,
+            "venue": "ULU"
+          },
+          {
+            "kind": "check_in",
+            "startMinute": 1065,
+            "endMinute": 1080,
+            "venue": "ULU",
+            "destinationId": "20000000-0000-4000-8000-000000000003"
+          },
+          {
+            "kind": "visit",
+            "startMinute": 1080,
+            "endMinute": 1140,
+            "destinationId": "20000000-0000-4000-8000-000000000003",
+            "venue": "ULU"
+          },
+          {
+            "kind": "road",
+            "startMinute": 1140,
+            "endMinute": 1180,
+            "fromVenue": "ULU",
+            "toVenue": "START"
+          },
+          {
+            "kind": "road_buffer",
+            "startMinute": 1180,
+            "endMinute": 1190,
+            "venue": "START"
+          }
+        ],
+        "returnMinute": 1190
+      },
+      {
+        "dayIndex": 3,
+        "segments": [],
+        "returnMinute": null
+      }
+    ],
+    "expectedTotalsMinutes": {
+      "visit": 270,
+      "road": 160,
+      "road_buffer": 40,
+      "venue_transfer": 5,
+      "meal": 90,
+      "check_in": 15
+    }
+  },
+  "caseSpecs": [
+    {
+      "id": "ENG-01",
+      "scenario": "Baseline manual 3 days",
+      "expectedInvariant": "all three once; U/K grouping feasible; free day; no extras",
+      "executionStatus": "not_run"
+    },
+    {
+      "id": "ENG-02",
+      "scenario": "Auto culture, no explicit",
+      "expectedInvariant": "only known catalog candidates, match reasons",
+      "executionStatus": "not_run"
+    },
+    {
+      "id": "ENG-03",
+      "scenario": "required/excluded overlap",
+      "expectedInvariant": "422, preserve draft",
+      "executionStatus": "not_run"
+    },
+    {
+      "id": "ENG-04",
+      "scenario": "duplicate selection",
+      "expectedInvariant": "422",
+      "executionStatus": "not_run"
+    },
+    {
+      "id": "ENG-05",
+      "scenario": "1 day conflicting T/U windows",
+      "expectedInvariant": "explicit unplaced, no overlap",
+      "executionStatus": "not_run"
+    },
+    {
+      "id": "ENG-06",
+      "scenario": "T locked day1 16:00",
+      "expectedInvariant": "exact if scheduled, never move",
+      "executionStatus": "not_run"
+    },
+    {
+      "id": "ENG-07",
+      "scenario": "T/U conflicting same-day locks",
+      "expectedInvariant": "blocking warning, no forced overlap/accept",
+      "executionStatus": "not_run"
+    },
+    {
+      "id": "ENG-08",
+      "scenario": "K event slot unknown",
+      "expectedInvariant": "K unplaced, no guessed slot",
+      "executionStatus": "not_run"
+    },
+    {
+      "id": "ENG-09",
+      "scenario": "T closed all days",
+      "expectedInvariant": "T unplaced CLOSED_WINDOW",
+      "executionStatus": "not_run"
+    },
+    {
+      "id": "ENG-10",
+      "scenario": "T hours unknown",
+      "expectedInvariant": "at most tentative PARTIAL; no confirmed hours",
+      "executionStatus": "not_run"
+    },
+    {
+      "id": "ENG-11",
+      "scenario": "ULU→START cost missing",
+      "expectedInvariant": "no zero return; safe other schedule or unplaced",
+      "executionStatus": "not_run"
+    },
+    {
+      "id": "ENG-12",
+      "scenario": "unresolved origin",
+      "expectedInvariant": "no verified route, partial/failed",
+      "executionStatus": "not_run"
+    },
+    {
+      "id": "ENG-13",
+      "scenario": "asymmetric route costs",
+      "expectedInvariant": "direction respected",
+      "executionStatus": "not_run"
+    },
+    {
+      "id": "ENG-14",
+      "scenario": "same venue U/K",
+      "expectedInvariant": "no second vehicle leg; transfer 5 min",
+      "executionStatus": "not_run"
+    },
+    {
+      "id": "ENG-15",
+      "scenario": "check-in/lunch conflict",
+      "expectedInvariant": "don't violate reserve/slot, safe subset or unplaced",
+      "executionStatus": "not_run"
+    },
+    {
+      "id": "ENG-16",
+      "scenario": "provider quota exhausted",
+      "expectedInvariant": "no extra provider call, partial/failure",
+      "executionStatus": "not_run"
+    },
+    {
+      "id": "ENG-17",
+      "scenario": "travel increases on final verify",
+      "expectedInvariant": "revalidate/repair/unplace",
+      "executionStatus": "not_run"
+    },
+    {
+      "id": "ENG-18",
+      "scenario": "exact edit conflicts",
+      "expectedInvariant": "no silent move, reject invalid commit",
+      "executionStatus": "not_run"
+    },
+    {
+      "id": "ENG-19",
+      "scenario": "cancel/reject regen",
+      "expectedInvariant": "active revision unchanged",
+      "executionStatus": "not_run"
+    },
+    {
+      "id": "ENG-20",
+      "scenario": "date null, browser zone differs",
+      "expectedInvariant": "dayIndex/null dates, Asia/Makassar minutes",
+      "executionStatus": "not_run"
+    },
+    {
+      "id": "ENG-21",
+      "scenario": "dated closure overrides recurring",
+      "expectedInvariant": "correct closure",
+      "executionStatus": "not_run"
+    },
+    {
+      "id": "ENG-22",
+      "scenario": "source rights withdrawn",
+      "expectedInvariant": "disallowed output blocked; safe unplaced/failure",
+      "executionStatus": "not_run"
+    },
+    {
+      "id": "ENG-23",
+      "scenario": "identical snapshots/graph/config",
+      "expectedInvariant": "deterministic output excluding job metadata",
+      "executionStatus": "not_run"
+    },
+    {
+      "id": "ENG-24",
+      "scenario": "20 candidates/7 days",
+      "expectedInvariant": "bounded eval/billable elements; all explicit accounted",
+      "executionStatus": "not_run"
+    },
+    {
+      "id": "ENG-25",
+      "scenario": "archived prior explicit",
+      "expectedInvariant": "unplaced DESTINATION_UNAVAILABLE",
+      "executionStatus": "not_run"
+    },
+    {
+      "id": "ENG-26",
+      "scenario": "auto shortage/no match",
+      "expectedInvariant": "no hallucination or unrelated auto-fill",
+      "executionStatus": "not_run"
+    },
+    {
+      "id": "ENG-27",
+      "scenario": "return cost worsens",
+      "expectedInvariant": "no late return, repaired/unplaced",
+      "executionStatus": "not_run"
+    },
+    {
+      "id": "ENG-28",
+      "scenario": "stale worker / concurrent edit",
+      "expectedInvariant": "fence and CAS; no overwrite",
+      "executionStatus": "not_run"
+    },
+    {
+      "id": "ENG-29",
+      "scenario": "all infeasible",
+      "expectedInvariant": "partial all unplaced if safe reasons, no ready",
+      "executionStatus": "not_run"
+    },
+    {
+      "id": "ENG-30",
+      "scenario": "fixture production",
+      "expectedInvariant": "reject, fail closed",
+      "executionStatus": "not_run"
+    }
+  ],
+  "validation": {
+    "apiSchemaExamplesValid": [
+      "GenerationRequest",
+      "Generation queued",
+      "Generation ready"
+    ],
+    "referenceTimelineArithmetic": "pass",
+    "caseSpecsCount": 30,
+    "solverExecuted": false
+  }
+}

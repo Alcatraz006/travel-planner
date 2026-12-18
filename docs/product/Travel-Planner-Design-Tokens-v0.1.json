@@ -1,0 +1,98 @@
+{
+  "name": "Travel Planner (working title)",
+  "version": "0.1",
+  "status": "proposed",
+  "color": {
+    "primary": "#165D54",
+    "primary-hover": "#0F423D",
+    "accent": "#F4A261",
+    "ink": "#202F2D",
+    "muted": "#536B65",
+    "surface": "#FFFFFF",
+    "background": "#F5F8F6",
+    "border": "#D7E2DE",
+    "control-border": "#718780",
+    "success": "#1A6742",
+    "warning": "#9A5400",
+    "error": "#A33A31",
+    "selected": "#E2F1EA"
+  },
+  "typography": {
+    "uiFont": "DM Sans, system-ui, sans-serif",
+    "editorialFont": "Playfair Display, Georgia, serif",
+    "weights": [
+      400,
+      700
+    ],
+    "size": {
+      "displayMobile": 32,
+      "displayDesktop": 48,
+      "h1": 32,
+      "h2": 24,
+      "h3": 18,
+      "body": 16,
+      "label": 14,
+      "metadata": 12
+    },
+    "lineHeight": {
+      "heading": 1.2,
+      "body": 1.5
+    }
+  },
+  "spacing": [
+    4,
+    8,
+    12,
+    16,
+    20,
+    24,
+    32,
+    40,
+    48,
+    64
+  ],
+  "radius": {
+    "input": 8,
+    "button": 8,
+    "card": 12,
+    "large": 16,
+    "pill": 999
+  },
+  "breakpoints": {
+    "minimum": 360,
+    "tablet": 768,
+    "desktop": 1024
+  },
+  "layout": {
+    "columns": {
+      "mobile": 4,
+      "tablet": 8,
+      "desktop": 12
+    },
+    "margin": {
+      "mobile": 16,
+      "tablet": 24,
+      "desktop": 32
+    }
+  },
+  "touchTargetMinimumPx": 44,
+  "motionMs": {
+    "fast": 150,
+    "normal": 200,
+    "slow": 250
+  },
+  "template": {
+    "widthPx": 1080,
+    "height": "auto",
+    "styles": [
+      "Journal",
+      "Minimal"
+    ]
+  },
+  "accessibility": {
+    "goal": "WCAG 2.2 AA",
+    "focus": "2px primary outline, 2px offset",
+    "useSemanticTextAndIcons": true,
+    "reducedMotion": true
+  }
+}

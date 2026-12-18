@@ -1,0 +1,1811 @@
+{
+  "version": "0.1",
+  "date": "2026-12-18",
+  "status": "draft_for_review",
+  "baseline": [
+    "PRD-Travel-Planner-v0.2.md",
+    "Travel-Planner-IA-User-Flow-v0.1.md",
+    "Travel-Planner-Wireframe-v0.1.html",
+    "Travel-Planner-Design-System-v0.1.pdf",
+    "Travel-Planner-Design-Tokens-v0.1.json",
+    "Travel-Planner-High-Fidelity-v0.1.html",
+    "Travel-Planner-TDD-v0.1.md",
+    "Travel-Planner-System-Architecture-v0.1.md",
+    "Travel-Planner-Database-Design-v0.1.md",
+    "Travel-Planner-ERD-v0.1.png",
+    "Travel-Planner-API-Specification-v0.1.md",
+    "Travel-Planner-OpenAPI-v0.1.yaml",
+    "Travel-Planner-Itinerary-Engine-Specification-v0.1.md",
+    "Travel-Planner-Itinerary-Engine-Fixtures-v0.1.json"
+  ],
+  "planningPrerequisite": "WP-01.07 and owner review",
+  "estimation": {
+    "unit": "person-day",
+    "range": [
+      87,
+      153
+    ],
+    "note": "Planning estimate, not GPT task wall-clock or approved calendar; excludes waiting/external approvals and beta observation; revise after Phase 02."
+  },
+  "phases": [
+    {
+      "id": "02",
+      "name": "Foundation",
+      "gate": "Repository, schema, CI, identity minimum, security baseline",
+      "workPackages": 5,
+      "low": 13,
+      "high": 21
+    },
+    {
+      "id": "03",
+      "name": "Discovery",
+      "gate": "Katalog pilot yang disetujui, search/filter/detail berfungsi",
+      "workPackages": 3,
+      "low": 7,
+      "high": 12
+    },
+    {
+      "id": "04",
+      "name": "Build My Trip",
+      "gate": "Manual draft valid, pemulihan lokal, metode pilihan",
+      "workPackages": 3,
+      "low": 6,
+      "high": 11
+    },
+    {
+      "id": "05",
+      "name": "Itinerary Engine",
+      "gate": "Solver mock deterministik, worker durable, hasil transparan",
+      "workPackages": 6,
+      "low": 15,
+      "high": 26
+    },
+    {
+      "id": "06",
+      "name": "Plan for Me",
+      "gate": "Dua metode independen, shared engine, rekomendasi beralasan",
+      "workPackages": 2,
+      "low": 4,
+      "high": 8
+    },
+    {
+      "id": "07",
+      "name": "Google Maps",
+      "gate": "Izin/biaya disetujui, live routing/map/nav terverifikasi",
+      "workPackages": 5,
+      "low": 13,
+      "high": 23
+    },
+    {
+      "id": "08",
+      "name": "Management & Visual",
+      "gate": "Edit, cloud save, account/delete, PNG dan share/revoke",
+      "workPackages": 5,
+      "low": 14,
+      "high": 24
+    },
+    {
+      "id": "09",
+      "name": "PWA & QA",
+      "gate": "Semua P0, security, a11y, cost, reliability diuji",
+      "workPackages": 4,
+      "low": 10,
+      "high": 18
+    },
+    {
+      "id": "10",
+      "name": "Deployment & Validation",
+      "gate": "Staging siap, beta terbatas atas izin, hasil validasi",
+      "workPackages": 3,
+      "low": 5,
+      "high": 10
+    }
+  ],
+  "workPackages": [
+    {
+      "id": "WP-02.01",
+      "phase": "02",
+      "epic": "Foundation & repo",
+      "title": "Inisialisasi repository, dokumentasi, runtime dan CI",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-01.07"
+      ],
+      "effortPersonDays": {
+        "low": 2,
+        "high": 3
+      },
+      "requirements": [
+        "FR-21"
+      ],
+      "crossCutting": false,
+      "screens": [],
+      "deliverables": "README, AGENTS, pnpm lock, env example, CI",
+      "acceptanceCriteria": [
+        "Versi Node/deps stabil dipin",
+        "clean clone install frozen, lint, typecheck, unit, build, E2E smoke berhasil",
+        "mock default, tidak ada secret atau push tanpa izin."
+      ],
+      "testRefs": [],
+      "approvalGate": "Phase 01 review dan otorisasi repo; jangan push/deploy tanpa persetujuan.",
+      "userStory": "Sebagai pengembang, saya ingin setup reproducible agar sesi GPT berikutnya dapat melanjutkan pekerjaan tanpa menebak environment.",
+      "technicalTasks": [
+        "Tetapkan runtime dan scaffold App Router",
+        "Tambahkan config lint/type/build/test dan CI",
+        "Dokumentasikan setup/env/checkpoint."
+      ],
+      "apiOperations": []
+    },
+    {
+      "id": "WP-02.02",
+      "phase": "02",
+      "epic": "Foundation & UI",
+      "title": "Design tokens, komponen dan shell responsif",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-02.01"
+      ],
+      "effortPersonDays": {
+        "low": 2,
+        "high": 3
+      },
+      "requirements": [
+        "FR-21"
+      ],
+      "crossCutting": false,
+      "screens": [
+        "IA-01",
+        "IA-02",
+        "IA-15",
+        "IA-17"
+      ],
+      "deliverables": "src/styles, components/ui, layout, Storybook alternatif lokal",
+      "acceptanceCriteria": [
+        "Token Tropical Editorial dan fallback font benar",
+        "360/768/1024 px, fokus keyboard, label status, touch 44 px, reduced motion",
+        "nav global berbeda dari wizard."
+      ],
+      "testRefs": [],
+      "approvalGate": null,
+      "userStory": "Sebagai wisatawan, saya ingin navigasi konsisten pada ponsel dan desktop agar dapat menyelesaikan wizard tanpa hambatan.",
+      "technicalTasks": [
+        "Implementasikan CSS token dan primitives",
+        "Rancang global shell dan wizard shell",
+        "Uji breakpoint, focus dan keyboard."
+      ],
+      "apiOperations": []
+    },
+    {
+      "id": "WP-02.03",
+      "phase": "02",
+      "epic": "Data foundation",
+      "title": "Migrasi 001–003 katalog, trip dan revision",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-02.01"
+      ],
+      "effortPersonDays": {
+        "low": 3,
+        "high": 5
+      },
+      "requirements": [
+        "FR-01",
+        "FR-02",
+        "FR-03",
+        "FR-13"
+      ],
+      "crossCutting": false,
+      "screens": [],
+      "deliverables": "supabase/migrations, local seed, tests/integration",
+      "acceptanceCriteria": [
+        "FK/unique/check/composite constraint lulus",
+        "tabel default-deny sejak dibuat",
+        "seed sintetis terpisah dan ditolak di prod."
+      ],
+      "testRefs": [
+        "DB-01",
+        "DB-02",
+        "DB-03",
+        "DB-04",
+        "DB-05"
+      ],
+      "approvalGate": null,
+      "userStory": "Sebagai pengembang, saya ingin schema katalog dan trip berconstraint agar integritas data tidak hanya bergantung UI.",
+      "technicalTasks": [
+        "Buat migration private/public dan katalog",
+        "Buat tabel trip/revisi dan composite constraints",
+        "Uji migration/reset lokal."
+      ],
+      "apiOperations": []
+    },
+    {
+      "id": "WP-02.04",
+      "phase": "02",
+      "epic": "Data foundation",
+      "title": "Migrasi 004–007 job, quota, share dan RLS",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-02.03"
+      ],
+      "effortPersonDays": {
+        "low": 3,
+        "high": 5
+      },
+      "requirements": [
+        "FR-06",
+        "FR-12",
+        "FR-13",
+        "FR-21"
+      ],
+      "crossCutting": false,
+      "screens": [],
+      "deliverables": "private schema, grants, scoped RPC, RLS, migration tests",
+      "acceptanceCriteria": [
+        "A/B dan G1/G2 tidak bisa mengakses data silang",
+        "direct write dan private schema ditolak",
+        "narrow RPC, lease/fence dan atomic reserve diuji di DB test."
+      ],
+      "testRefs": [
+        "DB-09",
+        "DB-10",
+        "DB-11",
+        "DB-23"
+      ],
+      "approvalGate": null,
+      "userStory": "Sebagai pemilik perjalanan, saya ingin data saya terisolasi agar tidak dapat dibaca pengguna lain.",
+      "technicalTasks": [
+        "Buat tabel queue/ledger/share",
+        "Terapkan RLS/grants/secured RPC",
+        "Uji dua akun, guest dan race."
+      ],
+      "apiOperations": []
+    },
+    {
+      "id": "WP-02.05",
+      "phase": "02",
+      "epic": "Identity & contracts",
+      "title": "Auth minimum, guest session, DTO dan OpenAPI tooling",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-02.01",
+        "WP-02.04"
+      ],
+      "effortPersonDays": {
+        "low": 3,
+        "high": 5
+      },
+      "requirements": [
+        "FR-13",
+        "FR-21"
+      ],
+      "crossCutting": false,
+      "screens": [
+        "IA-16"
+      ],
+      "deliverables": "src/shared, security, /guest-sessions, auth shell",
+      "acceptanceCriteria": [
+        "Pilih dan dokumentasikan login/email delivery, CSRF origin, scoped bearer, expiry",
+        "seluruh OpenAPI lint/codegen/contract contoh lulus",
+        "logout tidak otomatis mengimpor atau membuka draf privat."
+      ],
+      "testRefs": [
+        "API-04",
+        "API-26"
+      ],
+      "approvalGate": "Pilih mekanisme akun & email, verifikasi versi dan session/retention awal.",
+      "userStory": "Sebagai pengguna, saya ingin mencoba tanpa login dan masuk ketika diperlukan agar proses mulai ringan.",
+      "technicalTasks": [
+        "Tetapkan auth/session design",
+        "Implementasikan guest bootstrap dan auth minimum",
+        "Pin OpenAPI tooling, DTO dan contract tests."
+      ],
+      "apiOperations": [
+        {
+          "method": "POST",
+          "path": "/guest-sessions",
+          "operationId": "bootstrapGuest",
+          "owner": "WP-02.05"
+        }
+      ]
+    },
+    {
+      "id": "WP-03.01",
+      "phase": "03",
+      "epic": "Catalog governance",
+      "title": "Audit wilayah dan sumber/aset; curated catalog",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-02.03",
+        "WP-02.05"
+      ],
+      "effortPersonDays": {
+        "low": 2,
+        "high": 4
+      },
+      "requirements": [
+        "FR-01",
+        "FR-02",
+        "FR-03"
+      ],
+      "crossCutting": false,
+      "screens": [],
+      "deliverables": "catalog manifest, source rights register, published seed/import CLI",
+      "acceptanceCriteria": [
+        "Owner konfirmasi Bali dan sumber",
+        "venue/event beda ID, timezone, status jam dan provenance",
+        "publikasi hanya konten terverifikasi berizin",
+        "fixture tetap terpisah."
+      ],
+      "testRefs": [
+        "DB-17",
+        "DB-21",
+        "ENG-22"
+      ],
+      "approvalGate": "Konfirmasi pilot, hak data/aset, workflow operator.",
+      "userStory": "Sebagai wisatawan, saya ingin menemukan tempat yang benar-benar tersedia di daerah pilot agar rekomendasi dapat dipercaya.",
+      "technicalTasks": [
+        "Audit sumber dan hak publikasi",
+        "Kurasi region/venue/destination/event/asset",
+        "Buat import operator dan validasi publication gate."
+      ],
+      "apiOperations": []
+    },
+    {
+      "id": "WP-03.02",
+      "phase": "03",
+      "epic": "Discovery API",
+      "title": "Search wilayah, kategori dan listing/detail destinasi",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-03.01",
+        "WP-02.05"
+      ],
+      "effortPersonDays": {
+        "low": 2,
+        "high": 4
+      },
+      "requirements": [
+        "FR-01",
+        "FR-02",
+        "FR-03"
+      ],
+      "crossCutting": false,
+      "screens": [
+        "IA-01",
+        "IA-02",
+        "IA-03",
+        "IA-05",
+        "IA-06"
+      ],
+      "deliverables": "5 catalog read endpoints, repository, DTO tests",
+      "acceptanceCriteria": [
+        "Query/ambiguity, kategori, paging cursor stable, empty/invalid filter",
+        "suppress unpublished dan raw provider",
+        "detail unknown tidak dipastikan."
+      ],
+      "testRefs": [
+        "API-01",
+        "API-02",
+        "API-03"
+      ],
+      "approvalGate": null,
+      "userStory": "Sebagai wisatawan, saya ingin mencari wilayah dan menyaring katalog agar dapat memilih tempat relevan.",
+      "technicalTasks": [
+        "Bangun read repository dan search/filter/paging",
+        "Implementasikan lima handler katalog",
+        "Uji suppression/provenance/unknown."
+      ],
+      "apiOperations": [
+        {
+          "method": "GET",
+          "path": "/regions",
+          "operationId": "listRegions",
+          "owner": "WP-03.02"
+        },
+        {
+          "method": "GET",
+          "path": "/regions/{regionId}",
+          "operationId": "getRegion",
+          "owner": "WP-03.02"
+        },
+        {
+          "method": "GET",
+          "path": "/categories",
+          "operationId": "listCategories",
+          "owner": "WP-03.02"
+        },
+        {
+          "method": "GET",
+          "path": "/regions/{regionId}/destinations",
+          "operationId": "listDestinations",
+          "owner": "WP-03.02"
+        },
+        {
+          "method": "GET",
+          "path": "/destinations/{destinationId}",
+          "operationId": "getDestination",
+          "owner": "WP-03.02"
+        }
+      ]
+    },
+    {
+      "id": "WP-03.03",
+      "phase": "03",
+      "epic": "Discovery UI",
+      "title": "Beranda, jelajahi, detail wilayah, destinasi dan filter",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-03.02",
+        "WP-02.02"
+      ],
+      "effortPersonDays": {
+        "low": 3,
+        "high": 4
+      },
+      "requirements": [
+        "FR-01",
+        "FR-02",
+        "FR-03"
+      ],
+      "crossCutting": false,
+      "screens": [
+        "IA-01",
+        "IA-02",
+        "IA-03",
+        "IA-05",
+        "IA-06"
+      ],
+      "deliverables": "src/features/discovery, page states, E2E",
+      "acceptanceCriteria": [
+        "Kartu/sumber/jam/foto sesuai data sah",
+        "empty/error/loading, back dan deep-link bekerja",
+        "desain high-fi sebagai referensi, bukan HTML runtime."
+      ],
+      "testRefs": [],
+      "approvalGate": null,
+      "userStory": "Sebagai wisatawan, saya ingin melihat foto dan detail tempat agar dapat memilih destinasi dengan yakin.",
+      "technicalTasks": [
+        "Bangun home/explore/region detail",
+        "Bangun cards, filter dan detail destination",
+        "Implementasikan state loading/empty/error dan E2E."
+      ],
+      "apiOperations": []
+    },
+    {
+      "id": "WP-04.01",
+      "phase": "04",
+      "epic": "Trip builder",
+      "title": "IndexedDB draft schema, version, recovery & mode selection",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-03.03",
+        "WP-02.05"
+      ],
+      "effortPersonDays": {
+        "low": 2,
+        "high": 4
+      },
+      "requirements": [
+        "FR-04",
+        "FR-13",
+        "FR-19",
+        "FR-21"
+      ],
+      "crossCutting": false,
+      "screens": [
+        "IA-04",
+        "IA-15"
+      ],
+      "deliverables": "draft repo, migration, method screen",
+      "acceptanceCriteria": [
+        "Draft UUID dibuat sekali saat mulai",
+        "refresh/offline bertahan, logout/shared device clear eksplisit",
+        "switching mode mempertahankan selection tanpa cloud sync otomatis."
+      ],
+      "testRefs": [
+        "DB-20"
+      ],
+      "approvalGate": null,
+      "userStory": "Sebagai wisatawan, saya ingin melanjutkan draf setelah menutup browser dan beralih metode tanpa hilang pilihan.",
+      "technicalTasks": [
+        "Buat IndexedDB adapter/versioned DTO",
+        "Buat method selector dan recovery",
+        "Uji refresh, clear dan switch."
+      ],
+      "apiOperations": []
+    },
+    {
+      "id": "WP-04.02",
+      "phase": "04",
+      "epic": "Trip builder",
+      "title": "Shortlist, detail save dan review pilihan",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-04.01"
+      ],
+      "effortPersonDays": {
+        "low": 2,
+        "high": 3
+      },
+      "requirements": [
+        "FR-04",
+        "FR-19"
+      ],
+      "crossCutting": false,
+      "screens": [
+        "IA-05",
+        "IA-06",
+        "IA-07"
+      ],
+      "deliverables": "selection reducer, cards, sticky CTA",
+      "acceptanceCriteria": [
+        "Tambah/hapus idempotent, dedup ID, max 20, satu minimum manual",
+        "navigasi kembali tidak menghilangkan pilihan",
+        "prioritas dan required jelas."
+      ],
+      "testRefs": [],
+      "approvalGate": null,
+      "userStory": "Sebagai wisatawan, saya ingin mengumpulkan dan menghapus pilihan destinasi dengan mudah agar daftar saya siap dijadwalkan.",
+      "technicalTasks": [
+        "Implementasikan reducer dan limit/dedup",
+        "Hubungkan tombol card/detail dan shortlist",
+        "Tambahkan priority, required, CTA dan tests."
+      ],
+      "apiOperations": []
+    },
+    {
+      "id": "WP-04.03",
+      "phase": "04",
+      "epic": "Trip builder",
+      "title": "Trip setup dan point resolve (independent/mock)",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-04.02",
+        "WP-02.05"
+      ],
+      "effortPersonDays": {
+        "low": 2,
+        "high": 4
+      },
+      "requirements": [
+        "FR-05",
+        "FR-19",
+        "FR-20"
+      ],
+      "crossCutting": false,
+      "screens": [
+        "IA-08"
+      ],
+      "deliverables": "PlanInput form, /points/resolve, semantic tests",
+      "acceptanceCriteria": [
+        "1–7 hari, car, pace/default window editable, tanggal nullable timezone tujuan, origin/end venue/ambiguity, minat/required auto",
+        "validasi server, lokasi opsional dan private",
+        "tanpa autocomplete berbayar."
+      ],
+      "testRefs": [],
+      "approvalGate": null,
+      "userStory": "Sebagai wisatawan, saya ingin menentukan durasi, lokasi dan pace agar jadwal sesuai perjalanan saya.",
+      "technicalTasks": [
+        "Bangun form conditional manual/auto",
+        "Implementasikan resolve independen/mock dan Zod validation",
+        "Uji batas dan timezone."
+      ],
+      "apiOperations": [
+        {
+          "method": "POST",
+          "path": "/points/resolve",
+          "operationId": "resolvePoint",
+          "owner": "WP-04.03"
+        }
+      ]
+    },
+    {
+      "id": "WP-05.01",
+      "phase": "05",
+      "epic": "Engine",
+      "title": "Pure domain types, constraints dan graph mock",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-04.03",
+        "WP-02.05"
+      ],
+      "effortPersonDays": {
+        "low": 2,
+        "high": 3
+      },
+      "requirements": [
+        "FR-06",
+        "FR-07",
+        "FR-14"
+      ],
+      "crossCutting": false,
+      "screens": [],
+      "deliverables": "domain/itinerary, graph fixture, ports",
+      "acceptanceCriteria": [
+        "Tidak import server/React",
+        "validasi lock/required/excluded, directed costs unknown bukan 0, timezone Asia tujuan, fixed event no invented slot, fixture JSON terpakai."
+      ],
+      "testRefs": [
+        "API-07",
+        "ENG-03",
+        "ENG-04",
+        "ENG-08",
+        "ENG-11",
+        "ENG-12",
+        "ENG-13",
+        "ENG-14",
+        "ENG-20",
+        "ENG-21"
+      ],
+      "approvalGate": null,
+      "userStory": "Sebagai pengembang, saya ingin domain kontrak yang terisolasi agar engine diuji tanpa database atau Google.",
+      "technicalTasks": [
+        "Definisikan types dan reason codes",
+        "Normalisasi windows/venue/graph",
+        "Validasi semantic input dan fixture."
+      ],
+      "apiOperations": []
+    },
+    {
+      "id": "WP-05.02",
+      "phase": "05",
+      "epic": "Engine",
+      "title": "Day simulator: window, transfer, lunch, event, return",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-05.01"
+      ],
+      "effortPersonDays": {
+        "low": 3,
+        "high": 5
+      },
+      "requirements": [
+        "FR-06",
+        "FR-07",
+        "FR-14"
+      ],
+      "crossCutting": false,
+      "screens": [],
+      "deliverables": "simulateDay, availability, final validator",
+      "acceptanceCriteria": [
+        "Tidak overlap, check-in/meal/buffer/return dihitung",
+        "date null dan dated closure benar",
+        "empty flexible, unknown status dan unplaced eksplisit",
+        "Bali reference arithmetic sesuai fixture."
+      ],
+      "testRefs": [
+        "DB-07",
+        "DB-19",
+        "ENG-15"
+      ],
+      "approvalGate": null,
+      "userStory": "Sebagai wisatawan, saya ingin jadwal yang mempertimbangkan waktu tempuh dan jeda agar rencana tidak bertabrakan.",
+      "technicalTasks": [
+        "Implementasikan simulator waktu, lunch dan check-in",
+        "Terapkan route buffer dan pulang",
+        "Bangun final validator dan property tests."
+      ],
+      "apiOperations": []
+    },
+    {
+      "id": "WP-05.03",
+      "phase": "05",
+      "epic": "Engine",
+      "title": "Manual candidate strategy, grouping, constrained insertion",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-05.02"
+      ],
+      "effortPersonDays": {
+        "low": 3,
+        "high": 5
+      },
+      "requirements": [
+        "FR-06",
+        "FR-07",
+        "FR-14"
+      ],
+      "crossCutting": false,
+      "screens": [],
+      "deliverables": "manualCandidate, affinity, scheduler, reason codes",
+      "acceptanceCriteria": [
+        "Tanpa auto-add",
+        "semua pilihan eksplisit sekali placed/unplaced",
+        "stable precedence, bounded search, directed graph dan same venue",
+        "cap bukan bukti tak layak",
+        "ready/partial/failed sesuai spec."
+      ],
+      "testRefs": [
+        "ENG-01",
+        "ENG-05",
+        "ENG-09",
+        "ENG-10",
+        "ENG-25",
+        "ENG-29"
+      ],
+      "approvalGate": null,
+      "userStory": "Sebagai wisatawan, saya ingin semua pilihan saya dipertimbangkan tanpa tambahan tersembunyi agar tetap mengendalikan itinerary.",
+      "technicalTasks": [
+        "Implementasikan candidate strategy manual",
+        "Bangun grouping/affinity dan bounded insertion",
+        "Keluarkan placed/unplaced dengan reasons."
+      ],
+      "apiOperations": []
+    },
+    {
+      "id": "WP-05.04",
+      "phase": "05",
+      "epic": "Engine",
+      "title": "Bounded local search, lock/edit semantic, repair",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-05.03"
+      ],
+      "effortPersonDays": {
+        "low": 2,
+        "high": 4
+      },
+      "requirements": [
+        "FR-06",
+        "FR-07",
+        "FR-09",
+        "FR-14"
+      ],
+      "crossCutting": false,
+      "screens": [],
+      "deliverables": "localImprove, edit validator, property tests",
+      "acceptanceCriteria": [
+        "Lock tidak digeser diam-diam, objective lexicographic, cap 8000/2000/3 pass/2 repair sebagai config usulan",
+        "determinisme dan validation setelah re-route",
+        "20 kandidat/7 hari finite."
+      ],
+      "testRefs": [
+        "ENG-06",
+        "ENG-07",
+        "ENG-18",
+        "ENG-23",
+        "ENG-24"
+      ],
+      "approvalGate": null,
+      "userStory": "Sebagai wisatawan, saya ingin jadwal diperbaiki tanpa melanggar waktu yang dikunci agar hasil tetap sesuai kebutuhan.",
+      "technicalTasks": [
+        "Implementasikan lexicographic objective/local improvement",
+        "Buat edit/lock validation dan bounded repair",
+        "Uji deterministic dan batas workload."
+      ],
+      "apiOperations": []
+    },
+    {
+      "id": "WP-05.05",
+      "phase": "05",
+      "epic": "Generation runtime",
+      "title": "Durable queue, worker, idempotency dan lifecycle",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-05.04",
+        "WP-02.04",
+        "WP-02.05"
+      ],
+      "effortPersonDays": {
+        "low": 3,
+        "high": 5
+      },
+      "requirements": [
+        "FR-06",
+        "FR-13",
+        "FR-14"
+      ],
+      "crossCutting": false,
+      "screens": [
+        "IA-09"
+      ],
+      "deliverables": "/generations POST/GET/cancel, worker and lease",
+      "acceptanceCriteria": [
+        "Atomic admission, same key/hash replay vs 409, scoped poll hanya read, restart/reclaim fence, cancel/race no overwrite",
+        "mock provider no charges, no browser lifetime",
+        "test isolated DB."
+      ],
+      "testRefs": [
+        "DB-12",
+        "DB-13",
+        "API-08",
+        "API-09",
+        "API-11",
+        "API-12"
+      ],
+      "approvalGate": null,
+      "userStory": "Sebagai wisatawan, saya ingin hasil generate tetap tersedia saat refresh serta dapat membatalkan proses.",
+      "technicalTasks": [
+        "Implementasikan scoped job service dan idempotency",
+        "Buat worker claim/fence/heartbeat/cancel",
+        "Integrasikan mock solver dan test retry."
+      ],
+      "apiOperations": [
+        {
+          "method": "POST",
+          "path": "/generations",
+          "operationId": "createGeneration",
+          "owner": "WP-05.05"
+        },
+        {
+          "method": "GET",
+          "path": "/generations/{generationId}",
+          "operationId": "getGeneration",
+          "owner": "WP-05.05"
+        },
+        {
+          "method": "POST",
+          "path": "/generations/{generationId}/cancel",
+          "operationId": "cancelGeneration",
+          "owner": "WP-05.05"
+        }
+      ]
+    },
+    {
+      "id": "WP-05.06",
+      "phase": "05",
+      "epic": "Result UI",
+      "title": "Generating, ringkasan, timeline dan insight (mock)",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-05.05",
+        "WP-04.03",
+        "WP-02.02"
+      ],
+      "effortPersonDays": {
+        "low": 2,
+        "high": 4
+      },
+      "requirements": [
+        "FR-06",
+        "FR-08",
+        "FR-14"
+      ],
+      "crossCutting": false,
+      "screens": [
+        "IA-09",
+        "IA-10",
+        "IA-11"
+      ],
+      "deliverables": "itinerary result, status/retry/cancel, fixture E2E",
+      "acceptanceCriteria": [
+        "3 hari Bali test, explicit accounting, time visit vs journey, unknown ETA/empty day, warning dan alasan",
+        "no live claim, retry mempertahankan draft, fixture label."
+      ],
+      "testRefs": [
+        "API-05"
+      ],
+      "approvalGate": null,
+      "userStory": "Sebagai wisatawan, saya ingin melihat agenda dan alasan konflik agar dapat meninjau hasil sebelum menyimpannya.",
+      "technicalTasks": [
+        "Buat polling status dan cancel/retry",
+        "Bangun overview/timeline/insight",
+        "Uji fixture Bali dan partial/failed."
+      ],
+      "apiOperations": []
+    },
+    {
+      "id": "WP-06.01",
+      "phase": "06",
+      "epic": "Auto recommendation",
+      "title": "Eligible catalog query, ranking, diversity dan reasons",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-05.03",
+        "WP-03.02"
+      ],
+      "effortPersonDays": {
+        "low": 2,
+        "high": 4
+      },
+      "requirements": [
+        "FR-19",
+        "FR-20"
+      ],
+      "crossCutting": false,
+      "screens": [],
+      "deliverables": "domain/recommendation, score/config tests",
+      "acceptanceCriteria": [
+        "Known permitted catalog only",
+        "minat filter, explicit always retained, stable scoring weights draft 30/25/20/15/10",
+        "shortage tidak mengarang kandidat",
+        "max 200 pre-rank/20 final."
+      ],
+      "testRefs": [
+        "ENG-02",
+        "ENG-26"
+      ],
+      "approvalGate": null,
+      "userStory": "Sebagai wisatawan yang belum punya daftar tempat, saya ingin rekomendasi relevan agar dapat merencanakan perjalanan dengan cepat.",
+      "technicalTasks": [
+        "Implementasikan catalog eligibility/filter",
+        "Buat scoring, rank, diversity dan alasan",
+        "Uji no-match, required dan cap."
+      ],
+      "apiOperations": []
+    },
+    {
+      "id": "WP-06.02",
+      "phase": "06",
+      "epic": "Auto recommendation",
+      "title": "Plan for Me integration dan review",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-06.01",
+        "WP-05.06",
+        "WP-04.03"
+      ],
+      "effortPersonDays": {
+        "low": 2,
+        "high": 4
+      },
+      "requirements": [
+        "FR-06",
+        "FR-14",
+        "FR-19",
+        "FR-20"
+      ],
+      "crossCutting": false,
+      "screens": [
+        "IA-04",
+        "IA-08",
+        "IA-09",
+        "IA-10"
+      ],
+      "deliverables": "auto input, strategy dispatch, explanation UI, dual-mode E2E",
+      "acceptanceCriteria": [
+        "Dua mode independen use same simulator, required/unplaced dan recommendation reasons terlihat",
+        "back/switch preserve draft",
+        "hapus/regen review, tidak auto-accept."
+      ],
+      "testRefs": [
+        "API-06"
+      ],
+      "approvalGate": null,
+      "userStory": "Sebagai wisatawan, saya ingin Plan for Me langsung menghasilkan draf tanpa harus memilih sendiri semua destinasi.",
+      "technicalTasks": [
+        "Hubungkan auto strategy ke generation worker",
+        "Tampilkan alasan dan review auto",
+        "Uji kedua flow independen serta switch."
+      ],
+      "apiOperations": []
+    },
+    {
+      "id": "WP-07.01",
+      "phase": "07",
+      "epic": "Maps gate",
+      "title": "Provider rights, budget, host, privacy & keys decision",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-06.02",
+        "WP-03.01",
+        "WP-02.04"
+      ],
+      "effortPersonDays": {
+        "low": 2,
+        "high": 4
+      },
+      "requirements": [
+        "FR-07",
+        "FR-08",
+        "FR-10",
+        "FR-21"
+      ],
+      "crossCutting": false,
+      "screens": [],
+      "deliverables": "ADR, approved source/use matrix, budget & quota config, threat checklist",
+      "acceptanceCriteria": [
+        "Verifikasi actual terms/retention/durable derived output/SDK/SKU, host worker, latency, approve paid budget and per actor/job/global caps",
+        "tanpa approval tetap mock dan blocked untuk live."
+      ],
+      "testRefs": [],
+      "approvalGate": "Persetujuan eksplisit biaya, rights, host/runtime, credential dan batas SKU; tidak membeli/mengaktifkan layanan di WP ini.",
+      "userStory": "Sebagai product owner, saya ingin memahami hak data dan biaya sebelum mengaktifkan integrasi berbayar agar MVP gratis tetap terkendali.",
+      "technicalTasks": [
+        "Review dokumen provider/host dan rights matrix",
+        "Tentukan quota/budget/credential policy",
+        "Catat sign-off atau blocked."
+      ],
+      "apiOperations": []
+    },
+    {
+      "id": "WP-07.02",
+      "phase": "07",
+      "epic": "Maps & quota",
+      "title": "Quota ledger service, admission & settlement",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-07.01",
+        "WP-05.05"
+      ],
+      "effortPersonDays": {
+        "low": 3,
+        "high": 5
+      },
+      "requirements": [
+        "FR-07",
+        "FR-21"
+      ],
+      "crossCutting": false,
+      "screens": [],
+      "deliverables": "reservation service, audit counters, parallel tests",
+      "acceptanceCriteria": [
+        "Units atomic per SKU/job/actor/global including retry",
+        "uncertain timeout conservative, settle once, DB failure deny",
+        "no poll costs, fail closed",
+        "64 max draft bukan budget."
+      ],
+      "testRefs": [
+        "DB-14",
+        "DB-15",
+        "API-10",
+        "ENG-16"
+      ],
+      "approvalGate": null,
+      "userStory": "Sebagai product owner, saya ingin membatasi penggunaan provider agar retry dan request serentak tidak melampaui anggaran.",
+      "technicalTasks": [
+        "Implementasikan reserve/admit/settle",
+        "Tambahkan safe counters dan rate limiting",
+        "Uji timeout/429/race/DB outage."
+      ],
+      "apiOperations": []
+    },
+    {
+      "id": "WP-07.03",
+      "phase": "07",
+      "epic": "Maps & routing",
+      "title": "Google adapter, authorized point resolution & route acquisition",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-07.02",
+        "WP-05.04"
+      ],
+      "effortPersonDays": {
+        "low": 3,
+        "high": 5
+      },
+      "requirements": [
+        "FR-05",
+        "FR-07",
+        "FR-08"
+      ],
+      "crossCutting": false,
+      "screens": [
+        "IA-08"
+      ],
+      "deliverables": "RouteProvider/point adapter, restricted creds, mock+authorized smoke",
+      "acceptanceCriteria": [
+        "Only fixed allowlist/masks, directed edges, missing/failure typed",
+        "reserve verify budget, ≤1 transient retry",
+        "policy-safe persistence, no raw response",
+        "actual live use only approval."
+      ],
+      "testRefs": [],
+      "approvalGate": "Live smoke hanya dengan approval dan restricted test credential; mock sementara.",
+      "userStory": "Sebagai wisatawan, saya ingin estimasi perjalanan yang bersumber dari data yang diizinkan agar rute realistis.",
+      "technicalTasks": [
+        "Implementasikan adapters resolve/route matrix",
+        "Hubungkan budget, masks dan error",
+        "Uji failure mock dan smoke terbatas setelah izin."
+      ],
+      "apiOperations": []
+    },
+    {
+      "id": "WP-07.04",
+      "phase": "07",
+      "epic": "Maps & routing",
+      "title": "Final verification/repair, route preview API",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-07.03",
+        "WP-05.05"
+      ],
+      "effortPersonDays": {
+        "low": 2,
+        "high": 4
+      },
+      "requirements": [
+        "FR-06",
+        "FR-07",
+        "FR-08",
+        "FR-14"
+      ],
+      "crossCutting": false,
+      "screens": [
+        "IA-11",
+        "IA-12"
+      ],
+      "deliverables": "/routes/preview, verify worker, fallback states",
+      "acceptanceCriteria": [
+        "Route target scoped revision/proposal",
+        "changed travel revalidate/repair/unplace",
+        "no fabricated ETA, no extra polling call, explicit refresh quota",
+        "production fixture denied."
+      ],
+      "testRefs": [
+        "API-19",
+        "API-20",
+        "API-25",
+        "ENG-17",
+        "ENG-27",
+        "ENG-30"
+      ],
+      "approvalGate": null,
+      "userStory": "Sebagai wisatawan, saya ingin jadwal disesuaikan ketika estimasi berubah agar hasil tidak menyesatkan.",
+      "technicalTasks": [
+        "Implementasikan verify/repair/unplace",
+        "Tambahkan scoped route preview endpoint",
+        "Uji refresh/unknown/fixture guard."
+      ],
+      "apiOperations": [
+        {
+          "method": "POST",
+          "path": "/routes/preview",
+          "operationId": "previewRoute",
+          "owner": "WP-07.04"
+        }
+      ]
+    },
+    {
+      "id": "WP-07.05",
+      "phase": "07",
+      "epic": "Maps UI",
+      "title": "Peta, ETA, Google Maps URLs dan fallback",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-07.04",
+        "WP-05.06",
+        "WP-02.02"
+      ],
+      "effortPersonDays": {
+        "low": 3,
+        "high": 5
+      },
+      "requirements": [
+        "FR-08",
+        "FR-10"
+      ],
+      "crossCutting": false,
+      "screens": [
+        "IA-10",
+        "IA-11",
+        "IA-12"
+      ],
+      "deliverables": "maps UI, nav link generator, E2E",
+      "acceptanceCriteria": [
+        "Day/sequence matches timeline",
+        "attribution, online only",
+        "browser key domain/API restricted, private origin not shared",
+        "mobile waypoint constraints fallback per stop, unknown no false route."
+      ],
+      "testRefs": [],
+      "approvalGate": null,
+      "userStory": "Sebagai wisatawan, saya ingin melihat rute hari aktif dan membuka navigasi Google Maps agar mudah memulai perjalanan.",
+      "technicalTasks": [
+        "Implementasikan map renderer dan day selection",
+        "Buat stop/day URL dan fallback",
+        "Uji attribution, ordering dan mobile."
+      ],
+      "apiOperations": []
+    },
+    {
+      "id": "WP-08.01",
+      "phase": "08",
+      "epic": "Trip management",
+      "title": "Editor: move/add/delete/duration/lock; preview and review",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-07.04",
+        "WP-06.02"
+      ],
+      "effortPersonDays": {
+        "low": 3,
+        "high": 5
+      },
+      "requirements": [
+        "FR-09",
+        "FR-14",
+        "FR-20"
+      ],
+      "crossCutting": false,
+      "screens": [
+        "IA-13"
+      ],
+      "deliverables": "editor UI, edit intent, regen review tests",
+      "acceptanceCriteria": [
+        "Before/after, exact edit validated, invalid lock/conflict blocked",
+        "required removal explicit, cancellation no change active",
+        "keyboard alternative drag, clear warning/unplaced."
+      ],
+      "testRefs": [
+        "API-16",
+        "ENG-19"
+      ],
+      "approvalGate": null,
+      "userStory": "Sebagai wisatawan, saya ingin mengubah hari, urutan atau durasi tanpa kehilangan rencana aktif sampai saya menyetujui perubahan.",
+      "technicalTasks": [
+        "Buat editor dan lock controls",
+        "Integrasikan preview intent dan conflict report",
+        "Uji cancel/accept dan keyboard."
+      ],
+      "apiOperations": []
+    },
+    {
+      "id": "WP-08.02",
+      "phase": "08",
+      "epic": "Trip management",
+      "title": "Account trips, draft import & acceptance transaction",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-08.01",
+        "WP-02.05",
+        "WP-02.04"
+      ],
+      "effortPersonDays": {
+        "low": 3,
+        "high": 5
+      },
+      "requirements": [
+        "FR-09",
+        "FR-13"
+      ],
+      "crossCutting": false,
+      "screens": [
+        "IA-15",
+        "IA-16"
+      ],
+      "deliverables": "trip CRUD, revision list/read/accept API + UI",
+      "acceptanceCriteria": [
+        "Imported guest requires explicit same cookie/CSRF and input match",
+        "CAS one wins, immutable revisions, operation replay same, acknowledged partial only if no blocking contradiction",
+        "list/load/delete own only."
+      ],
+      "testRefs": [
+        "DB-06",
+        "DB-08",
+        "API-13",
+        "API-14",
+        "API-15",
+        "API-17",
+        "API-18",
+        "ENG-28"
+      ],
+      "approvalGate": null,
+      "userStory": "Sebagai pengguna akun, saya ingin menyimpan dan membuka perjalanan lintas perangkat agar dapat melanjutkannya nanti.",
+      "technicalTasks": [
+        "Buat CRUD/list/revision routes",
+        "Implementasikan explicit import dan immutable commit CAS",
+        "Hubungkan My Trips/login return dan uji owner."
+      ],
+      "apiOperations": [
+        {
+          "method": "GET",
+          "path": "/trips",
+          "operationId": "listTrips",
+          "owner": "WP-08.02"
+        },
+        {
+          "method": "POST",
+          "path": "/trips",
+          "operationId": "createTrip",
+          "owner": "WP-08.02"
+        },
+        {
+          "method": "GET",
+          "path": "/trips/{tripId}",
+          "operationId": "getTrip",
+          "owner": "WP-08.02"
+        },
+        {
+          "method": "PATCH",
+          "path": "/trips/{tripId}",
+          "operationId": "patchTrip",
+          "owner": "WP-08.02"
+        },
+        {
+          "method": "DELETE",
+          "path": "/trips/{tripId}",
+          "operationId": "deleteTrip",
+          "owner": "WP-08.02"
+        },
+        {
+          "method": "GET",
+          "path": "/trips/{tripId}/revisions",
+          "operationId": "listRevisions",
+          "owner": "WP-08.02"
+        },
+        {
+          "method": "POST",
+          "path": "/trips/{tripId}/revisions",
+          "operationId": "acceptRevision",
+          "owner": "WP-08.02"
+        },
+        {
+          "method": "GET",
+          "path": "/trips/{tripId}/revisions/{revisionId}",
+          "operationId": "getRevision",
+          "owner": "WP-08.02"
+        }
+      ]
+    },
+    {
+      "id": "WP-08.03",
+      "phase": "08",
+      "epic": "Trip management",
+      "title": "Account and deletion/revocation workflow",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-08.02"
+      ],
+      "effortPersonDays": {
+        "low": 2,
+        "high": 4
+      },
+      "requirements": [
+        "FR-13",
+        "FR-21"
+      ],
+      "crossCutting": false,
+      "screens": [
+        "IA-17"
+      ],
+      "deliverables": "account page, /account DELETE, erase workflow",
+      "acceptanceCriteria": [
+        "Reauth and explicit confirmation, delete fences workers and revokes links, no resurrection",
+        "retention/backup policy approved, cleanup resumable, no raw personal logs."
+      ],
+      "testRefs": [
+        "DB-18",
+        "API-23",
+        "API-24"
+      ],
+      "approvalGate": "Persetujuan kebijakan retensi, erase, backup, reauth.",
+      "userStory": "Sebagai pengguna, saya ingin menghapus perjalanan atau akun saya agar memiliki kendali atas data.",
+      "technicalTasks": [
+        "Implementasikan account UI dan reauth",
+        "Buat fence/revoke/erase job dan retry",
+        "Uji deletion concurrent dan privacy policy."
+      ],
+      "apiOperations": [
+        {
+          "method": "DELETE",
+          "path": "/account",
+          "operationId": "deleteAccount",
+          "owner": "WP-08.03"
+        }
+      ]
+    },
+    {
+      "id": "WP-08.04",
+      "phase": "08",
+      "epic": "Visual itinerary",
+      "title": "Journal & Minimal template renderer",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-08.02",
+        "WP-02.02"
+      ],
+      "effortPersonDays": {
+        "low": 3,
+        "high": 5
+      },
+      "requirements": [
+        "FR-11",
+        "FR-12"
+      ],
+      "crossCutting": false,
+      "screens": [
+        "IA-14"
+      ],
+      "deliverables": "Canvas renderer, licensed asset manifest, PNG download",
+      "acceptanceCriteria": [
+        "1080 width dynamic height, long title/7 days/no clipping, empty day label, approved revision only, no private address or raw maps data",
+        "export updates with active revision and screenshot/PNG test."
+      ],
+      "testRefs": [],
+      "approvalGate": null,
+      "userStory": "Sebagai wisatawan, saya ingin poster yang sesuai jadwal aktif agar dapat menyimpan visual liburan.",
+      "technicalTasks": [
+        "Buat layout Journal/Minimal dengan asset rights",
+        "Render Canvas preview dan PNG",
+        "Uji wrapping, dynamic height, private fields."
+      ],
+      "apiOperations": []
+    },
+    {
+      "id": "WP-08.05",
+      "phase": "08",
+      "epic": "Sharing",
+      "title": "Fixed revision share create/list/read/revoke and public view",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-08.02",
+        "WP-08.04"
+      ],
+      "effortPersonDays": {
+        "low": 3,
+        "high": 5
+      },
+      "requirements": [
+        "FR-12",
+        "FR-13"
+      ],
+      "crossCutting": false,
+      "screens": [
+        "IA-18",
+        "IA-19"
+      ],
+      "deliverables": "4 share endpoints, dialog, public route",
+      "acceptanceCriteria": [
+        "Explicit whitelist preview",
+        "digest token >=128 bits, no token log/replay",
+        "fixed revision, read-only no private fields, no-store/noindex, expired/revoked generic unavailable",
+        "owner only create/revoke."
+      ],
+      "testRefs": [
+        "DB-16",
+        "API-21",
+        "API-22"
+      ],
+      "approvalGate": null,
+      "userStory": "Sebagai wisatawan, saya ingin berbagi jadwal yang dipilih dan mencabut tautannya agar kendali tetap di tangan saya.",
+      "technicalTasks": [
+        "Implementasikan fixed revision sanitized projection dan token",
+        "Buat create/list/read/revoke handlers",
+        "Hubungkan share dialog/public page dan audit."
+      ],
+      "apiOperations": [
+        {
+          "method": "GET",
+          "path": "/trips/{tripId}/shares",
+          "operationId": "listShares",
+          "owner": "WP-08.05"
+        },
+        {
+          "method": "POST",
+          "path": "/trips/{tripId}/shares",
+          "operationId": "createShare",
+          "owner": "WP-08.05"
+        },
+        {
+          "method": "DELETE",
+          "path": "/trips/{tripId}/shares/{shareId}",
+          "operationId": "revokeShare",
+          "owner": "WP-08.05"
+        },
+        {
+          "method": "GET",
+          "path": "/shares/{shareToken}",
+          "operationId": "readShare",
+          "owner": "WP-08.05"
+        }
+      ]
+    },
+    {
+      "id": "WP-09.01",
+      "phase": "09",
+      "epic": "PWA",
+      "title": "Manifest, service worker, icons and offline recovery",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-08.05",
+        "WP-08.03",
+        "WP-07.05",
+        "WP-04.01"
+      ],
+      "effortPersonDays": {
+        "low": 2,
+        "high": 4
+      },
+      "requirements": [
+        "FR-21",
+        "FR-13"
+      ],
+      "crossCutting": false,
+      "screens": [
+        "IA-01",
+        "IA-15"
+      ],
+      "deliverables": "manifest, sw, icons, offline E2E",
+      "acceptanceCriteria": [
+        "Install on supported browser",
+        "shell/static permitted assets, never private/API/token cache",
+        "offline draft/recovery, network features disabled/clear retry",
+        "update version safe."
+      ],
+      "testRefs": [],
+      "approvalGate": null,
+      "userStory": "Sebagai wisatawan, saya ingin membuka aplikasi dan memulihkan draf saat offline agar pekerjaan tidak hilang.",
+      "technicalTasks": [
+        "Buat manifest/icon/service worker",
+        "Batasi caching ke shell/static",
+        "Uji supported install, offline recovery dan update."
+      ],
+      "apiOperations": []
+    },
+    {
+      "id": "WP-09.02",
+      "phase": "09",
+      "epic": "QA",
+      "title": "End-to-end dual modes, state and responsive accessibility",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-09.01",
+        "WP-08.05",
+        "WP-08.03"
+      ],
+      "effortPersonDays": {
+        "low": 3,
+        "high": 5
+      },
+      "requirements": [],
+      "crossCutting": true,
+      "screens": [
+        "IA-01..IA-19"
+      ],
+      "deliverables": "Playwright device matrix, visual, keyboard/a11y audit",
+      "acceptanceCriteria": [
+        "Every PRD P0 and IA screen trace signed",
+        "both independently from search to save/share/nav/PNG",
+        "mobile 360, tablet 768, desktop 1024+, manual keyboard/screenreader and contrast, no critical issue."
+      ],
+      "testRefs": [],
+      "approvalGate": null,
+      "userStory": "Sebagai pengguna, saya ingin semua aksi utama dapat dilakukan di berbagai ukuran layar dan dengan keyboard.",
+      "technicalTasks": [
+        "Buat E2E dual flow dan failure",
+        "Uji breakpoint, keyboard, contrast dan screenreader",
+        "Review desain/IA dan tangani defect."
+      ],
+      "apiOperations": []
+    },
+    {
+      "id": "WP-09.03",
+      "phase": "09",
+      "epic": "QA",
+      "title": "Security, privacy, failure and regression suite",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-09.01",
+        "WP-08.05",
+        "WP-07.05",
+        "WP-08.03"
+      ],
+      "effortPersonDays": {
+        "low": 3,
+        "high": 5
+      },
+      "requirements": [],
+      "crossCutting": true,
+      "screens": [],
+      "deliverables": "DB/API/ENG suite, threat tests, redaction report",
+      "acceptanceCriteria": [
+        "All 79 specified cases implemented/executed or documented alternate equivalence",
+        "cross-owner, CSRF, XSS, SSRF, stale worker, quotas, deletion/revoke/restore",
+        "no secret in bundle or logs",
+        "no unresolved critical/high."
+      ],
+      "testRefs": [],
+      "approvalGate": null,
+      "userStory": "Sebagai product owner, saya ingin bukti pengujian keamanan dan integritas agar pilot tidak merisikokan data.",
+      "technicalTasks": [
+        "Jalankan/regress DB/API/ENG suite",
+        "Audit threats, redaction, secret, owner",
+        "Perbaiki defect dan laporkan blocker."
+      ],
+      "apiOperations": []
+    },
+    {
+      "id": "WP-09.04",
+      "phase": "09",
+      "epic": "Quality & observability",
+      "title": "Performance, cost guard, metrics & recovery drill",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-09.03",
+        "WP-09.02"
+      ],
+      "effortPersonDays": {
+        "low": 2,
+        "high": 4
+      },
+      "requirements": [],
+      "crossCutting": true,
+      "screens": [],
+      "deliverables": "staging load/metrics, alert, cost dashboard, restore report",
+      "acceptanceCriteria": [
+        "p95 search≤3s generation≤30s measured incl queue at approved pilot",
+        "integrity 100%, technical success ≥95% target, partial tracked",
+        "RPO/RTO approved and restore exercised",
+        "budgets reconciled and alerts."
+      ],
+      "testRefs": [
+        "DB-22"
+      ],
+      "approvalGate": "Ambang biaya, profil beban, RPO/RTO disetujui.",
+      "userStory": "Sebagai operator, saya ingin mengukur latency, biaya dan recovery agar gangguan dapat dideteksi sebelum pilot.",
+      "technicalTasks": [
+        "Tentukan skenario load dan safe metrics",
+        "Uji p95, success, cost, alerts",
+        "Uji restore dan catat RPO/RTO."
+      ],
+      "apiOperations": []
+    },
+    {
+      "id": "WP-10.01",
+      "phase": "10",
+      "epic": "Deployment",
+      "title": "Staging readiness, compatible migration, release/rollback runbook",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-09.04"
+      ],
+      "effortPersonDays": {
+        "low": 2,
+        "high": 4
+      },
+      "requirements": [],
+      "crossCutting": true,
+      "screens": [],
+      "deliverables": "release checklist, runbook, evidence bundle",
+      "acceptanceCriteria": [
+        "Separate DB/keys, HTTPS, production excludes fixtures",
+        "backup/restore and flags/kill switch exercised",
+        "data rights/product sign-off and no production action without explicit authorization."
+      ],
+      "testRefs": [],
+      "approvalGate": "Persetujuan promosi, migration dan production release terpisah.",
+      "userStory": "Sebagai operator, saya ingin release yang dapat di-rollback agar kegagalan tidak merusak data.",
+      "technicalTasks": [
+        "Siapkan staging config, migration & credentials",
+        "Susun checklist dan rollback runbook",
+        "Review evidence dan approval."
+      ],
+      "apiOperations": []
+    },
+    {
+      "id": "WP-10.02",
+      "phase": "10",
+      "epic": "Pilot",
+      "title": "Closed beta rollout and usability validation",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-10.01"
+      ],
+      "effortPersonDays": {
+        "low": 2,
+        "high": 4
+      },
+      "requirements": [],
+      "crossCutting": true,
+      "screens": [
+        "IA-01..IA-19"
+      ],
+      "deliverables": "pilot protocol, consent/feedback, safe metrics",
+      "acceptanceCriteria": [
+        "5–8 prototype/task participants across both modes then limited beta",
+        "collect activation/time-to-value/save-share/satisfaction/recommendation acceptance and cost",
+        "approved rollout only, stop on privacy/budget/critical failures."
+      ],
+      "testRefs": [],
+      "approvalGate": "Persetujuan peserta/consent/rollout; beta tidak otomatis publik.",
+      "userStory": "Sebagai product owner, saya ingin menguji dua metode dengan pengguna awal agar memahami kebutuhan dan biaya nyata.",
+      "technicalTasks": [
+        "Rekrut peserta berizin dan jalankan tasks",
+        "Luncurkan closed beta hanya setelah approval",
+        "Pantau metrics dan stop conditions."
+      ],
+      "apiOperations": []
+    },
+    {
+      "id": "WP-10.03",
+      "phase": "10",
+      "epic": "Pilot review",
+      "title": "MVP decision, issues, retrospective and backlog vNext",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-10.02"
+      ],
+      "effortPersonDays": {
+        "low": 1,
+        "high": 2
+      },
+      "requirements": [],
+      "crossCutting": true,
+      "screens": [],
+      "deliverables": "validation report, decision log, prioritized backlog",
+      "acceptanceCriteria": [
+        "Segment by mode, compare targets and confidence/sample caveat",
+        "decide continue/iterate/pause with owner",
+        "no monetization or post-MVP feature auto-approved."
+      ],
+      "testRefs": [],
+      "approvalGate": "Keputusan owner go/iterate/pause.",
+      "userStory": "Sebagai product owner, saya ingin keputusan berbasis hasil beta agar pengembangan selanjutnya tidak menambah fitur yang tidak perlu.",
+      "technicalTasks": [
+        "Analisis metrics berdasarkan mode",
+        "Prioritaskan temuan dan bug",
+        "Dokumentasikan keputusan go/iterate/pause."
+      ],
+      "apiOperations": []
+    }
+  ],
+  "postMvp": [
+    {
+      "id": "FUT-01",
+      "requirements": [
+        "FR-15"
+      ],
+      "priority": "P1",
+      "title": "Apple Maps",
+      "status": "deferred",
+      "trigger": "Feedback pilot dan verifikasi dukungan platform"
+    },
+    {
+      "id": "FUT-02",
+      "requirements": [
+        "FR-16"
+      ],
+      "priority": "P1",
+      "title": "Export PDF",
+      "status": "deferred",
+      "trigger": "Permintaan pengguna dan audit aset"
+    },
+    {
+      "id": "FUT-03",
+      "requirements": [
+        "FR-17"
+      ],
+      "priority": "P1",
+      "title": "Budget planner",
+      "status": "deferred",
+      "trigger": "Sumber tarif yang dapat dipertanggungjawabkan"
+    },
+    {
+      "id": "FUT-04",
+      "requirements": [
+        "FR-18"
+      ],
+      "priority": "P2",
+      "title": "Replanning, social import, collaboration",
+      "status": "deferred",
+      "trigger": "Validasi pasar, scope/izin/biaya baru"
+    }
+  ]
+}

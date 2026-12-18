@@ -1,0 +1,3392 @@
+openapi: 3.1.0
+info:
+  title: Travel Planner — MVP REST API
+  version: 0.1.0
+  description: WP-01.04 draft contract. Base /api/v1, only local fixture examples. Not live. Published catalog,
+    guest-first jobs, cloud revisions, Maps preview, revocable share. See companion Markdown for semantic constraints,
+    policy gates, errors and lifecycle.
+servers:
+- url: /api/v1
+  description: Relative same-origin API base (proposed)
+tags:
+- name: Discovery
+- name: Session
+- name: Generation
+- name: Trips
+- name: Revisions
+- name: Routing
+- name: Sharing
+- name: Account
+paths:
+  /regions:
+    get:
+      operationId: listRegions
+      tags:
+      - Discovery
+      summary: Cari wilayah published
+      description: Cari wilayah published. Return disambiguation dan supported flag; hasil tanpa cakupan tidak dapat
+        dipilih untuk generation.
+      security: &id001 []
+      parameters:
+      - $ref: '#/components/parameters/q'
+      - $ref: '#/components/parameters/cursor'
+      - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+            X-Request-ID:
+              schema:
+                type: string
+                minLength: 1
+                maxLength: 100
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegionPage'
+        '400':
+          $ref: '#/components/responses/E400'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+        '503':
+          $ref: '#/components/responses/E503'
+  /regions/{regionId}:
+    get:
+      operationId: getRegion
+      tags:
+      - Discovery
+      summary: Detail wilayah published
+      description: Detail wilayah published.
+      security: *id001
+      parameters:
+      - $ref: '#/components/parameters/regionId'
+      responses:
+        '200':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+            X-Request-ID:
+              schema:
+                type: string
+                minLength: 1
+                maxLength: 100
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Region'
+        '400':
+          $ref: '#/components/responses/E400'
+        '404':
+          $ref: '#/components/responses/E404'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+        '503':
+          $ref: '#/components/responses/E503'
+  /categories:
+    get:
+      operationId: listCategories
+      tags:
+      - Discovery
+      summary: Daftar kategori aktif
+      description: Daftar kategori aktif.
+      security: *id001
+      parameters: []
+      responses:
+        '200':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+            X-Request-ID:
+              schema:
+                type: string
+                minLength: 1
+                maxLength: 100
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Category'
+                    maxItems: 100
+                required:
+                - items
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/E400'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+        '503':
+          $ref: '#/components/responses/E503'
+  /regions/{regionId}/destinations:
+    get:
+      operationId: listDestinations
+      tags:
+      - Discovery
+      summary: Filter katalog published berdasarkan q dan kategori; cursor scoped ke filter
+      description: Filter katalog published berdasarkan q dan kategori; cursor scoped ke filter.
+      security: *id001
+      parameters:
+      - $ref: '#/components/parameters/regionId'
+      - $ref: '#/components/parameters/q'
+      - $ref: '#/components/parameters/categoryId'
+      - $ref: '#/components/parameters/cursor'
+      - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+            X-Request-ID:
+              schema:
+                type: string
+                minLength: 1
+                maxLength: 100
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DestinationPage'
+        '400':
+          $ref: '#/components/responses/E400'
+        '404':
+          $ref: '#/components/responses/E404'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+        '503':
+          $ref: '#/components/responses/E503'
+  /destinations/{destinationId}:
+    get:
+      operationId: getDestination
+      tags:
+      - Discovery
+      summary: Detail katalog yang diizinkan; jadwal unknown bila tidak tersedia
+      description: Detail katalog yang diizinkan; jadwal unknown bila tidak tersedia. Tidak implicit memanggil paid
+        API.
+      security: *id001
+      parameters:
+      - $ref: '#/components/parameters/destinationId'
+      responses:
+        '200':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+            X-Request-ID:
+              schema:
+                type: string
+                minLength: 1
+                maxLength: 100
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DestinationDetail'
+        '400':
+          $ref: '#/components/responses/E400'
+        '404':
+          $ref: '#/components/responses/E404'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+        '503':
+          $ref: '#/components/responses/E503'
+  /guest-sessions:
+    post:
+      operationId: bootstrapGuest
+      tags:
+      - Session
+      summary: Bootstrap atau pulihkan guest session dari cookie valid; validasi Origin first-party, rate limit
+      description: Bootstrap atau pulihkan guest session dari cookie valid; validasi Origin first-party, rate limit.
+        Set HttpOnly Secure SameSite=Lax cookie; jangan memperpanjang tanpa batas. CSRF token guest dikembalikan.
+      security: *id001
+      parameters:
+      - $ref: '#/components/parameters/origin'
+      responses:
+        '201':
+          description: Created
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+            X-Request-ID:
+              schema:
+                type: string
+                minLength: 1
+                maxLength: 100
+            Set-Cookie:
+              schema:
+                type: string
+              description: Opaque guest session cookie; no token in JSON
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '200':
+          description: Idempotent replay or already existing
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+            X-Request-ID:
+              schema:
+                type: string
+                minLength: 1
+                maxLength: 100
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '400':
+          $ref: '#/components/responses/E400'
+        '403':
+          $ref: '#/components/responses/E403'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+        '503':
+          $ref: '#/components/responses/E503'
+  /points/resolve:
+    post:
+      operationId: resolvePoint
+      tags:
+      - Routing
+      summary: Resolve label ke venue/authorized place reference
+      description: Resolve label ke venue/authorized place reference. Live lookup hanya jika allowLiveLookup true,
+        policy dan budget mengizinkan; unknown tetap unresolved. Paid attempt bounded and explicit. Duplicate live
+        request key returns 409 LIVE_REPLAY_NOT_AVAILABLE, never replays raw data or bills twice for same request
+        key.
+      security: &id002
+      - &id007
+        AccountBearer: []
+      - GuestCookie: []
+        GuestCsrf: []
+      parameters:
+      - $ref: '#/components/parameters/origin'
+      - $ref: '#/components/parameters/csrf'
+      - $ref: '#/components/parameters/idempotencyKey'
+      responses:
+        '200':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+            X-Request-ID:
+              schema:
+                type: string
+                minLength: 1
+                maxLength: 100
+            X-Idempotent-Replay:
+              description: true when returning authorized outcome of existing operation, omitted or false for new
+                operation.
+              schema:
+                type: boolean
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  matches:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PointMatch'
+                    maxItems: 10
+                  warnings:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Warning'
+                    maxItems: 20
+                required:
+                - matches
+                - warnings
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '413':
+          $ref: '#/components/responses/E413'
+        '422':
+          $ref: '#/components/responses/E422'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+        '503':
+          $ref: '#/components/responses/E503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PointResolution'
+  /generations:
+    post:
+      operationId: createGeneration
+      tags:
+      - Generation
+      summary: Buat job dari snapshot immutable
+      description: Buat job dari snapshot immutable. Account/guest scope; cloud context hanya akun owner. Same key
+        same fingerprint mengembalikan job yang sama, berbeda 409. Tidak mengubah trip aktif.
+      security: *id002
+      parameters:
+      - $ref: '#/components/parameters/origin'
+      - $ref: '#/components/parameters/csrf'
+      - $ref: '#/components/parameters/idempotencyKey'
+      responses:
+        '202':
+          description: Accepted
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+            X-Request-ID:
+              schema:
+                type: string
+                minLength: 1
+                maxLength: 100
+            Location:
+              schema:
+                type: string
+                minLength: 1
+                maxLength: 512
+            X-Idempotent-Replay:
+              description: true when returning authorized outcome of existing operation, omitted or false for new
+                operation.
+              schema:
+                type: boolean
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Generation'
+              example:
+                id: 50000000-0000-4000-8000-000000000001
+                status: queued
+                stage: null
+                createdAt: '2026-12-18T09:00:00Z'
+                expiresAt: '2026-12-18T10:00:00Z'
+                pollAfterMs: 1500
+                cancelRequested: false
+                result: null
+                errorCode: null
+                cloudContext: null
+        '200':
+          description: Idempotent replay or already existing
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+            X-Request-ID:
+              schema:
+                type: string
+                minLength: 1
+                maxLength: 100
+            X-Idempotent-Replay:
+              description: true when returning authorized outcome of existing operation, omitted or false for new
+                operation.
+              schema:
+                type: boolean
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Generation'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '413':
+          $ref: '#/components/responses/E413'
+        '422':
+          $ref: '#/components/responses/E422'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+        '503':
+          $ref: '#/components/responses/E503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenerationRequest'
+            examples:
+              manualFixture:
+                summary: Synthetic manual Bali input
+                value:
+                  intent: generate
+                  input: &id008
+                    schemaVersion: 1
+                    regionId: 10000000-0000-4000-8000-000000000001
+                    mode: manual
+                    days: 3
+                    startDate: null
+                    transport: car
+                    pace: relaxed
+                    dailyStartMinute: 540
+                    dailyEndMinute: 1200
+                    startPoint: &id003
+                      kind: venue
+                      venueId: 30000000-0000-4000-8000-000000000001
+                      label: Kuta — fixture
+                    endPoint: &id004
+                      kind: venue
+                      venueId: 30000000-0000-4000-8000-000000000001
+                      label: Kuta — fixture
+                    selections:
+                    - destinationId: 20000000-0000-4000-8000-000000000001
+                      required: true
+                      priority: 1
+                    - destinationId: 20000000-0000-4000-8000-000000000002
+                      required: true
+                      priority: 2
+                    - destinationId: 20000000-0000-4000-8000-000000000003
+                      required: true
+                      priority: 3
+                    requiredIds: []
+                    interests: []
+                    locks: &id005 []
+                    excludedIds: &id006 []
+                  cloudContext: null
+                  edit: null
+              autoFixture:
+                summary: Synthetic automatic Bali input
+                value:
+                  intent: generate
+                  input:
+                    schemaVersion: 1
+                    regionId: 10000000-0000-4000-8000-000000000001
+                    mode: auto
+                    days: 3
+                    startDate: null
+                    transport: car
+                    pace: relaxed
+                    dailyStartMinute: 540
+                    dailyEndMinute: 1200
+                    startPoint: *id003
+                    endPoint: *id004
+                    selections: []
+                    requiredIds: []
+                    interests:
+                    - 40000000-0000-4000-8000-000000000001
+                    locks: *id005
+                    excludedIds: *id006
+                  cloudContext: null
+                  edit: null
+  /generations/{generationId}:
+    get:
+      operationId: getGeneration
+      tags:
+      - Generation
+      summary: Baca status job milik scope; tidak menjalankan worker/provider
+      description: Baca status job milik scope; tidak menjalankan worker/provider. 410 hanya jika tombstone milik
+        scope masih diketahui; jika tidak 404.
+      security:
+      - *id007
+      - GuestCookie: []
+      parameters:
+      - $ref: '#/components/parameters/generationId'
+      responses:
+        '200':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+            X-Request-ID:
+              schema:
+                type: string
+                minLength: 1
+                maxLength: 100
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Generation'
+              examples:
+                readyFixture:
+                  value:
+                    id: 50000000-0000-4000-8000-000000000001
+                    status: ready
+                    stage: null
+                    createdAt: '2026-12-18T09:00:00Z'
+                    expiresAt: '2026-12-18T10:00:00Z'
+                    pollAfterMs: null
+                    cancelRequested: false
+                    result:
+                      schemaVersion: 1
+                      engineVersion: fixture-v1
+                      status: ready
+                      input: *id008
+                      timeZone: Asia/Makassar
+                      candidates:
+                      - destinationId: 20000000-0000-4000-8000-000000000001
+                        name: Tanah Lot
+                        origin: explicit
+                        required: true
+                        reasonCodes:
+                        - USER_SELECTED
+                        visitMinutes: 120
+                      - destinationId: 20000000-0000-4000-8000-000000000002
+                        name: Pura Uluwatu
+                        origin: explicit
+                        required: true
+                        reasonCodes:
+                        - USER_SELECTED
+                        visitMinutes: 90
+                      - destinationId: 20000000-0000-4000-8000-000000000003
+                        name: Tari Kecak Uluwatu
+                        origin: explicit
+                        required: true
+                        reasonCodes:
+                        - USER_SELECTED
+                        visitMinutes: 60
+                      days:
+                      - dayIndex: 1
+                        localDate: null
+                        startMinute: 540
+                        endMinute: 1200
+                        status: planned
+                        items:
+                        - destinationId: 20000000-0000-4000-8000-000000000001
+                          sequenceNo: 1
+                          startMinute: 960
+                          visitMinutes: 120
+                          locked: false
+                          scheduleStatus: estimated
+                      - dayIndex: 2
+                        localDate: null
+                        startMinute: 540
+                        endMinute: 1200
+                        status: planned
+                        items:
+                        - destinationId: 20000000-0000-4000-8000-000000000002
+                          sequenceNo: 1
+                          startMinute: 900
+                          visitMinutes: 90
+                          locked: false
+                          scheduleStatus: estimated
+                        - destinationId: 20000000-0000-4000-8000-000000000003
+                          sequenceNo: 2
+                          startMinute: 1080
+                          visitMinutes: 60
+                          locked: false
+                          scheduleStatus: estimated
+                      - dayIndex: 3
+                        localDate: null
+                        startMinute: 540
+                        endMinute: 1200
+                        status: flexible
+                        items: []
+                      unplaced: []
+                      warnings:
+                      - code: FIXTURE_ONLY
+                        severity: info
+                        affectedIds: []
+                        message: Jadwal sintetis untuk pengujian; bukan jam operasional atau rute aktual.
+                        suggestedAction: null
+                      dataMode: fixture
+                      routeValidation: fixture_only
+                    errorCode: null
+                    cloudContext: null
+                partialFixture:
+                  value:
+                    id: 50000000-0000-4000-8000-000000000001
+                    status: partial
+                    stage: null
+                    createdAt: '2026-12-18T09:00:00Z'
+                    expiresAt: '2026-12-18T10:00:00Z'
+                    pollAfterMs: null
+                    cancelRequested: false
+                    result:
+                      schemaVersion: 1
+                      engineVersion: fixture-v1
+                      status: partial
+                      input:
+                        schemaVersion: 1
+                        regionId: 10000000-0000-4000-8000-000000000001
+                        mode: manual
+                        days: 3
+                        startDate: null
+                        transport: car
+                        pace: relaxed
+                        dailyStartMinute: 540
+                        dailyEndMinute: 1200
+                        startPoint:
+                          kind: venue
+                          venueId: 30000000-0000-4000-8000-000000000001
+                          label: Kuta — fixture
+                        endPoint:
+                          kind: venue
+                          venueId: 30000000-0000-4000-8000-000000000001
+                          label: Kuta — fixture
+                        selections:
+                        - destinationId: 20000000-0000-4000-8000-000000000001
+                          required: true
+                          priority: 1
+                        - destinationId: 20000000-0000-4000-8000-000000000002
+                          required: true
+                          priority: 2
+                        - destinationId: 20000000-0000-4000-8000-000000000003
+                          required: true
+                          priority: 3
+                        requiredIds: []
+                        interests: []
+                        locks: []
+                        excludedIds: []
+                      timeZone: Asia/Makassar
+                      candidates:
+                      - destinationId: 20000000-0000-4000-8000-000000000001
+                        name: Tanah Lot
+                        origin: explicit
+                        required: true
+                        reasonCodes:
+                        - USER_SELECTED
+                        visitMinutes: 120
+                      - destinationId: 20000000-0000-4000-8000-000000000002
+                        name: Pura Uluwatu
+                        origin: explicit
+                        required: true
+                        reasonCodes:
+                        - USER_SELECTED
+                        visitMinutes: 90
+                      - destinationId: 20000000-0000-4000-8000-000000000003
+                        name: Tari Kecak Uluwatu
+                        origin: explicit
+                        required: true
+                        reasonCodes:
+                        - USER_SELECTED
+                        visitMinutes: 60
+                      days:
+                      - dayIndex: 1
+                        localDate: null
+                        startMinute: 540
+                        endMinute: 1200
+                        status: planned
+                        items:
+                        - destinationId: 20000000-0000-4000-8000-000000000001
+                          sequenceNo: 1
+                          startMinute: 960
+                          visitMinutes: 120
+                          locked: false
+                          scheduleStatus: estimated
+                      - dayIndex: 2
+                        localDate: null
+                        startMinute: 540
+                        endMinute: 1200
+                        status: planned
+                        items:
+                        - destinationId: 20000000-0000-4000-8000-000000000002
+                          sequenceNo: 1
+                          startMinute: 900
+                          visitMinutes: 90
+                          locked: false
+                          scheduleStatus: estimated
+                      - dayIndex: 3
+                        localDate: null
+                        startMinute: 540
+                        endMinute: 1200
+                        status: flexible
+                        items: []
+                      unplaced:
+                      - destinationId: 20000000-0000-4000-8000-000000000003
+                        reasonCodes:
+                        - ROUTE_UNKNOWN
+                        suggestedActions:
+                        - RETRY_ROUTE
+                        - ADD_DAY
+                      warnings:
+                      - code: FIXTURE_ONLY
+                        severity: info
+                        affectedIds: []
+                        message: Jadwal sintetis untuk pengujian; bukan jam operasional atau rute aktual.
+                        suggestedAction: null
+                      - code: ROUTE_UNKNOWN
+                        severity: warning
+                        affectedIds:
+                        - 20000000-0000-4000-8000-000000000003
+                        message: Fixture memperagakan waktu tempuh yang belum diketahui.
+                        suggestedAction: Coba lagi saat data rute tersedia.
+                      dataMode: fixture
+                      routeValidation: unknown
+                    errorCode: null
+                    cloudContext: null
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '410':
+          $ref: '#/components/responses/E410'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+        '503':
+          $ref: '#/components/responses/E503'
+  /generations/{generationId}/cancel:
+    post:
+      operationId: cancelGeneration
+      tags:
+      - Generation
+      summary: Cancel queued langsung; running minta cooperative cancel
+      description: Cancel queued langsung; running minta cooperative cancel. Terminal mengembalikan state apa adanya.
+        Tidak menimpa trip dan tidak menjamin penghentian tagihan in-flight.
+      security: *id002
+      parameters:
+      - $ref: '#/components/parameters/generationId'
+      - $ref: '#/components/parameters/origin'
+      - $ref: '#/components/parameters/csrf'
+      responses:
+        '200':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+            X-Request-ID:
+              schema:
+                type: string
+                minLength: 1
+                maxLength: 100
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Generation'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '410':
+          $ref: '#/components/responses/E410'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+        '503':
+          $ref: '#/components/responses/E503'
+  /trips:
+    get:
+      operationId: listTrips
+      tags:
+      - Trips
+      summary: Daftar perjalanan pemilik akun dengan cursor
+      description: Daftar perjalanan pemilik akun dengan cursor.
+      security: &id009
+      - *id007
+      parameters:
+      - $ref: '#/components/parameters/cursor'
+      - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+            X-Request-ID:
+              schema:
+                type: string
+                minLength: 1
+                maxLength: 100
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripPage'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+        '503':
+          $ref: '#/components/responses/E503'
+    post:
+      operationId: createTrip
+      tags:
+      - Trips
+      summary: Explicit import draf
+      description: Explicit import draf. generationId null menyimpan draft-only; nonnull harus authorized ready/partial
+        proposal matching input, fixture ditolak production. Guest import setelah login juga memerlukan guest cookie
+        dan CSRF asli. Same clientDraftId tidak membuat duplicate maupun overwrite existing.
+      security: *id009
+      parameters:
+      - $ref: '#/components/parameters/origin'
+      - $ref: '#/components/parameters/csrf'
+      - $ref: '#/components/parameters/idempotencyKey'
+      responses:
+        '201':
+          description: Created
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+            X-Request-ID:
+              schema:
+                type: string
+                minLength: 1
+                maxLength: 100
+            Location:
+              schema:
+                type: string
+                minLength: 1
+                maxLength: 512
+            X-Idempotent-Replay:
+              description: true when returning authorized outcome of existing operation, omitted or false for new
+                operation.
+              schema:
+                type: boolean
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Trip'
+        '200':
+          description: Idempotent replay or already existing
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+            X-Request-ID:
+              schema:
+                type: string
+                minLength: 1
+                maxLength: 100
+            X-Idempotent-Replay:
+              description: true when returning authorized outcome of existing operation, omitted or false for new
+                operation.
+              schema:
+                type: boolean
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Trip'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '410':
+          $ref: '#/components/responses/E410'
+        '413':
+          $ref: '#/components/responses/E413'
+        '422':
+          $ref: '#/components/responses/E422'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+        '503':
+          $ref: '#/components/responses/E503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TripCreate'
+            example:
+              clientDraftId: 60000000-0000-4000-8000-000000000001
+              draft:
+                title: Bali Escape — fixture
+                input: *id008
+              generationId: 50000000-0000-4000-8000-000000000001
+              partialAcknowledged: false
+  /trips/{tripId}:
+    get:
+      operationId: getTrip
+      tags:
+      - Trips
+      summary: Baca draft mutable, rowVersion dan active revision milik akun
+      description: Baca draft mutable, rowVersion dan active revision milik akun.
+      security: *id009
+      parameters:
+      - $ref: '#/components/parameters/tripId'
+      responses:
+        '200':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+            X-Request-ID:
+              schema:
+                type: string
+                minLength: 1
+                maxLength: 100
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Trip'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+        '503':
+          $ref: '#/components/responses/E503'
+    patch:
+      operationId: patchTrip
+      tags:
+      - Trips
+      summary: Update title atau full input dengan expectedRowVersion
+      description: Update title atau full input dengan expectedRowVersion. Tidak mengubah active revision. Region
+        immutable; stale version 409.
+      security: *id009
+      parameters:
+      - $ref: '#/components/parameters/tripId'
+      - $ref: '#/components/parameters/origin'
+      - $ref: '#/components/parameters/idempotencyKey'
+      responses:
+        '200':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+            X-Request-ID:
+              schema:
+                type: string
+                minLength: 1
+                maxLength: 100
+            X-Idempotent-Replay:
+              description: true when returning authorized outcome of existing operation, omitted or false for new
+                operation.
+              schema:
+                type: boolean
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Trip'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '413':
+          $ref: '#/components/responses/E413'
+        '422':
+          $ref: '#/components/responses/E422'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+        '503':
+          $ref: '#/components/responses/E503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TripPatch'
+    delete:
+      operationId: deleteTrip
+      tags:
+      - Trips
+      summary: Hapus trip milik akun, revoke shares dan fence jobs, transaksi terkontrol
+      description: Hapus trip milik akun, revoke shares dan fence jobs, transaksi terkontrol. Replay key mengembalikan
+        204 selama tombstone valid; objek lain 404.
+      security: *id009
+      parameters:
+      - $ref: '#/components/parameters/tripId'
+      - $ref: '#/components/parameters/origin'
+      - $ref: '#/components/parameters/idempotencyKey'
+      responses:
+        '204':
+          description: No Content
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+            X-Request-ID:
+              schema:
+                type: string
+                minLength: 1
+                maxLength: 100
+            X-Idempotent-Replay:
+              description: true when returning authorized outcome of existing operation, omitted or false for new
+                operation.
+              schema:
+                type: boolean
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+        '503':
+          $ref: '#/components/responses/E503'
+  /trips/{tripId}/revisions:
+    get:
+      operationId: listRevisions
+      tags:
+      - Revisions
+      summary: Daftar accepted revisions milik trip; proposal tinggal di generation jobs
+      description: Daftar accepted revisions milik trip; proposal tinggal di generation jobs.
+      security: *id009
+      parameters:
+      - $ref: '#/components/parameters/tripId'
+      - $ref: '#/components/parameters/cursor'
+      - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+            X-Request-ID:
+              schema:
+                type: string
+                minLength: 1
+                maxLength: 100
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RevisionPage'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+        '503':
+          $ref: '#/components/responses/E503'
+    post:
+      operationId: acceptRevision
+      tags:
+      - Revisions
+      summary: Commit proposal milik akun dan trip yang sama dengan cloudContext matching expectedRowVersion, baseRevisionId
+      description: Commit proposal milik akun dan trip yang sama dengan cloudContext matching expectedRowVersion,
+        baseRevisionId. Partial explicit ack; transaction creates immutable revision then CAS active pointer.
+      security: *id009
+      parameters:
+      - $ref: '#/components/parameters/tripId'
+      - $ref: '#/components/parameters/origin'
+      - $ref: '#/components/parameters/idempotencyKey'
+      responses:
+        '201':
+          description: Created
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+            X-Request-ID:
+              schema:
+                type: string
+                minLength: 1
+                maxLength: 100
+            Location:
+              schema:
+                type: string
+                minLength: 1
+                maxLength: 512
+            X-Idempotent-Replay:
+              description: true when returning authorized outcome of existing operation, omitted or false for new
+                operation.
+              schema:
+                type: boolean
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Revision'
+        '200':
+          description: Idempotent replay or already existing
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+            X-Request-ID:
+              schema:
+                type: string
+                minLength: 1
+                maxLength: 100
+            X-Idempotent-Replay:
+              description: true when returning authorized outcome of existing operation, omitted or false for new
+                operation.
+              schema:
+                type: boolean
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Revision'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '410':
+          $ref: '#/components/responses/E410'
+        '413':
+          $ref: '#/components/responses/E413'
+        '422':
+          $ref: '#/components/responses/E422'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+        '503':
+          $ref: '#/components/responses/E503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RevisionAccept'
+  /trips/{tripId}/revisions/{revisionId}:
+    get:
+      operationId: getRevision
+      tags:
+      - Revisions
+      summary: Baca revision yang immutable dengan rights evaluation saat read; deny foreign trip
+      description: Baca revision yang immutable dengan rights evaluation saat read; deny foreign trip.
+      security: *id009
+      parameters:
+      - $ref: '#/components/parameters/tripId'
+      - $ref: '#/components/parameters/revisionId'
+      responses:
+        '200':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+            X-Request-ID:
+              schema:
+                type: string
+                minLength: 1
+                maxLength: 100
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Revision'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+        '503':
+          $ref: '#/components/responses/E503'
+  /routes/preview:
+    post:
+      operationId: previewRoute
+      tags:
+      - Routing
+      summary: Explicit on-demand live route for day of owned proposal or accepted revision
+      description: Explicit on-demand live route for day of owned proposal or accepted revision. Server derives
+        stop order from day. No arbitrary waypoint proxy. Live runtime DTO no-store; fixture only local/CI; unknown/no
+        route not zero. Quota and licensing gate. Duplicate live request key returns 409 LIVE_REPLAY_NOT_AVAILABLE;
+        explicit refresh uses new key.
+      security: *id002
+      parameters:
+      - $ref: '#/components/parameters/origin'
+      - $ref: '#/components/parameters/csrf'
+      - $ref: '#/components/parameters/idempotencyKey'
+      responses:
+        '200':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+            X-Request-ID:
+              schema:
+                type: string
+                minLength: 1
+                maxLength: 100
+            X-Idempotent-Replay:
+              description: true when returning authorized outcome of existing operation, omitted or false for new
+                operation.
+              schema:
+                type: boolean
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoutePreview'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '410':
+          $ref: '#/components/responses/E410'
+        '413':
+          $ref: '#/components/responses/E413'
+        '422':
+          $ref: '#/components/responses/E422'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+        '503':
+          $ref: '#/components/responses/E503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoutePreviewRequest'
+  /trips/{tripId}/shares:
+    get:
+      operationId: listShares
+      tags:
+      - Sharing
+      summary: Owner lists link metadata; never returns plaintext tokens or URLs
+      description: Owner lists link metadata; never returns plaintext tokens or URLs.
+      security: *id009
+      parameters:
+      - $ref: '#/components/parameters/tripId'
+      - $ref: '#/components/parameters/cursor'
+      - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+            X-Request-ID:
+              schema:
+                type: string
+                minLength: 1
+                maxLength: 100
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharePage'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+        '503':
+          $ref: '#/components/responses/E503'
+    post:
+      operationId: createShare
+      tags:
+      - Sharing
+      summary: Create read-only fixed accepted revision link
+      description: Create read-only fixed accepted revision link. Token returned once. Replay returns metadata with
+        url null. Privacy and data rights enforced; no fixture share production.
+      security: *id009
+      parameters:
+      - $ref: '#/components/parameters/tripId'
+      - $ref: '#/components/parameters/origin'
+      - $ref: '#/components/parameters/idempotencyKey'
+      responses:
+        '201':
+          description: Created
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+            X-Request-ID:
+              schema:
+                type: string
+                minLength: 1
+                maxLength: 100
+            X-Idempotent-Replay:
+              description: true when returning authorized outcome of existing operation, omitted or false for new
+                operation.
+              schema:
+                type: boolean
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShareCreated'
+        '200':
+          description: Idempotent replay or already existing
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+            X-Request-ID:
+              schema:
+                type: string
+                minLength: 1
+                maxLength: 100
+            X-Idempotent-Replay:
+              description: true when returning authorized outcome of existing operation, omitted or false for new
+                operation.
+              schema:
+                type: boolean
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShareCreated'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '413':
+          $ref: '#/components/responses/E413'
+        '422':
+          $ref: '#/components/responses/E422'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+        '503':
+          $ref: '#/components/responses/E503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShareCreate'
+  /trips/{tripId}/shares/{shareId}:
+    delete:
+      operationId: revokeShare
+      tags:
+      - Sharing
+      summary: Owner revoke, idempotent same link; subsequent access unavailable
+      description: Owner revoke, idempotent same link; subsequent access unavailable. No cache; no recall of downloads.
+      security: *id009
+      parameters:
+      - $ref: '#/components/parameters/tripId'
+      - $ref: '#/components/parameters/shareId'
+      - $ref: '#/components/parameters/origin'
+      - $ref: '#/components/parameters/idempotencyKey'
+      responses:
+        '204':
+          description: No Content
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+            X-Request-ID:
+              schema:
+                type: string
+                minLength: 1
+                maxLength: 100
+            X-Idempotent-Replay:
+              description: true when returning authorized outcome of existing operation, omitted or false for new
+                operation.
+              schema:
+                type: boolean
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+        '503':
+          $ref: '#/components/responses/E503'
+  /shares/{shareToken}:
+    get:
+      operationId: readShare
+      tags:
+      - Sharing
+      summary: Public bearer capability
+      description: Public bearer capability. Check digest, expiry, revoke and rights on each request; generic 404.
+        Logs strip URL token. Response no-store, noindex and referrer-policy no-referrer.
+      security: *id001
+      parameters:
+      - $ref: '#/components/parameters/shareToken'
+      responses:
+        '200':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+            X-Request-ID:
+              schema:
+                type: string
+                minLength: 1
+                maxLength: 100
+            X-Robots-Tag:
+              schema:
+                const: noindex, nofollow
+            Referrer-Policy:
+              schema:
+                const: no-referrer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicShare'
+        '400':
+          $ref: '#/components/responses/E400'
+        '404':
+          $ref: '#/components/responses/E404'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+        '503':
+          $ref: '#/components/responses/E503'
+  /account:
+    delete:
+      operationId: deleteAccount
+      tags:
+      - Account
+      summary: Explicit confirmed account deletion
+      description: Explicit confirmed account deletion. Fresh authentication required; revoke shares, fence and
+        cleanup jobs, erase according to reviewed retention, delete Auth identity. 204 only when completed; retryable
+        503 if cleanup incomplete. Subsequent invalid credential returns 401.
+      security: *id009
+      parameters:
+      - $ref: '#/components/parameters/origin'
+      responses:
+        '204':
+          description: No Content
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+            X-Request-ID:
+              schema:
+                type: string
+                minLength: 1
+                maxLength: 100
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '413':
+          $ref: '#/components/responses/E413'
+        '422':
+          $ref: '#/components/responses/E422'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+        '503':
+          $ref: '#/components/responses/E503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeleteAccount'
+components:
+  securitySchemes:
+    AccountBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: Supabase access JWT
+      description: Verified server-side; not a service key.
+    GuestCookie:
+      type: apiKey
+      in: cookie
+      name: tp_guest
+      description: Opaque server guest identity, not account credential.
+    GuestCsrf:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token
+      description: Bound to guest cookie, additional Origin check.
+  parameters:
+    regionId:
+      name: regionId
+      in: path
+      required: true
+      schema: &id010
+        type: string
+        format: uuid
+    destinationId:
+      name: destinationId
+      in: path
+      required: true
+      schema: *id010
+    generationId:
+      name: generationId
+      in: path
+      required: true
+      schema: *id010
+    tripId:
+      name: tripId
+      in: path
+      required: true
+      schema: *id010
+    revisionId:
+      name: revisionId
+      in: path
+      required: true
+      schema: *id010
+    shareId:
+      name: shareId
+      in: path
+      required: true
+      schema: *id010
+    shareToken:
+      name: shareToken
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 22
+        maxLength: 128
+        pattern: ^[A-Za-z0-9_-]+$
+    q:
+      name: q
+      in: query
+      required: false
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 100
+    cursor:
+      name: cursor
+      in: query
+      required: false
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 512
+    limit:
+      name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 20
+    categoryId:
+      name: categoryId
+      in: query
+      required: false
+      schema: *id010
+    idempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 16
+        maxLength: 128
+        pattern: ^[A-Za-z0-9._~-]+$
+    csrf:
+      name: X-CSRF-Token
+      in: header
+      required: false
+      description: Required when guest cookie used for mutation or explicit guest proposal import; not required
+        for account Bearer-only requests.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 256
+    origin:
+      name: Origin
+      in: header
+      required: false
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 512
+      description: Exact configured first-party origin required for guest bootstrap and guest-cookie mutations/import;
+        verified when present for all mutations. Browser sends automatically.
+  schemas:
+    SourceNotice:
+      type: object
+      properties:
+        label:
+          type: string
+          minLength: 1
+          maxLength: 160
+        verifiedAt:
+          anyOf:
+          - &id022
+            type: string
+            format: date-time
+          - type: 'null'
+        status:
+          type: string
+          enum:
+          - verified
+          - estimated
+          - unknown
+          - needs_review
+      required:
+      - label
+      - verifiedAt
+      - status
+      additionalProperties: false
+    Region:
+      type: object
+      properties:
+        id: *id010
+        name:
+          type: string
+          minLength: 1
+          maxLength: 160
+        slug:
+          type: string
+          minLength: 1
+          maxLength: 120
+        parentId: &id018
+          anyOf:
+          - *id010
+          - type: 'null'
+        timeZone:
+          type: string
+          minLength: 1
+          maxLength: 80
+        countryCode:
+          type: string
+          const: ID
+        supported: &id019
+          type: boolean
+        disambiguation:
+          type: string
+          minLength: 1
+          maxLength: 200
+      required:
+      - id
+      - name
+      - slug
+      - parentId
+      - timeZone
+      - countryCode
+      - supported
+      - disambiguation
+      additionalProperties: false
+    Category:
+      type: object
+      properties:
+        id: *id010
+        slug:
+          type: string
+          minLength: 1
+          maxLength: 80
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+      required:
+      - id
+      - slug
+      - name
+      additionalProperties: false
+    Asset:
+      type: object
+      properties:
+        url:
+          type: string
+          format: uri
+          description: Approved first-party asset URL, not raw provider photo URL.
+        altText:
+          type: string
+          minLength: 1
+          maxLength: 200
+        attribution:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 250
+          - type: 'null'
+      required:
+      - url
+      - altText
+      - attribution
+      additionalProperties: false
+    DestinationCard:
+      type: object
+      properties:
+        id: *id010
+        regionId: *id010
+        name: &id011
+          type: string
+          minLength: 1
+          maxLength: 160
+        slug: &id012
+          type: string
+          minLength: 1
+          maxLength: 120
+        kind: &id013
+          type: string
+          enum:
+          - attraction
+          - event
+          - experience
+        categories: &id014
+          type: array
+          items:
+            $ref: '#/components/schemas/Category'
+          maxItems: 30
+        asset: &id015
+          anyOf:
+          - $ref: '#/components/schemas/Asset'
+          - type: 'null'
+        defaultVisitMinutes: &id016
+          anyOf:
+          - type: integer
+            minimum: 1
+            maximum: 1440
+          - type: 'null'
+        availability: &id017
+          type: string
+          enum:
+          - known
+          - unknown
+          - needs_review
+      required:
+      - id
+      - regionId
+      - name
+      - slug
+      - kind
+      - categories
+      - asset
+      - defaultVisitMinutes
+      - availability
+      additionalProperties: false
+    ScheduleWindow:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - open_window
+          - event_slot
+          - closed
+        weekday:
+          anyOf:
+          - type: integer
+            minimum: 1
+            maximum: 7
+          - type: 'null'
+        localDate:
+          anyOf:
+          - &id020
+            type: string
+            format: date
+          - type: 'null'
+        startMinute:
+          anyOf:
+          - type: integer
+            minimum: 0
+            maximum: 1439
+          - type: 'null'
+        endMinute:
+          anyOf:
+          - type: integer
+            minimum: 1
+            maximum: 1440
+          - type: 'null'
+        confirmation:
+          type: string
+          enum:
+          - verified
+          - estimated
+          - unknown
+      required:
+      - kind
+      - weekday
+      - localDate
+      - startMinute
+      - endMinute
+      - confirmation
+      additionalProperties: false
+    DestinationDetail:
+      type: object
+      properties:
+        id: *id010
+        regionId: *id010
+        name: *id011
+        slug: *id012
+        kind: *id013
+        categories: *id014
+        asset: *id015
+        defaultVisitMinutes: *id016
+        availability: *id017
+        description:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 3000
+          - type: 'null'
+        venueId: *id018
+        locationLabel:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 160
+          - type: 'null'
+        scheduleWindows:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScheduleWindow'
+          maxItems: 100
+        source:
+          $ref: '#/components/schemas/SourceNotice'
+        assets:
+          type: array
+          items:
+            $ref: '#/components/schemas/Asset'
+          maxItems: 10
+      required:
+      - id
+      - regionId
+      - name
+      - slug
+      - kind
+      - categories
+      - asset
+      - defaultVisitMinutes
+      - availability
+      - description
+      - venueId
+      - locationLabel
+      - scheduleWindows
+      - source
+      - assets
+      additionalProperties: false
+    Point:
+      oneOf:
+      - type: object
+        properties:
+          kind:
+            const: area
+          label:
+            type: string
+            minLength: 1
+            maxLength: 160
+        required:
+        - kind
+        - label
+        additionalProperties: false
+      - type: object
+        properties:
+          kind:
+            const: venue
+          venueId: *id010
+          label:
+            type: string
+            minLength: 1
+            maxLength: 160
+        required:
+        - kind
+        - venueId
+        - label
+        additionalProperties: false
+      - type: object
+        properties:
+          kind:
+            const: provider_place
+          placeId:
+            type: string
+            minLength: 1
+            maxLength: 512
+          label:
+            type: string
+            minLength: 1
+            maxLength: 160
+        required:
+        - kind
+        - placeId
+        - label
+        additionalProperties: false
+      - type: object
+        properties:
+          kind:
+            const: user_coordinates
+          label:
+            type: string
+            minLength: 1
+            maxLength: 160
+          latitude:
+            type: number
+            minimum: -90
+            maximum: 90
+          longitude:
+            type: number
+            minimum: -180
+            maximum: 180
+        required:
+        - kind
+        - label
+        - latitude
+        - longitude
+        additionalProperties: false
+      description: Private point DTO. Area may remain unresolved. Provider place ID only when authorized; label
+        is user-provided/independently permitted.
+    PointResolution:
+      type: object
+      properties:
+        query:
+          type: string
+          minLength: 1
+          maxLength: 160
+        regionId: *id010
+        allowLiveLookup: *id019
+      required:
+      - query
+      - regionId
+      additionalProperties: false
+    PointMatch:
+      type: object
+      properties:
+        point:
+          $ref: '#/components/schemas/Point'
+        status:
+          type: string
+          enum:
+          - resolved
+          - unresolved
+        displayLabel:
+          type: string
+          minLength: 1
+          maxLength: 200
+        source:
+          $ref: '#/components/schemas/SourceNotice'
+      required:
+      - point
+      - status
+      - displayLabel
+      - source
+      additionalProperties: false
+    Selection:
+      type: object
+      properties:
+        destinationId: *id010
+        required: *id019
+        priority:
+          type: integer
+          minimum: 0
+          maximum: 20
+      required:
+      - destinationId
+      - required
+      - priority
+      additionalProperties: false
+    Lock:
+      type: object
+      properties:
+        destinationId: *id010
+        dayIndex:
+          type: integer
+          minimum: 1
+          maximum: 7
+        startMinute:
+          type: integer
+          minimum: 0
+          maximum: 1439
+        sequenceNo:
+          type: integer
+          minimum: 1
+          maximum: 20
+      required:
+      - destinationId
+      additionalProperties: false
+      description: At least one locked dimension beyond destinationId; enforced by application.
+    PlanInput:
+      type: object
+      properties:
+        schemaVersion:
+          type: integer
+          const: 1
+        regionId: *id010
+        mode:
+          type: string
+          enum:
+          - manual
+          - auto
+        days:
+          type: integer
+          minimum: 1
+          maximum: 7
+        startDate:
+          anyOf:
+          - *id020
+          - type: 'null'
+        transport:
+          type: string
+          const: car
+        pace:
+          type: string
+          enum:
+          - relaxed
+          - balanced
+          - packed
+        dailyStartMinute:
+          type: integer
+          minimum: 0
+          maximum: 1439
+        dailyEndMinute:
+          type: integer
+          minimum: 1
+          maximum: 1440
+        startPoint:
+          anyOf:
+          - $ref: '#/components/schemas/Point'
+          - type: 'null'
+        endPoint:
+          anyOf:
+          - $ref: '#/components/schemas/Point'
+          - type: 'null'
+        selections:
+          type: array
+          items:
+            $ref: '#/components/schemas/Selection'
+          maxItems: 20
+        requiredIds: &id021
+          type: array
+          items: *id010
+          maxItems: 20
+          uniqueItems: true
+        interests:
+          type: array
+          items: *id010
+          maxItems: 20
+          uniqueItems: true
+        locks:
+          type: array
+          items:
+            $ref: '#/components/schemas/Lock'
+          maxItems: 20
+        excludedIds: *id021
+      required:
+      - schemaVersion
+      - regionId
+      - mode
+      - days
+      - startDate
+      - transport
+      - pace
+      - dailyStartMinute
+      - dailyEndMinute
+      - startPoint
+      - endPoint
+      - selections
+      - requiredIds
+      - interests
+      - locks
+      - excludedIds
+      additionalProperties: false
+      description: Server resolves timeZone from catalog. All arrays explicit; empty allowed except manual effective
+        choices. Bounds and membership cross-validated.
+    Draft:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        input:
+          $ref: '#/components/schemas/PlanInput'
+      required:
+      - title
+      - input
+      additionalProperties: false
+    CloudContext:
+      type: object
+      properties:
+        tripId: *id010
+        expectedRowVersion: &id023
+          type: integer
+          minimum: 1
+        baseRevisionId: *id018
+      required:
+      - tripId
+      - expectedRowVersion
+      - baseRevisionId
+      additionalProperties: false
+    EditItem:
+      type: object
+      properties:
+        destinationId: *id010
+        dayIndex:
+          type: integer
+          minimum: 1
+          maximum: 7
+        sequenceNo:
+          type: integer
+          minimum: 1
+          maximum: 20
+        startMinute:
+          type: integer
+          minimum: 0
+          maximum: 1439
+        visitMinutes:
+          type: integer
+          minimum: 1
+          maximum: 1440
+      required:
+      - destinationId
+      - dayIndex
+      - sequenceNo
+      - startMinute
+      - visitMinutes
+      additionalProperties: false
+    EditRequest:
+      type: object
+      properties:
+        baseGenerationId: *id018
+        desiredItems:
+          type: array
+          items:
+            $ref: '#/components/schemas/EditItem'
+          maxItems: 20
+        removeIds: *id021
+        allowReschedule: *id019
+      required:
+      - baseGenerationId
+      - desiredItems
+      - removeIds
+      - allowReschedule
+      additionalProperties: false
+      description: Cloud context identifies base accepted revision if baseGenerationId is null. Guest without unexpired
+        proposal can only regenerate; no arbitrary local accepted claim. Explicit remove updates selection/required
+        lists and excludedIds as relevant.
+    GenerationRequest:
+      type: object
+      properties:
+        intent:
+          type: string
+          enum:
+          - generate
+          - edit
+        input:
+          $ref: '#/components/schemas/PlanInput'
+        cloudContext:
+          anyOf:
+          - $ref: '#/components/schemas/CloudContext'
+          - type: 'null'
+        edit:
+          anyOf:
+          - $ref: '#/components/schemas/EditRequest'
+          - type: 'null'
+      required:
+      - intent
+      - input
+      - cloudContext
+      - edit
+      additionalProperties: false
+      description: intent generate => edit null; intent edit requires edit and a verifiable base. Application enforces
+        conditional and cross-field rules.
+    Warning:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 64
+          pattern: ^[A-Z][A-Z0-9_]*$
+        severity:
+          type: string
+          enum:
+          - info
+          - warning
+          - blocking
+        affectedIds: *id021
+        message:
+          type: string
+          minLength: 1
+          maxLength: 300
+        suggestedAction:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 180
+          - type: 'null'
+      required:
+      - code
+      - severity
+      - affectedIds
+      - message
+      - suggestedAction
+      additionalProperties: false
+    Candidate:
+      type: object
+      properties:
+        destinationId: *id010
+        name:
+          type: string
+          minLength: 1
+          maxLength: 160
+        origin:
+          type: string
+          enum:
+          - explicit
+          - recommended
+        required: *id019
+        reasonCodes:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 64
+          maxItems: 12
+        visitMinutes:
+          anyOf:
+          - type: integer
+            minimum: 1
+            maximum: 1440
+          - type: 'null'
+      required:
+      - destinationId
+      - name
+      - origin
+      - required
+      - reasonCodes
+      - visitMinutes
+      additionalProperties: false
+    ScheduledItem:
+      type: object
+      properties:
+        destinationId: *id010
+        sequenceNo:
+          type: integer
+          minimum: 1
+          maximum: 20
+        startMinute:
+          type: integer
+          minimum: 0
+          maximum: 1439
+        visitMinutes:
+          type: integer
+          minimum: 1
+          maximum: 1440
+        locked: *id019
+        scheduleStatus:
+          type: string
+          enum:
+          - estimated
+          - confirmed_window
+          - unknown_availability
+      required:
+      - destinationId
+      - sequenceNo
+      - startMinute
+      - visitMinutes
+      - locked
+      - scheduleStatus
+      additionalProperties: false
+    Day:
+      type: object
+      properties:
+        dayIndex:
+          type: integer
+          minimum: 1
+          maximum: 7
+        localDate:
+          anyOf:
+          - *id020
+          - type: 'null'
+        startMinute:
+          type: integer
+          minimum: 0
+          maximum: 1439
+        endMinute:
+          type: integer
+          minimum: 1
+          maximum: 1440
+        status:
+          type: string
+          enum:
+          - planned
+          - flexible
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScheduledItem'
+          maxItems: 20
+      required:
+      - dayIndex
+      - localDate
+      - startMinute
+      - endMinute
+      - status
+      - items
+      additionalProperties: false
+    Unplaced:
+      type: object
+      properties:
+        destinationId: *id010
+        reasonCodes:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 64
+          maxItems: 10
+          minItems: 1
+        suggestedActions:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 100
+          maxItems: 5
+      required:
+      - destinationId
+      - reasonCodes
+      - suggestedActions
+      additionalProperties: false
+    Proposal:
+      type: object
+      properties:
+        schemaVersion:
+          const: 1
+        engineVersion:
+          type: string
+          minLength: 1
+          maxLength: 80
+        status:
+          type: string
+          enum:
+          - ready
+          - partial
+        input:
+          $ref: '#/components/schemas/PlanInput'
+        timeZone:
+          type: string
+          minLength: 1
+          maxLength: 80
+        candidates:
+          type: array
+          items:
+            $ref: '#/components/schemas/Candidate'
+          maxItems: 20
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/Day'
+          maxItems: 7
+          minItems: 1
+        unplaced:
+          type: array
+          items:
+            $ref: '#/components/schemas/Unplaced'
+          maxItems: 20
+        warnings:
+          type: array
+          items:
+            $ref: '#/components/schemas/Warning'
+          maxItems: 100
+        dataMode:
+          type: string
+          enum:
+          - fixture
+          - independent
+          - authorized_provider_assisted
+        routeValidation:
+          type: string
+          enum:
+          - verified_estimate
+          - unknown
+          - partial
+          - fixture_only
+      required:
+      - schemaVersion
+      - engineVersion
+      - status
+      - input
+      - timeZone
+      - candidates
+      - days
+      - unplaced
+      - warnings
+      - dataMode
+      - routeValidation
+      additionalProperties: false
+      description: Allowed durable proposal only. No raw route legs or geometry. Fixture not production-ready. Ready
+        vs partial checked by engine and status rules.
+    Generation:
+      type: object
+      properties:
+        id: *id010
+        status:
+          type: string
+          enum:
+          - queued
+          - running
+          - ready
+          - partial
+          - failed
+          - cancelled
+        stage:
+          anyOf:
+          - type: string
+            enum:
+            - validate
+            - candidates
+            - routing
+            - schedule
+            - validate_result
+          - type: 'null'
+        createdAt: *id022
+        expiresAt: *id022
+        pollAfterMs:
+          anyOf:
+          - type: integer
+            minimum: 500
+            maximum: 30000
+          - type: 'null'
+        cancelRequested: *id019
+        result:
+          anyOf:
+          - $ref: '#/components/schemas/Proposal'
+          - type: 'null'
+        errorCode:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 64
+          - type: 'null'
+        cloudContext:
+          anyOf:
+          - $ref: '#/components/schemas/CloudContext'
+          - type: 'null'
+      required:
+      - id
+      - status
+      - stage
+      - createdAt
+      - expiresAt
+      - pollAfterMs
+      - cancelRequested
+      - result
+      - errorCode
+      - cloudContext
+      additionalProperties: false
+      description: result only ready/partial; failed errorCode required; cancelled no result. Polling read-only.
+    Session:
+      type: object
+      properties:
+        scope:
+          const: guest
+        expiresAt: *id022
+        csrfToken:
+          type: string
+          minLength: 1
+          maxLength: 256
+      required:
+      - scope
+      - expiresAt
+      - csrfToken
+      additionalProperties: false
+      description: No raw guest cookie token in body. CSRF token bound to guest session; never log.
+    TripSummary:
+      type: object
+      properties:
+        id: *id010
+        title: &id025
+          type: string
+          minLength: 1
+          maxLength: 120
+        regionId: *id010
+        status: &id026
+          type: string
+          enum:
+          - draft
+          - saved
+          - archived
+        rowVersion: *id023
+        activeRevisionId: *id018
+        updatedAt: *id022
+      required:
+      - id
+      - title
+      - regionId
+      - status
+      - rowVersion
+      - activeRevisionId
+      - updatedAt
+      additionalProperties: false
+    RevisionSummary:
+      type: object
+      properties:
+        id: *id010
+        tripId: *id010
+        version: *id023
+        baseRevisionId: *id018
+        acceptedAt: *id022
+        status: &id024
+          type: string
+          enum:
+          - ready
+          - partial
+      required:
+      - id
+      - tripId
+      - version
+      - baseRevisionId
+      - acceptedAt
+      - status
+      additionalProperties: false
+    Revision:
+      type: object
+      properties:
+        id: *id010
+        tripId: *id010
+        version: *id023
+        baseRevisionId: *id018
+        acceptedAt: *id022
+        status: *id024
+        titleSnapshot:
+          type: string
+          minLength: 1
+          maxLength: 120
+        proposal:
+          $ref: '#/components/schemas/Proposal'
+        partialAcknowledged: *id019
+      required:
+      - id
+      - tripId
+      - version
+      - baseRevisionId
+      - acceptedAt
+      - status
+      - titleSnapshot
+      - proposal
+      - partialAcknowledged
+      additionalProperties: false
+    Trip:
+      type: object
+      properties:
+        id: *id010
+        title: *id025
+        regionId: *id010
+        status: *id026
+        rowVersion: *id023
+        activeRevisionId: *id018
+        updatedAt: *id022
+        draft:
+          $ref: '#/components/schemas/Draft'
+        activeRevision:
+          anyOf:
+          - $ref: '#/components/schemas/Revision'
+          - type: 'null'
+      required:
+      - id
+      - title
+      - regionId
+      - status
+      - rowVersion
+      - activeRevisionId
+      - updatedAt
+      - draft
+      - activeRevision
+      additionalProperties: false
+    TripCreate:
+      type: object
+      properties:
+        clientDraftId: *id010
+        draft:
+          $ref: '#/components/schemas/Draft'
+        generationId: *id018
+        partialAcknowledged: *id019
+      required:
+      - clientDraftId
+      - draft
+      - generationId
+      - partialAcknowledged
+      additionalProperties: false
+      description: If generationId not null, import only a server proposal matching normalized draft input and authorized
+        account or live guest cookie + CSRF. Null makes draft-only cloud trip, not accepted route.
+    TripPatch:
+      type: object
+      properties:
+        expectedRowVersion: *id023
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        input:
+          $ref: '#/components/schemas/PlanInput'
+      required:
+      - expectedRowVersion
+      additionalProperties: false
+      description: At least title or input. Full input replaces mutable preferences/selection; region must remain
+        same. Active revision unchanged.
+    RevisionAccept:
+      type: object
+      properties:
+        generationId: *id010
+        expectedRowVersion: *id023
+        baseRevisionId: *id018
+        partialAcknowledged: *id019
+      required:
+      - generationId
+      - expectedRowVersion
+      - baseRevisionId
+      - partialAcknowledged
+      additionalProperties: false
+    RouteTarget:
+      oneOf:
+      - type: object
+        properties:
+          kind:
+            const: proposal
+          generationId: *id010
+        required:
+        - kind
+        - generationId
+        additionalProperties: false
+      - type: object
+        properties:
+          kind:
+            const: revision
+          tripId: *id010
+          revisionId: *id010
+        required:
+        - kind
+        - tripId
+        - revisionId
+        additionalProperties: false
+    RoutePreviewRequest:
+      type: object
+      properties:
+        target:
+          $ref: '#/components/schemas/RouteTarget'
+        dayIndex:
+          type: integer
+          minimum: 1
+          maximum: 7
+      required:
+      - target
+      - dayIndex
+      additionalProperties: false
+    RouteStop:
+      type: object
+      properties:
+        sequenceNo:
+          type: integer
+          minimum: 0
+          maximum: 21
+        kind:
+          type: string
+          enum:
+          - start
+          - visit
+          - end
+        destinationId: *id018
+        label:
+          type: string
+          minLength: 1
+          maxLength: 160
+        navigationUrl:
+          anyOf:
+          - type: string
+            format: uri
+            pattern: ^https://www\.google\.com/maps/
+          - type: 'null'
+      required:
+      - sequenceNo
+      - kind
+      - destinationId
+      - label
+      - navigationUrl
+      additionalProperties: false
+    RouteLeg:
+      type: object
+      properties:
+        fromSequence:
+          type: integer
+          minimum: 0
+          maximum: 21
+        toSequence:
+          type: integer
+          minimum: 0
+          maximum: 21
+        status:
+          type: string
+          enum:
+          - estimated
+          - unknown
+          - fixture_only
+        durationSeconds:
+          anyOf:
+          - type: integer
+            minimum: 0
+            maximum: 172800
+          - type: 'null'
+        distanceMeters:
+          anyOf:
+          - type: integer
+            minimum: 0
+            maximum: 3000000
+          - type: 'null'
+        encodedPolyline:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 65000
+          - type: 'null'
+        estimatedAt:
+          anyOf:
+          - *id022
+          - type: 'null'
+      required:
+      - fromSequence
+      - toSequence
+      - status
+      - durationSeconds
+      - distanceMeters
+      - encodedPolyline
+      - estimatedAt
+      additionalProperties: false
+      description: Runtime-only; never persist/cache unless independently approved. Unknown => null cost, not 0.
+    RoutePreview:
+      type: object
+      properties:
+        dayIndex:
+          type: integer
+          minimum: 1
+          maximum: 7
+        status:
+          type: string
+          enum:
+          - estimated
+          - partial
+          - unavailable
+          - not_needed
+          - fixture_only
+        stops:
+          type: array
+          items:
+            $ref: '#/components/schemas/RouteStop'
+          maxItems: 22
+        legs:
+          type: array
+          items:
+            $ref: '#/components/schemas/RouteLeg'
+          maxItems: 21
+        warnings:
+          type: array
+          items:
+            $ref: '#/components/schemas/Warning'
+          maxItems: 100
+        dayNavigationUrl:
+          anyOf:
+          - type: string
+            format: uri
+            pattern: ^https://www\.google\.com/maps/
+          - type: 'null'
+        attribution:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 500
+          - type: 'null'
+      required:
+      - dayIndex
+      - status
+      - stops
+      - legs
+      - warnings
+      - dayNavigationUrl
+      - attribution
+      additionalProperties: false
+    ShareCreate:
+      type: object
+      properties:
+        revisionId: *id010
+        expiresAt:
+          anyOf:
+          - *id022
+          - type: 'null'
+        includeTimes: *id019
+      required:
+      - revisionId
+      - expiresAt
+      - includeTimes
+      additionalProperties: false
+      description: Fixed accepted revision; whitelist public fields. Times only if allowed. Expiry null only if
+        approved policy permits.
+    ShareSummary:
+      type: object
+      properties:
+        id: *id010
+        revisionId: *id010
+        status:
+          type: string
+          enum:
+          - active
+          - revoked
+          - expired
+        createdAt: *id022
+        expiresAt:
+          anyOf:
+          - *id022
+          - type: 'null'
+      required:
+      - id
+      - revisionId
+      - status
+      - createdAt
+      - expiresAt
+      additionalProperties: false
+    ShareCreated:
+      type: object
+      properties:
+        share:
+          $ref: '#/components/schemas/ShareSummary'
+        url:
+          anyOf:
+          - type: string
+            format: uri
+          - type: 'null'
+        replayed: *id019
+      required:
+      - share
+      - url
+      - replayed
+      additionalProperties: false
+      description: URL only on first create. Replay returns null; no raw token storage.
+    PublicItem:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 160
+        sequenceNo:
+          type: integer
+          minimum: 1
+          maximum: 20
+        startMinute:
+          anyOf:
+          - type: integer
+            minimum: 0
+            maximum: 1439
+          - type: 'null'
+        visitMinutes:
+          anyOf:
+          - type: integer
+            minimum: 1
+            maximum: 1440
+          - type: 'null'
+      required:
+      - name
+      - sequenceNo
+      - startMinute
+      - visitMinutes
+      additionalProperties: false
+    PublicDay:
+      type: object
+      properties:
+        dayIndex:
+          type: integer
+          minimum: 1
+          maximum: 7
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicItem'
+          maxItems: 20
+        flexible: *id019
+      required:
+      - dayIndex
+      - items
+      - flexible
+      additionalProperties: false
+    PublicShare:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        regionName:
+          type: string
+          minLength: 1
+          maxLength: 160
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicDay'
+          maxItems: 7
+          minItems: 1
+        isPartial: *id019
+        notice:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 300
+          - type: 'null'
+      required:
+      - title
+      - regionName
+      - days
+      - isPartial
+      - notice
+      additionalProperties: false
+      description: Whitelist only; no owner, private location, date, raw provider data, internal IDs or full warnings.
+    FieldError:
+      type: object
+      properties:
+        field:
+          type: string
+          minLength: 1
+          maxLength: 120
+        code:
+          type: string
+          minLength: 1
+          maxLength: 64
+        message:
+          type: string
+          minLength: 1
+          maxLength: 300
+      required:
+      - field
+      - code
+      - message
+      additionalProperties: false
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              minLength: 1
+              maxLength: 64
+            message:
+              type: string
+              minLength: 1
+              maxLength: 300
+            requestId:
+              type: string
+              minLength: 1
+              maxLength: 100
+            details:
+              type: array
+              items:
+                $ref: '#/components/schemas/FieldError'
+              maxItems: 30
+          required:
+          - code
+          - message
+          - requestId
+          - details
+          additionalProperties: false
+      required:
+      - error
+      additionalProperties: false
+    DeleteAccount:
+      type: object
+      properties:
+        confirm:
+          type: boolean
+          const: true
+      required:
+      - confirm
+      additionalProperties: false
+    RegionPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Region'
+          maxItems: 50
+        nextCursor:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 512
+          - type: 'null'
+      required:
+      - items
+      - nextCursor
+      additionalProperties: false
+    DestinationPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DestinationCard'
+          maxItems: 50
+        nextCursor:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 512
+          - type: 'null'
+      required:
+      - items
+      - nextCursor
+      additionalProperties: false
+    TripPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TripSummary'
+          maxItems: 50
+        nextCursor:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 512
+          - type: 'null'
+      required:
+      - items
+      - nextCursor
+      additionalProperties: false
+    RevisionPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RevisionSummary'
+          maxItems: 50
+        nextCursor:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 512
+          - type: 'null'
+      required:
+      - items
+      - nextCursor
+      additionalProperties: false
+    SharePage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShareSummary'
+          maxItems: 50
+        nextCursor:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 512
+          - type: 'null'
+      required:
+      - items
+      - nextCursor
+      additionalProperties: false
+  responses:
+    E400:
+      description: Malformed request or cursor
+      headers:
+        Cache-Control:
+          schema:
+            type: string
+            const: no-store
+        X-Request-ID:
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E401:
+      description: Missing, expired or invalid identity
+      headers:
+        Cache-Control:
+          schema:
+            type: string
+            const: no-store
+        X-Request-ID:
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E403:
+      description: Forbidden origin, CSRF, role or policy
+      headers:
+        Cache-Control:
+          schema:
+            type: string
+            const: no-store
+        X-Request-ID:
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E404:
+      description: Not found or inaccessible
+      headers:
+        Cache-Control:
+          schema:
+            type: string
+            const: no-store
+        X-Request-ID:
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E409:
+      description: Idempotency or revision conflict
+      headers:
+        Cache-Control:
+          schema:
+            type: string
+            const: no-store
+        X-Request-ID:
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E410:
+      description: Owned job expired; regenerate from draft
+      headers:
+        Cache-Control:
+          schema:
+            type: string
+            const: no-store
+        X-Request-ID:
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E413:
+      description: Payload too large
+      headers:
+        Cache-Control:
+          schema:
+            type: string
+            const: no-store
+        X-Request-ID:
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E422:
+      description: Semantic validation failed
+      headers:
+        Cache-Control:
+          schema:
+            type: string
+            const: no-store
+        X-Request-ID:
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E429:
+      description: Quota or rate limit exhausted
+      headers:
+        Cache-Control:
+          schema:
+            type: string
+            const: no-store
+        X-Request-ID:
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+        Retry-After:
+          description: Seconds until retry when known; may be omitted when budget reset unknown.
+          schema:
+            type: integer
+            minimum: 0
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E503:
+      description: Temporary service unavailable
+      headers:
+        Cache-Control:
+          schema:
+            type: string
+            const: no-store
+        X-Request-ID:
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+        Retry-After:
+          schema:
+            type: integer
+            minimum: 0
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E500:
+      description: Unexpected failure
+      headers:
+        Cache-Control:
+          schema:
+            type: string
+            const: no-store
+        X-Request-ID:
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
