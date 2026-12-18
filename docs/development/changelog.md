@@ -9,3 +9,8 @@
 
 ## 2026-12-18 — Approved initial publication
 - Owner approved WP-02.01 review and explicitly authorized initial commit/push to private GitHub repository. Browser E2E remains blocked; no Actions/deployment/paid service authorization.
+
+## 2026-12-18 — WP-02.01 final verification (owner-approved evidence publication)
+- Verified the approved initial commit ee3d336 on GitHub Actions, run #1, manual trigger, one standard Ubuntu runner, mock mode. All steps succeeded: frozen install, lint, typecheck, 3 unit tests, production build, Chromium install, 2 browser smoke tests.
+- Owner's prior review and required checks complete; WP-02.01 done. WP-02.02 is next eligible.
+- Before dispatch verified unused included compute/storage and Actions $0 budget with usage blocked. No account billing changes, deployment, or paid services.
