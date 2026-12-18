@@ -1,0 +1,38 @@
+# Travel Planner
+
+Fondasi aplikasi perencanaan perjalanan Indonesia — working title, MVP gratis, Bali sebagai pilot.
+Repository privat: https://github.com/Alcatraz006/travel-planner
+
+## Status
+
+WP-02.01 — Project Foundation & Repository Setup. Halaman awal hanya menguji runtime; belum merupakan fitur discovery, itinerary engine, PWA installable, akun, maupun navigasi. Semua provider mock. Tidak ada deployment dan tidak memerlukan Google/Supabase credentials.
+
+## Setup
+
+- Node.js sesuai .node-version.
+- pnpm sesuai packageManager di package.json.
+- Dari root: pnpm install --frozen-lockfile (setelah lockfile tersedia).
+- Opsional salin .env.example ke .env.local, biarkan ROUTE_PROVIDER=mock.
+- pnpm dev, buka http://localhost:3000.
+
+## Verifikasi
+
+- pnpm lint
+- pnpm typecheck
+- pnpm test:unit
+- pnpm build
+- pnpm exec playwright install chromium (hanya jika browser belum tersedia, unduh gratis dari sumber resmi).
+- pnpm test:e2e (setelah build; memakai localhost port 4310).
+- Jika Chromium kompatibel sudah terpasang, set PLAYWRIGHT_CHROMIUM_EXECUTABLE ke path executable lokal.
+- pnpm check untuk menjalankan rangkaian lint/type/unit/build/E2E.
+
+CI manual workflow_dispatch saja; jangan jalankan GitHub Actions sebelum pemilik menyetujui kuota. Tidak ada workflow deploy. Test DB/API dan full engine ditambahkan pada WP terkait, bukan test fiktif di fondasi.
+
+## Dokumen
+
+- [AGENTS.md](AGENTS.md): aturan repo.
+- [PRD v0.2](docs/product/PRD-Travel-Planner-v0.2.md) dan design assets di docs/product.
+- [Technical Design](docs/technical/Travel-Planner-TDD-v0.1.md), [System Architecture](docs/technical/Travel-Planner-System-Architecture-v0.1.md), [DB Design](docs/technical/Travel-Planner-Database-Design-v0.1.md), [API](docs/technical/Travel-Planner-API-Specification-v0.1.md), [OpenAPI](docs/technical/Travel-Planner-OpenAPI-v0.1.yaml), [Engine](docs/technical/Travel-Planner-Itinerary-Engine-Specification-v0.1.md).
+- [Backlog](docs/development/Travel-Planner-Development-Backlog-v0.1.md), [Workflow](docs/development/Travel-Planner-Development-Workflow-v0.1.md), [Progress](docs/development/progress.md).
+
+Baseline Phase 00/01 disetujui pengguna; parameter operasional yang memerlukan approval tetap terbuka. Jangan push, deploy, akses live provider atau melakukan migrasi production tanpa persetujuan terpisah.
