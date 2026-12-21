@@ -1,0 +1,26 @@
+name: Database verification
+# Manual only; check included Actions quota and zero overage budget before dispatch.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-db:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Locate PostgreSQL tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! find /usr/lib/postgresql -type f -name initdb -print -quit 2>/dev/null | grep -q .; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends postgresql
+          fi
+          pg_bin="$(find /usr/lib/postgresql -type f -name initdb -printf '%h\n' | sort -V | tail -1)"
+          test -x "$pg_bin/initdb"
+          "$pg_bin/postgres" --version
+          echo "$pg_bin" >> "$GITHUB_PATH"
+      - name: Test disposable PostgreSQL database
+        run: bash tests/integration/db/run-local.sh

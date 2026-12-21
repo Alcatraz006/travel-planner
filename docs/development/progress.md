@@ -1,11 +1,11 @@
 # Travel Planner — Progress
 
 - Baseline: Phase 00/01 approved by user; PRD v0.2, technical docs v0.1, backlog v0.1, AGENTS v0.1. Operational decisions remain gated.
-- Implementation: 1/36 WP done; WP-02.01 scaffold implemented, owner review approved, GitHub Actions verification passed. Owner approved publication of the final evidence.
+- Implementation: 2/36 WP done; WP-02.01 scaffold implemented, owner review approved, GitHub Actions verification passed. Owner approved publication of the final evidence.
 - Repository: Alcatraz006/travel-planner, private, verified read/push permissions, verified empty remote before initial publication. Owner explicitly approved initial commit and push to main; GitHub tree/commit is the authoritative synchronization evidence.
 - Environment: local/mock; no paid services or deploy; no cloud credentials.
-- Last verified: 18 Dec 2026 (Asia/Jakarta).
-- Current WP: WP-02.02 — Design tokens, components and responsive shell (review; CI 10/12 E2E, corrective test pending rerun). Owner approved one free-quota verification run, initial publication, and publication of final WP-02.01 evidence; no paid services or deployment.
+- Last verified: 21 Dec 2026 (Asia/Jakarta).
+- Current WP: WP-02.03 — catalog, trip and revision migrations 001–003 (publication/review authorized, PostgreSQL CI pending). Owner approved one free-quota verification run, initial publication, and publication of final WP-02.01 evidence; no paid services or deployment.
 
 ## WP-02.01 — Foundation & Repository Setup
 
@@ -24,14 +24,24 @@ See evidence/WP-02.01/verification.md and baseline-import.json. Initial lint war
 
 ## WP-02.02 — Design tokens, components and responsive shell
 
-Status: review (implementation local; initial implementation published; owner approved review/publication and free-quota CI on 21 Dec; CI 10/12 E2E, corrective locator pending rerun).
+Status: done (owner-approved; correction 8f49614 passed CI #3: 12/12 E2E and 6/6 unit).
 
 - [x] CSS palette, typography stacks, spacing, radius, motion, grids and breakpoints from approved Tropical Editorial token JSON; no remote font fetch. Preferred fonts only apply if locally available.
 - [x] Reusable buttons, action links, cards, field/validation, status labels, selectable chips; semantic input, visible focus, min touch targets 44px, reduced-motion CSS authored.
 - [x] Route-group global shell (desktop top and mobile/tablet bottom navigation) and contextual wizard preview (no global bottom nav), skip link, back/progress/actions.
 - [x] Local component catalog at /ui-preview; /planning-preview demonstrates both methods with transient component state, no genuine draft creation or persistence.
 - [x] Lint/typecheck/unit 6/6/build and HTTP smoke 6/6 routes passed.
-- [ ] Browser verification 360/768/1024, keyboard, touch targets and reduced motion: 12 cases discovered; local first test blocked at browser launch, 11 not run. CI run #2 completed 10/12, two ambiguous heading locator failures; local correction awaits URL and exact H1. No screenshot, manual visual/a11y audit, or WCAG conformance claim.
+- [x] Browser verification 360/768/1024, keyboard, touch targets and reduced motion: 12 cases discovered; local first test blocked at browser launch, 11 not run. CI run #2 completed 10/12, two ambiguous heading locator failures; corrective test waits URL and exact H1; CI run #3 passed all 12 cases. No screenshot, manual visual/a11y audit, or WCAG conformance claim.
 - [x] Owner review and separate publication / free-quota CI approval received 21 Dec 2026; dispatch only after quota and $0 budget recheck. No dependency change, deployment, cloud credentials, provider call, or paid service.
 
-Base remote main 9c99493982cbdbe7306af37d3f511e2e7377a634 (WP-02.01 final evidence published). WP-02.02 implementation published at 60aa75b; corrective test pending verification; see evidence/WP-02.02/verification.md. WP-02.03 is planned, do not proceed before closing current review gate.
+Base remote main 9c99493982cbdbe7306af37d3f511e2e7377a634 (WP-02.01 final evidence published). WP-02.02 implementation published at 60aa75b; corrected test 8f49614 passed CI #3; see evidence/WP-02.02/verification.md. WP-02.03 is eligible; final WP-02.02 closeout recorded locally pending publication.
+
+## WP-02.03 — Catalog, trip and revision migrations 001–003
+
+Status: in_progress / blocked on local PostgreSQL runtime (implementation draft, not accepted).
+
+- Added migrations 001, 002 and 003 for private schema, catalog and trip/revision data (17 tables). New tables enable RLS with no policy and revoke direct app grants in creation transaction. No production resources.
+- Added opt-in synthetic catalog seed, constrained to disposable `travel_planner_test` DB and explicit fixture flag. Real data and publishing remain out of scope.
+- Added local-only integration runner using a fresh socket-only PostgreSQL cluster and minimal auth.users/role stub. DB-01–05 and default-deny assertions authored but not executed. Shell syntax validated.
+- `bash tests/integration/db/run-local.sh` exited 2 at preflight: initdb missing (psql/pg_ctl/docker also absent). Actual SQL syntax, FK/UQ/CHECK, role privilege and seed guards not verified on a database.
+- Next action: owner approved publication and free CI verification using an isolated PostgreSQL runtime; no paid DB or deployment. Full Supabase environment, owner RLS policies, trusted mutations, provenance validation and lifecycle tests remain subsequent WPs.

@@ -20,3 +20,9 @@
 - Implemented approved CSS design tokens, reusable UI primitives, global/wizard shells and local component preview; placeholder global routes only.
 - Added breakpoint, keyboard, touch, status/validation and reduced-motion E2E coverage and token/contrast unit tests. Lint, types, 6 unit tests, build, and 6 HTTP routes passed. Local browser launch blocked; E2E pending.
 - No runtime dependency changes, remote font requests, external provider calls, deployment or paid services. Documentation of WP-02.01 separately published in 9c99493982cbdbe7306af37d3f511e2e7377a634.
+
+## 2026-12-21 — WP-02.02 verified
+- Published 60aa75b; CI #2 10/12 E2E, fixed ambiguous heading locator in 8f49614. CI #3 complete success, unit 6/6 and E2E 12/12. Done; WP-02.03 eligible.
+
+## 2026-12-21 — WP-02.03 local migration draft
+- Added migration 001–003 for 17 tables, synthetic seed, disposable PostgreSQL runner and DB-01–05/deny assertions. SQL execution blocked by missing local binaries. Draft only; no production migration, paid service or remote write.

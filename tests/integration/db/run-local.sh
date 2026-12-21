@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# Creates its own Unix-socket-only throwaway cluster; never accepts a remote URL.
+for cmd in initdb pg_ctl createdb psql; do
+  command -v "$cmd" >/dev/null || { echo "Missing local PostgreSQL executable: $cmd" >&2; exit 2; }
+done
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+WORK="$(mktemp -d -t travel-planner-db.XXXXXXXX)"
+PORT=55432
+trap 'pg_ctl -D "$WORK/data" -w stop >/dev/null 2>&1 || true; rm -rf -- "$WORK"' EXIT
+initdb -D "$WORK/data" --auth=trust --no-locale >/dev/null
+pg_ctl -D "$WORK/data" -o "-c listen_addresses='' -k $WORK -p $PORT" -l "$WORK/server.log" -w start >/dev/null
+export PGHOST="$WORK" PGPORT="$PORT"
+unset PGDATABASE PGUSER PGPASSWORD PGSERVICE PGSERVICEFILE PGHOSTADDR PGOPTIONS
+createdb travel_planner_test
+psql -X -v ON_ERROR_STOP=1 -d travel_planner_test -f "$ROOT/tests/integration/db/bootstrap.sql"
+for sql in "$ROOT"/supabase/migrations/20261221000[123]00_*.sql; do psql -X -v ON_ERROR_STOP=1 -d travel_planner_test -f "$sql"; done
+# Guard must reject seed without explicit fixture mode.
+if psql -X -v ON_ERROR_STOP=1 -d travel_planner_test -f "$ROOT/supabase/fixtures/seed.synthetic.sql" > "$WORK/seed-guard.log" 2>&1; then echo 'Seed guard failed' >&2; exit 1; fi
+grep -F 'Synthetic seed requires disposable travel_planner_test and explicit fixture mode' "$WORK/seed-guard.log"
+
+psql -X -v ON_ERROR_STOP=1 -d travel_planner_test -c "SET travel_planner.fixture_mode='synthetic_test'" -f "$ROOT/supabase/fixtures/seed.synthetic.sql"
+psql -X -v ON_ERROR_STOP=1 -d travel_planner_test -f "$ROOT/tests/integration/db/constraints.sql"
+echo "Local PostgreSQL DB-01–05/default-deny suite passed"
