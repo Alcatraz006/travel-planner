@@ -95,3 +95,5 @@
 - Owner accepted WP-05.01 and authorized WP-05.02 with tests, commit and push, no paid services/deployment.
 - Added ordered day simulation and independent final validator; fixed events, meal/check-in, local availability, directed legs, return, flexible/blocked/tentative day and explicit candidate accounting.
 - Added fixture-based arithmetic, adversarial replay and seeded property checks; no new dependencies, API contract, UI, migration, production provider or deployment.
+
+- Foundation verification #14 at a5b173d passed clean install, contract, lint/typecheck/build, HTTP contracts, 112 unit, 18 production E2E and 33 development E2E. Review pending; no paid services or deployment.
