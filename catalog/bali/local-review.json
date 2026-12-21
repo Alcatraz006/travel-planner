@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "scope": "disposable-local-review-only",
+  "manifest_sha256": "b937102bc1ea32bb51879e538fb014c2ffc6e9a77b87beab43643851401c77ba",
+  "verified_ci": "50745098832",
+  "published_ids": [
+    "4109bd10-491f-5206-bfd4-2cedc440d7dd",
+    "80c22ff2-472b-54ba-943a-e0a51c06315b",
+    "f89437a1-ae8b-5da3-a202-b1067333cd90",
+    "616a1c32-f4db-56ab-a9bd-1e41ddb28671",
+    "bd49f243-42c8-52ad-b1a9-f191def9ada9",
+    "a6afc3eb-511a-57e6-8daf-31744cc3b4eb",
+    "29bb84d7-007f-54ae-913a-3c4c35ba3920",
+    "21f3f1f7-4a48-558d-b751-74b6d1bb6bf9",
+    "7043730a-8b96-5ca8-8838-557699786cd7",
+    "a4f6fcb3-3259-55b3-b228-2bedc668d5cd",
+    "da306a01-5a25-5f40-8a64-3daf0362a115",
+    "99f27a39-9a8e-5daa-a855-88d0aa4db8cb"
+  ]
+}

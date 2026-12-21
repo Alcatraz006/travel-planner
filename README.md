@@ -50,3 +50,6 @@ Baseline Phase 00/01 disetujui pengguna; parameter operasional yang memerlukan a
 
 ## Identity / OpenAPI (WP-02.05)
 Use `pnpm api:check` for the current contract subset and generated DTO checks, `pnpm api:generate` to regenerate after authorized contract changes. No new dependencies. Local-only guest session and email OTP UI preview: set `AUTH_MODE=local-mock APP_BASE_URL=http://127.0.0.1:4315` and run `pnpm dev --hostname 127.0.0.1 --port 4315`; use `node scripts/guest-smoke.mjs` with the same APP_BASE_URL while dev server is running. OTP preview never sends mail or produces credentials; guest store and CSRF key in memory; production route fails closed. See ADR-002 and WP evidence.
+
+## Discovery API local review (WP-03.02)
+Run CATALOG_MODE=local-review APP_BASE_URL=http://127.0.0.1:4317 pnpm dev --hostname 127.0.0.1 --port 4317. The five catalog GET APIs read the WP-03.01 explicitly reviewed local snapshot and recheck rights. Manifest remains draft; production fails closed; no provider/database connection. Run bash scripts/run-discovery-smoke.sh development, or after building, bash scripts/run-discovery-smoke.sh production (expects all five endpoints disabled). Do not expose the dev server outside loopback. Real catalog publication and production read adapter require separate authorization.

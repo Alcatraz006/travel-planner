@@ -5,7 +5,7 @@
 - Repository: Alcatraz006/travel-planner, private, verified read/push permissions, verified empty remote before initial publication. Owner explicitly approved initial commit and push to main; GitHub tree/commit is the authoritative synchronization evidence.
 - Environment: local/mock; no paid services or deploy; no cloud credentials.
 - Last verified: 21 Dec 2026 (Asia/Jakarta).
-- Current WP: WP-03.01 — Catalog governance and Bali pilot (review). Owner approved Phase 02 closure and WP-03.01 implementation, tests, commit and push; no paid services or deployment.
+- Current WP: WP-03.02 — Discovery API (in progress). Owner approved WP-03.01 review and WP-03.02 implementation, tests, commit and push; no paid services or deployment.
 
 ## WP-02.01 — Foundation & Repository Setup
 
@@ -74,11 +74,20 @@ Status: done (owner approved local/mock boundaries and closed Phase 02, 21 Dec 2
 
 ## WP-03.01 — Bali curated catalog and source rights
 
-Status: review (owner selected Bali, CC0 structured facts + official reference verification, draft→field review→local test→separate publication permission; local and CI verification passed).
+Status: done (owner approved WP-03.01, local and CI verification passed; separate production publication permission remains required).
 
 - Manifest: one province, five distinct venues, six destinations including Uluwatu Kecak event sharing temple venue, three own categories; Asia/Makassar; no assumed hours, date slots, coordinates, duration, price, description or assets. All rows draft in repo, separate from synthetic development fixture.
 - Source rights register: 10 distinct sources; minimal approved first-party and CC0 fields only, official sites verification-only, no narrative/photos/Google material. Independent field-level provenance and per-use rights default deny; no share/export/derived storage.
 - Offline strict manifest validator and SQL import generator; one-shot disposable Unix-socket DB guard. 008 pilot publication triggers/eligibility helpers revoke client grants, fail closed on withdrawal/expiry, missing rights/unknown provenance, and synthetic fixture publication. Public API/read projections remain WP-03.02.
 - Local manifest check, unit 30/30, lint, typecheck and build passed. Manual DB CI #4 at b366ccd succeeded with PostgreSQL 18.7: migration 008, 001–006 regression, local import guard and curated six-destination publication, source rights/expiry/withdrawal and synthetic/raw denial: https://github.com/Alcatraz006/travel-planner/actions/runs/50745098832. No production import/publication, paid services, or deployment.
 
-- [ ] Owner review of WP-03.01 local pilot catalog and controls. Next WP-03.02 after approval (region search, category and destination listing/detail); do not expose internal sources or draft/unlicensed data. Real hours, route/coordinates and image licenses pending.
+- [x] Owner approved WP-03.01 local pilot catalog and controls; WP-03.02 authorized. Real hours, route/coordinates and image licenses pending.
+
+
+## WP-03.02 — Discovery API
+
+Status: in_progress (owner approved WP-03.01, implementation/test/commit/push under no-paid/no-deploy constraint).
+
+- Five GET /api/v1 catalog endpoints implemented with generated DTO shapes; strict query/UUID validation, canonical search, deterministic name+ID order, bounded pagination with signed filter/region/endpoint/limit-scoped cursor, shared local rate limiter, no-store and safe errors.
+- Local-review only read repository and explicit reviewed IDs/digest for WP-03.01 verified snapshot. Source register reloaded and field rights/parent eligibility rechecked on each read; no raw provider, private source notes, unknown time claims or unreviewed asset. No production access, no live DB/provider.
+- Final unit 48/48, OpenAPI, typecheck, lint, build and local dev HTTP schema smoke passed; production fail-closed 5/5 passed. Manual CI pending. No UI work in WP-03.02; WP-03.03 remains planned.

@@ -50,3 +50,6 @@
 
 ## 2026-12-21 — WP-03.01 verified; review pending
 - Published at b366ccd; local 30/30 unit tests, lint/type/build passed. Manual DB verification #4 passed migration 008, previous regression/security/races, temporary Bali catalog import and source rights/withdrawal/expiry + synthetic denial. No public release, live provider or deployment. Await owner review before WP-03.02.
+
+## WP-03.02 — local discovery API
+- Owner approved WP-03.01. Added five read-only endpoints, local review snapshot/rights-aware projection, search/filter/pagination signed cursors and DTO/HTTP checks. No production publication, live DB/provider, or UI implementation.
