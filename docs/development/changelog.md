@@ -62,3 +62,6 @@
 
 ## 2026-12-21 — WP-03.03 verified; review pending
 - Implementation 477e5c5; test-only fixes 5a80bee and f182c96 resolve Next route-announcer ambiguity and dev effect-replay network failure simulation. Final manual CI #8 succeeded: 53 unit, 18 production and 9 local discovery browser tests; both API HTTP checks, lint/type/build/OpenAPI passed. $0 additional budget blocked, no paid service/publication/deployment. Owner review required before Phase 03 exit and WP-04.01.
+
+## 2026-12-22 — Phase 03 accepted; WP-04.01 local draft
+- Owner approved WP-03.03 and Phase 03 exit. Implemented IndexedDB guest draft creation/resume, version/CAS, method switching, local list and explicit device clear. No new dependency, cloud import/sync, paid service or deployment.

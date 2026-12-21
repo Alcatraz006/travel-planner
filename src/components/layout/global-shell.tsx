@@ -23,7 +23,7 @@ export function GlobalShell({ children }: { children: ReactNode }) {
     <header className="app-header">
       <div className="page-container header-row">
         <Link className="brand" href="/">Travel Planner</Link>
-        <nav className="desktop-nav" aria-label="Navigasi utama"><NavigationLinks desktop /><ActionLink href="/planning-preview">Buat perjalanan</ActionLink></nav>
+        <nav className="desktop-nav" aria-label="Navigasi utama"><NavigationLinks desktop /><ActionLink href="/explore">Buat perjalanan</ActionLink></nav>
       </div>
     </header>
     <main id="main-content" tabIndex={-1} className="page-container global-main">{children}</main>

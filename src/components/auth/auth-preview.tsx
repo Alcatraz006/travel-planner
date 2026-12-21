@@ -32,7 +32,7 @@ export function AuthPreview({ enabled }: { enabled: boolean }) {
         }}><TextField id="demo-otp" label="Kode demo" help={"Gunakan kode simulasi "+DEMO_CODE+"."} error={error || undefined} inputMode="numeric" autoComplete="off" maxLength={6} value={code} onChange={e=>{setCode(e.target.value);setError("");}}/>
         <Button type="submit">Verifikasi kode demo</Button>
         <Button variant="secondary" onClick={()=>{setState("signed-out");setCode("");setError("");}}>Batal</Button></form>}
-        {state === "demo-signed-in" && <><StatusLabel tone="success">Simulasi masuk berhasil. Ini bukan sesi akun server.</StatusLabel><p>Draf tamu tidak diimpor secara otomatis.</p><Button variant="secondary" onClick={()=>{setState(nextAuthPreview(state,"logout"));setCode("");setError("");}}>Keluar dari simulasi</Button></>}
+        {state === "demo-signed-in" && <><StatusLabel tone="success">Simulasi masuk berhasil. Ini bukan sesi akun server.</StatusLabel><p>Draf tamu tidak diimpor secara otomatis. Setelah keluar, Anda dapat menghapus draf melalui Perjalanan Saya.</p><Button variant="secondary" onClick={()=>{setState(nextAuthPreview(state,"logout"));setCode("");setError("");}}>Keluar dari simulasi</Button></>}
       </>}
     </Card>
     <Card>
@@ -40,7 +40,7 @@ export function AuthPreview({ enabled }: { enabled: boolean }) {
       <p>Anda tidak perlu akun untuk mencoba perencanaan. Draf privat tidak diunggah secara otomatis.</p>
       {enabled && <><Button variant="secondary" disabled={guest==="busy"} onClick={bootstrap}>{guest==="busy"?"Menyiapkan sesi…":"Siapkan sesi tamu lokal"}</Button>
       <div aria-live="polite">{guest==="ready" && <StatusLabel tone="success">Sesi tamu lokal siap (maksimal 24 jam).</StatusLabel>}{guest==="error" && <StatusLabel tone="error">Sesi tidak tersedia. Coba lagi.</StatusLabel>}</div></>}
-      <ActionLink href="/planning-preview">Mulai demo perjalanan</ActionLink>
+      <ActionLink href="/explore">Mulai perjalanan</ActionLink><ActionLink href="/planning-preview" variant="secondary">Mulai demo perjalanan</ActionLink><ActionLink href="/trips" variant="secondary">Kelola dan hapus draf perangkat</ActionLink>
     </Card>
   </div>;
 }
