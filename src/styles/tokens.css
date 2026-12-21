@@ -1,0 +1,56 @@
+/* Source: docs/product/Travel-Planner-Design-Tokens-v0.1.json. */
+:root {
+  color-scheme: light;
+  --color-primary: #165D54;
+  --color-primary-hover: #0F423D;
+  --color-accent: #F4A261;
+  --color-ink: #202F2D;
+  --color-muted: #536B65;
+  --color-surface: #FFFFFF;
+  --color-background: #F5F8F6;
+  --color-border: #D7E2DE;
+  --color-control-border: #718780;
+  --color-success: #1A6742;
+  --color-warning: #9A5400;
+  --color-error: #A33A31;
+  --color-selected: #E2F1EA;
+  --font-ui: "DM Sans", system-ui, sans-serif;
+  --font-editorial: "Playfair Display", Georgia, serif;
+  --size-display: 2rem;
+  --size-h1: 2rem;
+  --size-h2: 1.5rem;
+  --size-h3: 1.125rem;
+  --size-body: 1rem;
+  --size-label: .875rem;
+  --size-metadata: .75rem;
+  --line-heading: 1.2;
+  --line-body: 1.5;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --radius-input: 8px;
+  --radius-button: 8px;
+  --radius-card: 12px;
+  --radius-large: 16px;
+  --radius-pill: 999px;
+  --touch-min: 44px;
+  --motion-fast: 150ms;
+  --motion-normal: 200ms;
+  --motion-slow: 250ms;
+  --page-margin: var(--space-4);
+  --grid-columns: 4;
+  --grid-gap: var(--space-3);
+}
+@media (min-width: 768px) {
+  :root { --page-margin: var(--space-6); --grid-columns: 8; --grid-gap: var(--space-4); }
+}
+@media (min-width: 1024px) {
+  :root { --page-margin: var(--space-8); --grid-columns: 12; --grid-gap: var(--space-6); --size-display: 3rem; }
+}

@@ -7,7 +7,8 @@ export default defineConfig({
   retries: 0,
   use: { baseURL: "http://127.0.0.1:4310", trace: "retain-on-failure", launchOptions: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE } : {} },
   projects: [
-    { name: "desktop-chromium", use: { ...devices["Desktop Chrome"] } },
+    { name: "desktop-chromium", use: { ...devices["Desktop Chrome"], viewport: { width: 1024, height: 800 } } },
+    { name: "tablet-768", use: { ...devices["Desktop Chrome"], viewport: { width: 768, height: 900 }, hasTouch: true } },
     { name: "mobile-360", use: { ...devices["Desktop Chrome"], viewport: { width: 360, height: 800 }, isMobile: false, hasTouch: true } },
   ],
   webServer: {

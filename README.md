@@ -5,7 +5,7 @@ Repository privat: https://github.com/Alcatraz006/travel-planner
 
 ## Status
 
-WP-02.01 — Project Foundation & Repository Setup. Halaman awal hanya menguji runtime; belum merupakan fitur discovery, itinerary engine, PWA installable, akun, maupun navigasi. Semua provider mock. Tidak ada deployment dan tidak memerlukan Google/Supabase credentials.
+WP-02.01 selesai. WP-02.02 — fondasi UI untuk review lokal, belum fitur discovery, itinerary engine, PWA installable, akun, atau navigasi peta. Semua provider mock. Tidak ada deployment dan tidak memerlukan Google/Supabase credentials.
 
 ## Setup
 
@@ -14,6 +14,17 @@ WP-02.01 — Project Foundation & Repository Setup. Halaman awal hanya menguji r
 - Dari root: pnpm install --frozen-lockfile (setelah lockfile tersedia).
 - Opsional salin .env.example ke .env.local, biarkan ROUTE_PROVIDER=mock.
 - pnpm dev, buka http://localhost:3000.
+
+## Pratinjau lokal WP-02.02
+
+Dengan `pnpm dev`:
+
+- `/`: shell global dan halaman awal sementara.
+- `/explore`, `/trips`, `/account`: rute placeholder dengan status jujur, bukan fitur aktif.
+- `/planning-preview`: contoh wizard dua langkah, tanpa membuat atau menyimpan trip.
+- `/ui-preview`: katalog komponen lokal untuk review, bukan fitur produk.
+
+Font stack mengikuti design tokens; menggunakan font lokal/fallback tanpa permintaan eksternal.
 
 ## Verifikasi
 
