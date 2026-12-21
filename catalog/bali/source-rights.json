@@ -1,0 +1,395 @@
+{
+  "schema_version": 1,
+  "pilot": "bali",
+  "as_of": "2026-12-21",
+  "sources": [
+    {
+      "id": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+      "source_type": "curated",
+      "publisher": "Travel Planner — curated factual metadata",
+      "source_uri": null,
+      "license_code": "FIRST_PARTY_FACTS",
+      "rights": {
+        "display": true,
+        "durable_storage": true,
+        "scheduling": true,
+        "derived_storage": false,
+        "share": false,
+        "export": false
+      },
+      "permitted_fields": {
+        "region.name": {
+          "display": true,
+          "durable_storage": true,
+          "scheduling": true,
+          "derived_storage": false,
+          "share": false,
+          "export": false
+        },
+        "region.slug": {
+          "display": true,
+          "durable_storage": true,
+          "scheduling": true,
+          "derived_storage": false,
+          "share": false,
+          "export": false
+        },
+        "region.admin_type": {
+          "display": true,
+          "durable_storage": true,
+          "scheduling": true,
+          "derived_storage": false,
+          "share": false,
+          "export": false
+        },
+        "region.country_code": {
+          "display": true,
+          "durable_storage": true,
+          "scheduling": true,
+          "derived_storage": false,
+          "share": false,
+          "export": false
+        },
+        "region.time_zone": {
+          "display": true,
+          "durable_storage": true,
+          "scheduling": true,
+          "derived_storage": false,
+          "share": false,
+          "export": false
+        },
+        "region.supported": {
+          "display": true,
+          "durable_storage": true,
+          "scheduling": true,
+          "derived_storage": false,
+          "share": false,
+          "export": false
+        },
+        "venue.name": {
+          "display": true,
+          "durable_storage": true,
+          "scheduling": true,
+          "derived_storage": false,
+          "share": false,
+          "export": false
+        },
+        "venue.region_id": {
+          "display": true,
+          "durable_storage": true,
+          "scheduling": true,
+          "derived_storage": false,
+          "share": false,
+          "export": false
+        },
+        "destination.name": {
+          "display": true,
+          "durable_storage": true,
+          "scheduling": true,
+          "derived_storage": false,
+          "share": false,
+          "export": false
+        },
+        "destination.slug": {
+          "display": true,
+          "durable_storage": true,
+          "scheduling": true,
+          "derived_storage": false,
+          "share": false,
+          "export": false
+        },
+        "destination.region_id": {
+          "display": true,
+          "durable_storage": true,
+          "scheduling": true,
+          "derived_storage": false,
+          "share": false,
+          "export": false
+        },
+        "destination.venue_id": {
+          "display": true,
+          "durable_storage": true,
+          "scheduling": true,
+          "derived_storage": false,
+          "share": false,
+          "export": false
+        },
+        "destination.kind": {
+          "display": true,
+          "durable_storage": true,
+          "scheduling": true,
+          "derived_storage": false,
+          "share": false,
+          "export": false
+        },
+        "destination.availability_status": {
+          "display": true,
+          "durable_storage": true,
+          "scheduling": true,
+          "derived_storage": false,
+          "share": false,
+          "export": false
+        }
+      },
+      "review_status": "approved",
+      "verified_on": "2026-12-21",
+      "reviewed_on": "2026-12-21",
+      "valid_until": null,
+      "notes": "Only minimal independently authored labels, taxonomy, region/venue links, status unknown and internal routing metadata. No copied narrative, hours, coordinates, image, price, or provider payload. Operator reviewed the restricted field scope on 2026-12-21 following owner approval of CC0 + official factual cross-check workflow; local review only, not live publication permission.",
+      "verification_references": [
+        "https://www.indonesia.travel/id/id/destination/bali-nusa-tenggara/bali",
+        "https://github.com/eggert/tz/blob/main/zone1970.tab",
+        "https://www.indonesia.travel/id/id/destination/bali-nusa-tenggara/bali/ubud---kecak-dance",
+        "https://www.indonesia.travel/id/id/travel-ideas/pilgrimage/pura-uluwatu",
+        "https://www.indonesia.travel/id/id/destination/bali-nusa-tenggara/bali/tanah-lot"
+      ]
+    },
+    {
+      "id": "ac6dd197-6b75-5803-aad9-1b1a2507ee2e",
+      "source_type": "external_reference",
+      "publisher": "Indonesia Travel",
+      "source_uri": "https://www.indonesia.travel/id/id/destination/bali-nusa-tenggara/bali",
+      "license_code": null,
+      "rights": {
+        "display": false,
+        "durable_storage": false,
+        "scheduling": false,
+        "derived_storage": false,
+        "share": false,
+        "export": false
+      },
+      "permitted_fields": {},
+      "review_status": "pending",
+      "verified_on": "2026-12-21",
+      "reviewed_on": null,
+      "valid_until": null,
+      "notes": "Verification only; no reuse rights granted.",
+      "verification_references": []
+    },
+    {
+      "id": "270ba96e-8d88-5c9b-b965-009299c82f83",
+      "source_type": "external_reference",
+      "publisher": "Indonesia Travel",
+      "source_uri": "https://www.indonesia.travel/id/id/destination/bali-nusa-tenggara/bali/ubud---kecak-dance",
+      "license_code": null,
+      "rights": {
+        "display": false,
+        "durable_storage": false,
+        "scheduling": false,
+        "derived_storage": false,
+        "share": false,
+        "export": false
+      },
+      "permitted_fields": {},
+      "review_status": "pending",
+      "verified_on": "2026-12-21",
+      "reviewed_on": null,
+      "valid_until": null,
+      "notes": "Verifies existence of Kecak at Uluwatu only; no date or slot asserted.",
+      "verification_references": []
+    },
+    {
+      "id": "e8bccdaa-f514-5549-ad01-c71d04a0bf4b",
+      "source_type": "external_reference",
+      "publisher": "Indonesia Travel",
+      "source_uri": "https://www.indonesia.travel/id/id/destination/bali-nusa-tenggara/bali/tanah-lot",
+      "license_code": null,
+      "rights": {
+        "display": false,
+        "durable_storage": false,
+        "scheduling": false,
+        "derived_storage": false,
+        "share": false,
+        "export": false
+      },
+      "permitted_fields": {},
+      "review_status": "pending",
+      "verified_on": "2026-12-21",
+      "reviewed_on": null,
+      "valid_until": null,
+      "notes": "Official tourism reference only; no hours or images imported.",
+      "verification_references": []
+    },
+    {
+      "id": "af425e38-a19f-589e-8c46-fb66369de529",
+      "source_type": "external_reference",
+      "publisher": "Indonesia Travel",
+      "source_uri": "https://www.indonesia.travel/id/id/travel-ideas/pilgrimage/pura-uluwatu",
+      "license_code": null,
+      "rights": {
+        "display": false,
+        "durable_storage": false,
+        "scheduling": false,
+        "derived_storage": false,
+        "share": false,
+        "export": false
+      },
+      "permitted_fields": {},
+      "review_status": "pending",
+      "verified_on": "2026-12-21",
+      "reviewed_on": null,
+      "valid_until": null,
+      "notes": "Reference only; no content copied.",
+      "verification_references": []
+    },
+    {
+      "id": "f93762f1-392c-55f4-8b35-f22c2f192901",
+      "source_type": "external_reference",
+      "publisher": "IANA time zone database mirror",
+      "source_uri": "https://github.com/eggert/tz/blob/main/zone1970.tab",
+      "license_code": null,
+      "rights": {
+        "display": false,
+        "durable_storage": false,
+        "scheduling": false,
+        "derived_storage": false,
+        "share": false,
+        "export": false
+      },
+      "permitted_fields": {},
+      "review_status": "pending",
+      "verified_on": "2026-12-21",
+      "reviewed_on": null,
+      "valid_until": null,
+      "notes": "Checks Bali maps to Asia/Makassar; no database copied.",
+      "verification_references": []
+    },
+    {
+      "id": "4fb8ac20-2fcb-5983-bffe-ed04e358070c",
+      "source_type": "licensed",
+      "publisher": "Wikidata",
+      "source_uri": "https://www.wikidata.org/wiki/Q3125978",
+      "license_code": "CC0-1.0",
+      "rights": {
+        "display": true,
+        "durable_storage": true,
+        "scheduling": true,
+        "derived_storage": false,
+        "share": false,
+        "export": false
+      },
+      "permitted_fields": {
+        "region.name": {
+          "display": true,
+          "durable_storage": true,
+          "scheduling": true,
+          "derived_storage": false,
+          "share": false,
+          "export": false
+        }
+      },
+      "review_status": "approved",
+      "verified_on": "2026-12-21",
+      "reviewed_on": "2026-12-21",
+      "valid_until": null,
+      "notes": "Only structured name; no wiki narrative or media.",
+      "verification_references": [
+        "https://www.wikidata.org/wiki/Wikidata:Licensing"
+      ]
+    },
+    {
+      "id": "4c9e7a23-b5c2-5f89-82ac-cf3e6b644d14",
+      "source_type": "licensed",
+      "publisher": "Wikidata",
+      "source_uri": "https://www.wikidata.org/wiki/Q515253",
+      "license_code": "CC0-1.0",
+      "rights": {
+        "display": true,
+        "durable_storage": true,
+        "scheduling": true,
+        "derived_storage": false,
+        "share": false,
+        "export": false
+      },
+      "permitted_fields": {
+        "venue.name": {
+          "display": true,
+          "durable_storage": true,
+          "scheduling": true,
+          "derived_storage": false,
+          "share": false,
+          "export": false
+        },
+        "destination.name": {
+          "display": true,
+          "durable_storage": true,
+          "scheduling": true,
+          "derived_storage": false,
+          "share": false,
+          "export": false
+        }
+      },
+      "review_status": "approved",
+      "verified_on": "2026-12-21",
+      "reviewed_on": "2026-12-21",
+      "valid_until": null,
+      "notes": "Only structured name; no coordinates or linked image.",
+      "verification_references": [
+        "https://www.wikidata.org/wiki/Wikidata:Licensing"
+      ]
+    },
+    {
+      "id": "3587bac7-2238-5207-83d7-f21e1b2d00dc",
+      "source_type": "licensed",
+      "publisher": "Wikidata",
+      "source_uri": "https://www.wikidata.org/wiki/Q2220851",
+      "license_code": "CC0-1.0",
+      "rights": {
+        "display": true,
+        "durable_storage": true,
+        "scheduling": true,
+        "derived_storage": false,
+        "share": false,
+        "export": false
+      },
+      "permitted_fields": {
+        "venue.name": {
+          "display": true,
+          "durable_storage": true,
+          "scheduling": true,
+          "derived_storage": false,
+          "share": false,
+          "export": false
+        },
+        "destination.name": {
+          "display": true,
+          "durable_storage": true,
+          "scheduling": true,
+          "derived_storage": false,
+          "share": false,
+          "export": false
+        }
+      },
+      "review_status": "approved",
+      "verified_on": "2026-12-21",
+      "reviewed_on": "2026-12-21",
+      "valid_until": null,
+      "notes": "Only structured label or alias; no image.",
+      "verification_references": [
+        "https://www.wikidata.org/wiki/Wikidata:Licensing"
+      ]
+    },
+    {
+      "id": "c8616bc3-450b-5573-9583-7cbe421e87af",
+      "source_type": "external_reference",
+      "publisher": "Wikidata",
+      "source_uri": "https://www.wikidata.org/wiki/Q1737691",
+      "license_code": "CC0-1.0",
+      "rights": {
+        "display": false,
+        "durable_storage": false,
+        "scheduling": false,
+        "derived_storage": false,
+        "share": false,
+        "export": false
+      },
+      "permitted_fields": {},
+      "review_status": "pending",
+      "verified_on": "2026-12-21",
+      "reviewed_on": null,
+      "valid_until": null,
+      "notes": "Dance type only; does not identify a specific performance or prove its schedule.",
+      "verification_references": []
+    }
+  ]
+}

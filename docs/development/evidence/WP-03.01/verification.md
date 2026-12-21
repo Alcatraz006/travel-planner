@@ -1,0 +1,11 @@
+# WP-03.01 — Bali curated catalog evidence
+
+Owner approved 21 Dec 2026: Phase 02 closure, Bali pilot, local implementation/testing/commit/push, CC0 + official cross-check, operator field-review workflow. No paid services or deployment. Base main 36fc923f74919cb54bce0f327051c2b45bbec18c.
+
+- catalog/bali/manifest.json: 1 region (Asia/Makassar), 5 venues, 6 destinations, 3 categories; event Tari Kecak Uluwatu distinct from venue and temple destination. All data draft, availability unknown; no images, geo coordinates, time slots, raw provider data or price. source-rights.json: 10 audited entries, four approved minimal field sources (first-party metadata plus three CC0 label scopes), six reference-only; no third-party prose/media reuse. Source references and limits ADR-003.
+- CLI validates strict shape/IDs, provenance, licenses, rights, scoped relation and no synthetic/raw/unsupported fields. --publish-local requires reviewed rights and generates SQL with explicit disposable DB guard; no database connection by script. SQL 008 validates publication and re-checks rights; retains default deny, no public endpoint or role grant.
+- node scripts/catalog-import.mjs --check passed; 1 region, 5 venues, 6 destinations, 3 categories, 10 sources, empty schedules/assets; eligible for local publication test only. bash -n tests/integration/db/run-local.sh passed.
+- DB-17/21 local tests assert withdrawal, expiry, raw provenance/field/asset denial, synthetic fixture publication rejection, no direct role grants. ENG-22 boundary unit checks: withdrawn source prevents scheduling eligibility, not actual scheduler integration. Full engine/share/export/historical revocation later. All production publication disabled.
+- pnpm typecheck PASS. pnpm test:unit PASS 30/30 (5 files; 23 regression + 7 catalog cases). pnpm lint PASS zero warnings. Local real DB run blocked at preflight: initdb absent (exit 2); not claimed passed. CI manual database workflow now locates pinned Node and runs 001–006 regression plus 008 catalog local import.
+- pnpm build PASS. No frontend surfaces changed by this WP. Existing E2E passed 15/15 in WP-02.05; not rerun locally for catalog-only changes.
+- Before dispatch: GitHub Free Actions billable $0, compute $0.06 of $12 included, storage 0/0.5 GB; Actions account budget $0 and Usage blocked. Billing unchanged.

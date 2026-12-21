@@ -32,3 +32,14 @@ if [[ "${TRAVEL_PLANNER_TEST_SECURITY:-0}" == 1 ]]; then
   python3 "$ROOT/tests/integration/db/security-race.py"
   echo "WP-02.04 security and concurrency tests passed"
 fi
+
+if [[ "${TRAVEL_PLANNER_TEST_CATALOG:-0}" == 1 ]]; then
+  [[ "${TRAVEL_PLANNER_TEST_SECURITY:-0}" == 1 ]] || { echo 'Catalog requires security foundation' >&2; exit 2; }
+  psql -X -v ON_ERROR_STOP=1 -d travel_planner_test -f "$ROOT/supabase/migrations/20261221000800_catalog_gate.sql"
+  node "$ROOT/scripts/catalog-import.mjs" --check
+  node "$ROOT/scripts/catalog-import.mjs" --publish-local > "$WORK/catalog-review.sql"
+  if psql -X -v ON_ERROR_STOP=1 -d travel_planner_test -f "$WORK/catalog-review.sql" > "$WORK/catalog-guard.log" 2>&1; then echo 'Catalog import guard failed' >&2; exit 1; fi
+  grep -F 'Catalog import requires disposable local_review database' "$WORK/catalog-guard.log"
+  psql -X -v ON_ERROR_STOP=1 -d travel_planner_test -c "SET travel_planner.catalog_mode='local_review'" -f "$WORK/catalog-review.sql"
+  psql -X -v ON_ERROR_STOP=1 -d travel_planner_test -f "$ROOT/tests/integration/db/catalog.sql"
+fi

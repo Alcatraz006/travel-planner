@@ -1,0 +1,244 @@
+{
+  "schema_version": 1,
+  "pilot": "bali",
+  "data_mode": "curated",
+  "as_of": "2026-12-21",
+  "regions": [
+    {
+      "id": "4109bd10-491f-5206-bfd4-2cedc440d7dd",
+      "slug": "bali",
+      "name": "Bali",
+      "admin_type": "province",
+      "country_code": "ID",
+      "time_zone": "Asia/Makassar",
+      "supported": true,
+      "publication": "draft",
+      "source_id": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+      "provenance": {
+        "name": "4fb8ac20-2fcb-5983-bffe-ed04e358070c",
+        "slug": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+        "admin_type": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+        "country_code": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+        "time_zone": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+        "supported": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb"
+      }
+    }
+  ],
+  "categories": [
+    {
+      "id": "b52b76aa-dd85-5734-84da-9a792213464e",
+      "slug": "budaya",
+      "name": "Budaya",
+      "active": true,
+      "sort_order": 0
+    },
+    {
+      "id": "359b1d40-32a1-5a71-8699-70fd2ac49642",
+      "slug": "alam",
+      "name": "Alam",
+      "active": true,
+      "sort_order": 1
+    },
+    {
+      "id": "537ce5cb-8a6a-5ec5-b641-4248304b5349",
+      "slug": "pertunjukan",
+      "name": "Pertunjukan",
+      "active": true,
+      "sort_order": 2
+    }
+  ],
+  "venues": [
+    {
+      "id": "80c22ff2-472b-54ba-943a-e0a51c06315b",
+      "region_id": "4109bd10-491f-5206-bfd4-2cedc440d7dd",
+      "name": "Tanah Lot",
+      "publication": "draft",
+      "source_id": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+      "provenance": {
+        "name": "4c9e7a23-b5c2-5f89-82ac-cf3e6b644d14",
+        "region_id": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb"
+      }
+    },
+    {
+      "id": "f89437a1-ae8b-5da3-a202-b1067333cd90",
+      "region_id": "4109bd10-491f-5206-bfd4-2cedc440d7dd",
+      "name": "Pura Uluwatu",
+      "publication": "draft",
+      "source_id": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+      "provenance": {
+        "name": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+        "region_id": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb"
+      }
+    },
+    {
+      "id": "616a1c32-f4db-56ab-a9bd-1e41ddb28671",
+      "region_id": "4109bd10-491f-5206-bfd4-2cedc440d7dd",
+      "name": "Pura Ulun Danu Beratan",
+      "publication": "draft",
+      "source_id": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+      "provenance": {
+        "name": "3587bac7-2238-5207-83d7-f21e1b2d00dc",
+        "region_id": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb"
+      }
+    },
+    {
+      "id": "bd49f243-42c8-52ad-b1a9-f191def9ada9",
+      "region_id": "4109bd10-491f-5206-bfd4-2cedc440d7dd",
+      "name": "Pura Tirta Empul",
+      "publication": "draft",
+      "source_id": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+      "provenance": {
+        "name": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+        "region_id": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb"
+      }
+    },
+    {
+      "id": "a6afc3eb-511a-57e6-8daf-31744cc3b4eb",
+      "region_id": "4109bd10-491f-5206-bfd4-2cedc440d7dd",
+      "name": "Jatiluwih",
+      "publication": "draft",
+      "source_id": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+      "provenance": {
+        "name": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+        "region_id": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb"
+      }
+    }
+  ],
+  "destinations": [
+    {
+      "id": "29bb84d7-007f-54ae-913a-3c4c35ba3920",
+      "region_id": "4109bd10-491f-5206-bfd4-2cedc440d7dd",
+      "venue_id": "80c22ff2-472b-54ba-943a-e0a51c06315b",
+      "slug": "tanah-lot",
+      "name": "Tanah Lot",
+      "kind": "attraction",
+      "availability_status": "unknown",
+      "publication": "draft",
+      "source_id": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+      "provenance": {
+        "name": "4c9e7a23-b5c2-5f89-82ac-cf3e6b644d14",
+        "slug": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+        "region_id": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+        "venue_id": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+        "kind": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+        "availability_status": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb"
+      },
+      "category_ids": [
+        "b52b76aa-dd85-5734-84da-9a792213464e"
+      ]
+    },
+    {
+      "id": "21f3f1f7-4a48-558d-b751-74b6d1bb6bf9",
+      "region_id": "4109bd10-491f-5206-bfd4-2cedc440d7dd",
+      "venue_id": "f89437a1-ae8b-5da3-a202-b1067333cd90",
+      "slug": "pura-uluwatu",
+      "name": "Pura Uluwatu",
+      "kind": "attraction",
+      "availability_status": "unknown",
+      "publication": "draft",
+      "source_id": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+      "provenance": {
+        "name": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+        "slug": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+        "region_id": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+        "venue_id": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+        "kind": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+        "availability_status": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb"
+      },
+      "category_ids": [
+        "b52b76aa-dd85-5734-84da-9a792213464e"
+      ]
+    },
+    {
+      "id": "7043730a-8b96-5ca8-8838-557699786cd7",
+      "region_id": "4109bd10-491f-5206-bfd4-2cedc440d7dd",
+      "venue_id": "616a1c32-f4db-56ab-a9bd-1e41ddb28671",
+      "slug": "ulun-danu-beratan",
+      "name": "Pura Ulun Danu Beratan",
+      "kind": "attraction",
+      "availability_status": "unknown",
+      "publication": "draft",
+      "source_id": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+      "provenance": {
+        "name": "3587bac7-2238-5207-83d7-f21e1b2d00dc",
+        "slug": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+        "region_id": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+        "venue_id": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+        "kind": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+        "availability_status": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb"
+      },
+      "category_ids": [
+        "b52b76aa-dd85-5734-84da-9a792213464e"
+      ]
+    },
+    {
+      "id": "a4f6fcb3-3259-55b3-b228-2bedc668d5cd",
+      "region_id": "4109bd10-491f-5206-bfd4-2cedc440d7dd",
+      "venue_id": "bd49f243-42c8-52ad-b1a9-f191def9ada9",
+      "slug": "tirta-empul",
+      "name": "Pura Tirta Empul",
+      "kind": "attraction",
+      "availability_status": "unknown",
+      "publication": "draft",
+      "source_id": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+      "provenance": {
+        "name": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+        "slug": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+        "region_id": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+        "venue_id": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+        "kind": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+        "availability_status": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb"
+      },
+      "category_ids": [
+        "b52b76aa-dd85-5734-84da-9a792213464e"
+      ]
+    },
+    {
+      "id": "da306a01-5a25-5f40-8a64-3daf0362a115",
+      "region_id": "4109bd10-491f-5206-bfd4-2cedc440d7dd",
+      "venue_id": "a6afc3eb-511a-57e6-8daf-31744cc3b4eb",
+      "slug": "jatiluwih",
+      "name": "Jatiluwih",
+      "kind": "attraction",
+      "availability_status": "unknown",
+      "publication": "draft",
+      "source_id": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+      "provenance": {
+        "name": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+        "slug": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+        "region_id": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+        "venue_id": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+        "kind": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+        "availability_status": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb"
+      },
+      "category_ids": [
+        "359b1d40-32a1-5a71-8699-70fd2ac49642"
+      ]
+    },
+    {
+      "id": "99f27a39-9a8e-5daa-a855-88d0aa4db8cb",
+      "region_id": "4109bd10-491f-5206-bfd4-2cedc440d7dd",
+      "venue_id": "f89437a1-ae8b-5da3-a202-b1067333cd90",
+      "slug": "tari-kecak-uluwatu",
+      "name": "Tari Kecak Uluwatu",
+      "kind": "event",
+      "availability_status": "unknown",
+      "publication": "draft",
+      "source_id": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+      "provenance": {
+        "name": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+        "slug": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+        "region_id": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+        "venue_id": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+        "kind": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb",
+        "availability_status": "ce6adb18-2804-5d6b-97da-dfa1f8e3cfeb"
+      },
+      "category_ids": [
+        "b52b76aa-dd85-5734-84da-9a792213464e",
+        "537ce5cb-8a6a-5ec5-b641-4248304b5349"
+      ]
+    }
+  ],
+  "schedules": [],
+  "assets": []
+}

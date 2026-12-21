@@ -44,3 +44,6 @@
 
 ## 2026-12-21 — WP-02.05 verified; review pending
 - Published implementation at 91c7471; local guest HTTP and fail-closed production smoke passed. Manual Foundation verification #4 passed frozen install, OpenAPI subset/DTO checks, lint, typecheck, 23 unit and 15 E2E tests. Await owner review of local/mock identity limits; no live mail/provider, deployment or paid service. WP-02.04 done.
+
+## 2026-12-21 — Phase 02 accepted; WP-03.01 Bali catalog
+- Owner approved Phase 02 mock boundaries, Bali pilot, CC0 + official verification and operator publication workflow. Added draft curated manifest/register, offline validation/import and field-rights database gate; no live publication, paid service or deployment.
