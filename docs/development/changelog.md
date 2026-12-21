@@ -38,3 +38,6 @@
 
 ## 2026-12-21 — WP-02.04 verified; review pending
 - Implemented at 29620ff; CI #2 failed a combined reaper assertion; corrected in 057b8b4. Manual CI #3 passed migration 001–006, regression/security suite, competing claim, lease recovery and competing atomic quota reserve; awaiting owner's review. No paid provider or deployment.
+
+## 2026-12-21 — WP-02.04 approved; WP-02.05 identity foundation
+- Owner reviewed WP-02.04 and approved passwordless Email OTP and 24h provisional guest expiry. WP-02.05 adds local-only sessions, mock auth shell and logout, scoped verifier port, OpenAPI contract checks and generated DTOs. No provider/email activation, new dependencies, production database or deployment.

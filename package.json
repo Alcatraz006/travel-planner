@@ -14,7 +14,9 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
-    "check": "pnpm lint && pnpm typecheck && pnpm test:unit && pnpm build && pnpm test:e2e"
+    "check": "pnpm api:check && pnpm lint && pnpm typecheck && pnpm test:unit && pnpm build && pnpm test:e2e",
+    "api:generate": "node scripts/openapi.mjs --write",
+    "api:check": "node scripts/openapi.mjs"
   },
   "dependencies": {
     "next": "16.5.3",

@@ -5,7 +5,7 @@
 - Repository: Alcatraz006/travel-planner, private, verified read/push permissions, verified empty remote before initial publication. Owner explicitly approved initial commit and push to main; GitHub tree/commit is the authoritative synchronization evidence.
 - Environment: local/mock; no paid services or deploy; no cloud credentials.
 - Last verified: 21 Dec 2026 (Asia/Jakarta).
-- Current WP: WP-02.04 — job, quota, share and RLS migrations 004–007 (review). Owner approved one free-quota verification run, initial publication, and publication of final WP-02.01 evidence; no paid services or deployment.
+- Current WP: WP-02.05 — Auth minimum, guest session, DTO and OpenAPI tooling (in progress). Owner approved WP-02.05 implementation, tests, commit and push; no paid services or deployment.
 
 ## WP-02.01 — Foundation & Repository Setup
 
@@ -48,13 +48,23 @@ Status: done (owner approved; PostgreSQL 18.7 CI #1 succeeded at 8baf11e).
 
 ## WP-02.04 — Job, quota, share and RLS migrations 004–007
 
-Status: review (foundation acceptance checks passed in isolated CI; owner review pending).
+Status: done (foundation acceptance checks passed in isolated CI; owner approved results on 21 Dec 2026).
 
 - [x] 004–005 add seven private tables (24 total); scoped foreign keys, idempotency, state constraints and default deny.
 - [x] 006 owner A/B read policies and restricted revision metadata, no direct client writes, narrow NOLOGIN worker/API roles; scoped guest status/cancel, claim, renew, reaper, failure fencing and immutable revision update guards.
 - [x] Internal three-bucket atomic reserve, CAS dispatch marker, uncertainty and settlement; no granted live provider access. Share token-hash table remains private.
 - [x] 007 test-only synthetic fixtures, SQL and two independent connection race assertions. Manual CI #2 failed on combined cancel-reaper assertion; corrected in 057b8b4, manual CI #3 passed all authored security and concurrency checks and DB-01–05 regression on PostgreSQL 18.7: https://github.com/Alcatraz006/travel-planner/actions/runs/50741710111.
 - [x] GitHub Free before dispatch: $0.04/$12 compute, 0/0.5 GB storage, billable $0 and $0 Actions budget usage blocked; no billing setting changes, live provider or deployment.
-- [ ] Owner review of this implementation and evidence. No WP-02.05 implementation until review.
+- [x] Owner approved WP-02.04 and authorized implementation, test, commit and push WP-02.05 on 21 Dec 2026; no paid service or deployment.
 
 Residual limits: real Supabase JWT/database roles not verified; public catalog/sharing, validated result writes, account mutation/erasure orchestration, approved actor binding/budget and actual provider integration remain fail closed or deferred. Test coverage is for this foundation gate, not full production security or all canonical DB cases. See evidence/WP-02.04/verification.md.
+
+
+## WP-02.05 — Auth minimum, guest session, DTO and OpenAPI tooling
+
+Status: in_progress (owner approved email OTP passwordless, temporary guest TTL 24h).
+
+- ADR-002 documents decisions and boundaries. Local guest bootstrap, fixed TTL, hashed opaque token, CSRF/origin binding, rate/cap guard, account verifier interface and explicit precedence; production disabled.
+- Auth shell /account and /auth, local UI-only synthetic OTP preview and logout (no real email, account credential or draft import).
+- OpenAPI current-subset lint, schema/example validation and deterministic generated 52 DTOs/24 operation types using existing lockfile-pinned toolchain. No contract or dependency lock changes.
+- Unit 23/23, type/lint, OpenAPI, local HTTP smoke and production build pass; browser checks pending manual CI. No real SDK/session persistence, email delivery, provider or deployment. Review before Phase 03.

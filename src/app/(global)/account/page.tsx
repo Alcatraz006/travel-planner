@@ -1,4 +1,4 @@
-import { Card, StatusLabel, ActionLink } from "@/components/ui/primitives";
+import { AuthPreview } from "@/components/auth/auth-preview";
 export default function Page() {
-  return <div className="stack"><h1>Akun</h1><Card><StatusLabel>Belum tersedia</StatusLabel><p>Autentikasi dan pengelolaan akun belum tersedia.</p><div><ActionLink href="/" variant="secondary">Kembali ke Beranda</ActionLink></div></Card></div>;
+  return <div className="stack"><h1>Akun</h1><AuthPreview enabled={process.env.NODE_ENV === "development" && process.env.AUTH_MODE === "local-mock"}/></div>;
 }

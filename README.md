@@ -47,3 +47,6 @@ CI manual workflow_dispatch saja; jangan jalankan GitHub Actions sebelum pemilik
 - [Backlog](docs/development/Travel-Planner-Development-Backlog-v0.1.md), [Workflow](docs/development/Travel-Planner-Development-Workflow-v0.1.md), [Progress](docs/development/progress.md).
 
 Baseline Phase 00/01 disetujui pengguna; parameter operasional yang memerlukan approval tetap terbuka. Jangan push, deploy, akses live provider atau melakukan migrasi production tanpa persetujuan terpisah.
+
+## Identity / OpenAPI (WP-02.05)
+Use `pnpm api:check` for the current contract subset and generated DTO checks, `pnpm api:generate` to regenerate after authorized contract changes. No new dependencies. Local-only guest session and email OTP UI preview: set `AUTH_MODE=local-mock APP_BASE_URL=http://127.0.0.1:4315` and run `pnpm dev --hostname 127.0.0.1 --port 4315`; use `node scripts/guest-smoke.mjs` with the same APP_BASE_URL while dev server is running. OTP preview never sends mail or produces credentials; guest store and CSRF key in memory; production route fails closed. See ADR-002 and WP evidence.
