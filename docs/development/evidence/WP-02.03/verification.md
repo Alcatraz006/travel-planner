@@ -17,3 +17,10 @@ Decisions: timestamped migration names compatible with Supabase ordering. No cli
 Static inventory: 3 migration files, 17 distinct CREATE TABLE declarations, explicit RLS table-name lists and BEGIN/COMMIT boundaries checked; this does not parse or execute SQL.
 
 Owner approved publication and isolated PostgreSQL manual CI at zero cost on 21 Dec 2026.
+
+## CI #1 — 21 Dec 2026
+- Commit 8baf11e729a02d6a7e0222b110b91055820829b1; [Database verification #1](https://github.com/Alcatraz006/travel-planner/actions/runs/50739980709), success in 16 seconds.
+- PostgreSQL 18.7, isolated cluster; migrations 001–003 committed. Seed rejected without flag (expected ERROR verified), then opt-in seed committed.
+- DB-01 through DB-05 passed; 17 tables default-deny. Test transaction rolled back. No cloud database or deployment.
+- Preflight billing: $0.03 / $12 included compute, 0 / 0.5 GB storage; billable $0; overage budget $0 usage blocked. No billing changes.
+- Full Supabase integration and catalog rights/policy checks remain later WPs. Checkout action Node20 deprecation warning noted; no test failure.

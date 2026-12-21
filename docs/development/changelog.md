@@ -26,3 +26,6 @@
 
 ## 2026-12-21 — WP-02.03 local migration draft
 - Added migration 001–003 for 17 tables, synthetic seed, disposable PostgreSQL runner and DB-01–05/deny assertions. SQL execution blocked by missing local binaries. Draft only; no production migration, paid service or remote write.
+
+## 2026-12-21 — WP-02.03 verified
+- Published migrations and dedicated manual database workflow at 8baf11e. PostgreSQL 18.7 CI #1 passed DB-01–05, 17 RLS default-deny tables, seed guard. WP-02.03 done; WP-02.04 next.
