@@ -11,3 +11,10 @@ Base remote main 2468c828f0d03939bced9e22b32de71ca70718b0. Owner approved WP-03.
 
 ## Local checks
 - OpenAPI 24 operations/52 schemas/6 examples, lint, typecheck, 58/58 unit (5 new draft schema), production build and both discovery HTTP smokes (5 dev endpoints, 5 production fail closed) passed. Playwright discovery suite lists 18 cases (9 prior + 9 new). Local Chromium executable absent; browser execution pending manual GitHub CI with verified $0 blocked budget.
+
+## Remote verification — 22 Dec 2026 (Asia/Jakarta)
+- Fast-forward implementation commit dd6acbf32811e05290eb7df71e4a9b4405e5f61c compared against base: exactly 14 intended changed/added paths and no deletions. Verified main after push.
+- Manual Foundation verification #9, run 50918196138 job 157179944251 checked out this SHA: https://github.com/Alcatraz006/travel-planner/actions/runs/50918196138. All steps succeeded.
+- Frozen install, OpenAPI 24 operations/52 schemas/6 examples, lint, typecheck, 58/58 unit (8 files), build and both API HTTP smokes (5 dev and 5 production 503) passed. Production 18/18 and development 18/18 E2E: 9 discovery regression plus 9 new IndexedDB tests (stable create/resume, reload, offline mode switch/selection retention, explicit single clear, stale-tab conflict, corrupt version retention/clear, blocked storage) at 360, 768, 1024. Actual Chromium in CI, no local browser launch claim. Existing checkout/setup-node v4 Node 20 runtime deprecation warning non-blocking, forced Node 24.
+- Pre-dispatch GitHub Free: $0 billable, $0.13/$12 included compute, 0/0.5 GB storage, Actions $0/$0 budget Usage blocked. No billing settings changed, no paid services, live provider, publication or deployment.
+- Ready for owner review, 8/36 done (22.2%), 9/36 on acceptance (25%). WP-04.02 not started. No cold offline startup, full visual/a11y audit, legacy migration or cloud import claim.

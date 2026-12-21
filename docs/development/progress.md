@@ -1,11 +1,11 @@
 # Travel Planner — Progress
 
 - Baseline: Phase 00/01 approved by user; PRD v0.2, technical docs v0.1, backlog v0.1, AGENTS v0.1. Operational decisions remain gated.
-- Implementation: 8/36 WP done (22.2%); Phase 03 accepted and closed, WP-04.01 in progress.
+- Implementation: 8/36 WP done (22.2%); Phase 03 accepted and closed, WP-04.01 implementation and verification passed; owner review pending.
 - Repository: Alcatraz006/travel-planner, private, verified read/push permissions, verified empty remote before initial publication. Owner explicitly approved initial commit and push to main; GitHub tree/commit is the authoritative synchronization evidence.
 - Environment: local/mock; no paid services or deploy; no cloud credentials.
 - Last verified: 22 Dec 2026 (Asia/Jakarta).
-- Current WP: WP-04.01 — IndexedDB draft, version, recovery and method (in progress). Owner approved WP-03.03/Phase 03 and WP-04.01 implementation, tests, commit and push; no paid services or deployment.
+- Current WP: WP-04.01 — IndexedDB draft, version, recovery and method (review). Owner approved WP-03.03/Phase 03 and WP-04.01 implementation, tests, commit and push; no paid services or deployment.
 
 ## WP-02.01 — Foundation & Repository Setup
 
@@ -104,9 +104,10 @@ Status: done (owner approved WP-03.03 and Phase 03 closure on 22 Dec 2026; separ
 
 ## WP-04.01 — IndexedDB draft schema, version, recovery & mode selection
 
-Status: in_progress (owner approved Phase 03 and WP-04.01).
+Status: review (implementation and required local/CI checks passed; owner review pending).
 
 - Versioned native IndexedDB v1 store, unique region index, stable UUID on atomic create/resume, localVersion compare-and-swap, strict DTO and explicit device clear; no cloud or credential access.
 - IA-04 method screen /trips/:draftId/method and IA-15 list, review-catalog region/detail start, manual/auto preserve selections, explicit confirmation for single/all delete and shared device/logout link. No shortlist or preferences UI until following WPs.
 - Unknown/corrupt DTO retained, visible warning; no unsafe migration from unshipped versions. First DB migration creates v1; reserved fields preferences=null, locks=[] until versioned expansion. Offline when app is loaded only (cold offline PWA later).
-- Local OpenAPI/lint/typecheck, 58/58 unit, build and both discovery HTTP contracts passed; CI browser verification pending (local Chromium unavailable).
+- Local OpenAPI/lint/typecheck, 58/58 unit, build and both discovery HTTP contracts passed; Manual CI #9 at dd6acbf32811e05290eb7df71e4a9b4405e5f61c succeeded: frozen install, OpenAPI, lint, typecheck, 58/58 unit, build and both HTTP contracts, 18/18 production E2E and 18/18 development E2E (9 new draft cases across 360/768/1024). https://github.com/Alcatraz006/travel-planner/actions/runs/50918196138.
+- Before CI: GitHub Free $0 billable, $0.13/$12 included compute, 0/0.5 GB storage, Actions budget $0 with Usage blocked. No settings changed, cloud sync, paid service or deployment. CI verified DB-20 local portion; cloud import and PWA cold-start remain deferred. Next WP-04.02 only after owner review.

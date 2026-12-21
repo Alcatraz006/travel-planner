@@ -65,3 +65,6 @@
 
 ## 2026-12-22 — Phase 03 accepted; WP-04.01 local draft
 - Owner approved WP-03.03 and Phase 03 exit. Implemented IndexedDB guest draft creation/resume, version/CAS, method switching, local list and explicit device clear. No new dependency, cloud import/sync, paid service or deployment.
+
+## 2026-12-22 — WP-04.01 verified; review pending
+- Published dd6acbf; local and manual CI #9 all passed (58/58 unit, 18/18 production browser, 18/18 development browser including nine new draft cases, both HTTP checks, build/lint/type/OpenAPI). $0 additional budget blocked; no paid service or deployment. Owner review before WP-04.02.
