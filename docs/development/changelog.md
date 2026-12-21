@@ -88,3 +88,5 @@
 - Owner accepted WP-04.03 and closed Phase 04; approved tests, commit and push for WP-05.01.
 - Added pure domain types, strict semantic input, reasons, scoped venue/calendar/window normalization, and injected directed graph; fixture tests and import boundary.
 - No dependency, API, UI, migration, production data, provider calls, paid services or deployment; scheduler and real generation deferred.
+
+- Manual Foundation verification #13 at aaeb749 succeeded: 95 unit, 18 production E2E, 33 development E2E plus install/contract/lint/type/build/HTTP. Owner review pending; no paid services or deployment.

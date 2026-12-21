@@ -1,11 +1,11 @@
 # Travel Planner — Progress
 
 - Baseline: Phase 00/01 approved by user; PRD v0.2, technical docs v0.1, backlog v0.1, AGENTS v0.1. Operational decisions remain gated.
-- Implementation: 11/36 WP done (30.6%); Phase 04 closed by owner. WP-05.01 local verification passed; CI and owner review pending.
+- Implementation: 11/36 WP done (30.6%); Phase 04 closed by owner. WP-05.01 verified; owner review pending.
 - Repository: Alcatraz006/travel-planner, private, verified read/push permissions, verified empty remote before initial publication. Owner explicitly approved initial commit and push to main; GitHub tree/commit is the authoritative synchronization evidence.
 - Environment: local/mock; no paid services or deploy; no cloud credentials.
 - Last verified: 22 Dec 2026 (Asia/Jakarta).
-- Current WP: WP-05.01 — Domain types, constraints and graph (verification in progress). Owner approved WP-04.03 and Phase 04 closure, and authorized WP-05.01 implementation, tests, commit and push; no paid services or deployment.
+- Current WP: WP-05.01 — Domain types, constraints and graph (review pending). Owner approved WP-04.03 and Phase 04 closure, and authorized WP-05.01 implementation, tests, commit and push; no paid services or deployment.
 
 ## WP-02.01 — Foundation & Repository Setup
 
@@ -136,9 +136,11 @@ Status: done (implementation and all required local/CI checks passed; owner appr
 
 ## WP-05.01 — Engine domain, constraints and graph
 
-Status: local verification passed (CI and owner review pending).
+Status: review (all required local/CI checks passed; owner review pending).
 
 - Pure TypeScript domain: strict canonical input and semantic validation, stable reasons, regional local calendar and window normalization, verified venue resolution, explicit selection/required/excluded/lock handling and injected authorized snapshot.
 - Directed graph port: known, unknown and unreachable distinguished; freshness, rights and scope enforced, fixture blocked in production, same-venue transfer distinct from driving. No provider acquisition or live calls.
 - Tests consume approved synthetic fixture directly. Unit tests cover portions of API-07, ENG-03/04/08/11–14/20/21; complete canonical solver assertions deferred. No scheduler, recommendation ranking, job orchestration, routing API, DB migration, UI change or actual itinerary generation.
 - Local OpenAPI, lint, typecheck, 95/95 unit tests (21 new), build and both HTTP smoke modes passed. See evidence/WP-05.01/verification.md. Next eligible after final checks and owner review: WP-05.02 day simulator, meals, events, and return.
+
+- Manual Foundation verification #13 at aaeb749c2ab6c4ea715316e64eae7feb12718262 passed frozen install, OpenAPI, lint, typecheck, 95/95 unit, build, both HTTP suites, 18/18 production E2E and 33/33 development E2E: https://github.com/Alcatraz006/travel-planner/actions/runs/50927509058. All 146 unit/browser cases passed; no skips. GitHub Free $0 billable, $0.25/$12 included compute, 0/0.5 GB storage and $0 Actions budget Usage blocked verified before dispatch. No billing changes, paid service or deployment. Existing Node 20 action deprecation (forced Node 24). 12/36 done (33.3%) after owner review.
