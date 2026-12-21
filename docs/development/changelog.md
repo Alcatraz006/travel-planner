@@ -35,3 +35,6 @@
 
 ## 2026-12-21 — WP-02.04 continued
 - Implemented scoped guest cancel, lease renew/recovery, internal ledger transitions and independent PostgreSQL concurrency tests; manual verification workflow enabled. No service provisioning, provider call or deployment; isolated CI pending.
+
+## 2026-12-21 — WP-02.04 verified; review pending
+- Implemented at 29620ff; CI #2 failed a combined reaper assertion; corrected in 057b8b4. Manual CI #3 passed migration 001–006, regression/security suite, competing claim, lease recovery and competing atomic quota reserve; awaiting owner's review. No paid provider or deployment.

@@ -5,7 +5,7 @@
 - Repository: Alcatraz006/travel-planner, private, verified read/push permissions, verified empty remote before initial publication. Owner explicitly approved initial commit and push to main; GitHub tree/commit is the authoritative synchronization evidence.
 - Environment: local/mock; no paid services or deploy; no cloud credentials.
 - Last verified: 21 Dec 2026 (Asia/Jakarta).
-- Current WP: WP-02.04 — job, quota, share and RLS migrations 004–007 (local development). Owner approved one free-quota verification run, initial publication, and publication of final WP-02.01 evidence; no paid services or deployment.
+- Current WP: WP-02.04 — job, quota, share and RLS migrations 004–007 (review). Owner approved one free-quota verification run, initial publication, and publication of final WP-02.01 evidence; no paid services or deployment.
 
 ## WP-02.01 — Foundation & Repository Setup
 
@@ -48,13 +48,13 @@ Status: done (owner approved; PostgreSQL 18.7 CI #1 succeeded at 8baf11e).
 
 ## WP-02.04 — Job, quota, share and RLS migrations 004–007
 
-Status: in_progress / expanded implementation awaiting isolated CI. WP-02.03 verified; final evidence published in 9c8db723593328cd1e152c6ce57fe407f028a3ce.
+Status: review (foundation acceptance checks passed in isolated CI; owner review pending).
 
-- 004–005 add seven private tables (24 total), scoped FKs/unique/check and default deny.
-- 006 drafts owner read RLS with restricted snapshot/provenance columns, no client writes, narrow NOLOGIN worker/API roles, guest-scoped job status, fenced claim/failure logic, update-deny triggers and internal atomic reserve (ungranted).
-- 007 is test-only fixture/SQL assertion suite via optional local runner. Bash syntax passed; actual execution blocked by missing initdb. No CI or cloud resources for this WP yet.
-- Incomplete: rights-aware catalog/share projections (remain denied), success/partial acceptance, role binding, guest cancel, lease recovery, quota dispatch/settlement and actual concurrency/race tests, full Supabase auth integration. See evidence/WP-02.04/verification.md for exact limits.
-- WP-02.04 not ready for done or WP-02.05. Continue implementing and verify on isolated free PostgreSQL after separate approval.
+- [x] 004–005 add seven private tables (24 total); scoped foreign keys, idempotency, state constraints and default deny.
+- [x] 006 owner A/B read policies and restricted revision metadata, no direct client writes, narrow NOLOGIN worker/API roles; scoped guest status/cancel, claim, renew, reaper, failure fencing and immutable revision update guards.
+- [x] Internal three-bucket atomic reserve, CAS dispatch marker, uncertainty and settlement; no granted live provider access. Share token-hash table remains private.
+- [x] 007 test-only synthetic fixtures, SQL and two independent connection race assertions. Manual CI #2 failed on combined cancel-reaper assertion; corrected in 057b8b4, manual CI #3 passed all authored security and concurrency checks and DB-01–05 regression on PostgreSQL 18.7: https://github.com/Alcatraz006/travel-planner/actions/runs/50741710111.
+- [x] GitHub Free before dispatch: $0.04/$12 compute, 0/0.5 GB storage, billable $0 and $0 Actions budget usage blocked; no billing setting changes, live provider or deployment.
+- [ ] Owner review of this implementation and evidence. No WP-02.05 implementation until review.
 
-
-- Continued after owner approval: guest cancel, lease renew/reaper, internal quota dispatch marker/settlement/reconciliation (no live dispatch), independent competing claim and atomic reserve assertions. Manual DB workflow enables security suite. Syntax/compile pass; real PostgreSQL validation pending.
+Residual limits: real Supabase JWT/database roles not verified; public catalog/sharing, validated result writes, account mutation/erasure orchestration, approved actor binding/budget and actual provider integration remain fail closed or deferred. Test coverage is for this foundation gate, not full production security or all canonical DB cases. See evidence/WP-02.04/verification.md.
