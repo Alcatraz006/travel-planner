@@ -33,7 +33,7 @@ export function MethodScreen({id}:{id:string}){
     try{const draft=await setDraftMode(id,state.draft.localVersion,mode);setState({status:"ready",draft});}
     catch(e){setError(errorText(e));}finally{setBusy(false);}
   }
-  return <WizardShell step={1} total={1} backHref="/trips" actions={<ActionLink href="/trips" variant="secondary">Perjalanan Saya</ActionLink>}>
+  return <WizardShell step={1} total={3} backHref="/trips" actions={<><ActionLink href="/trips" variant="secondary">Perjalanan Saya</ActionLink>{state.status==="ready"&&state.draft.mode&&!busy&&!error&&<ActionLink href={"/trips/"+id+"/places"}>Pilih destinasi</ActionLink>}</>}>
     <div className="stack"><h1>Pilih cara merencanakan</h1>
       {state.status==="loading"?<p role="status">Memuat draf…</p>:state.status==="missing"?<Card><p>Draf tidak ditemukan pada perangkat ini.</p><ActionLink href="/explore">Cari wilayah</ActionLink></Card>:state.status==="error"?<Card><p role="alert">{state.message}</p><Button onClick={reload}>Coba lagi</Button></Card>:<>
         <p className="text-muted">Draf lokal · {state.draft.regionName}</p>
@@ -42,7 +42,7 @@ export function MethodScreen({id}:{id:string}){
           <label className="option"><input type="radio" name="method" checked={state.draft.mode==="auto"} onChange={()=>void choose("auto")}/><span><strong>Buatkan untuk saya — Plan for Me</strong><br/>Rekomendasi berdasarkan preferensi.</span></label>
         </fieldset>
         {error?<Card><p role="alert">{error}</p><Button onClick={reload}>Muat ulang draf</Button></Card>:<p role="status">{busy?"Menyimpan…":state.draft.mode?"Metode tersimpan di perangkat.":"Draf tersimpan di perangkat."}</p>}
-        <Card><h2>Ringkasan draf</h2><p>{state.draft.selectedIds.length} destinasi dipilih</p><p className="text-muted">Pilihan tetap tersimpan saat berganti metode. Pemilihan destinasi dan pembuatan itinerary menyusul pada tahap berikutnya.</p></Card>
+        <Card><h2>Ringkasan draf</h2><p>{state.draft.selectedIds.length} destinasi dipilih</p><p className="text-muted">Pilihan tetap tersimpan saat berganti metode. Pilih destinasi, lalu tinjau shortlist. Pembuatan itinerary belum aktif.</p></Card>
         <p className="text-muted">Draf tersedia di browser ini, tanpa login atau sinkronisasi cloud. Pada perangkat bersama, hapus draf melalui Perjalanan Saya.</p>
       </>}
     </div>

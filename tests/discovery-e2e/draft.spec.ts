@@ -10,12 +10,12 @@ async function start(page:Page){
   return page.url();
 }
 async function seedSelection(page:Page,valid=true){
-  // Test-only local test context; actual selection UI belongs to WP-04.02.
+  // Test-only local test context; synthetic seed for regression coverage.
   return page.evaluate(async({selectedId,valid})=>{
     const db=await new Promise<IDBDatabase>((resolve,reject)=>{const r=indexedDB.open("travel-planner-local",1);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
     return new Promise<void>((resolve,reject)=>{
       const tx=db.transaction("drafts","readwrite");const store=tx.objectStore("drafts");const req=store.getAll();
-      req.onsuccess=()=>{const row=req.result[0];store.put({...row,selectedIds:[selectedId],requiredIds:[selectedId],schemaVersion:valid?1:99});};
+      req.onsuccess=()=>{const row=req.result[0];store.put({...row,selectedIds:[selectedId],requiredIds:[selectedId],schemaVersion:valid?2:99});};
       tx.oncomplete=()=>{db.close();resolve();};tx.onabort=()=>{db.close();reject(tx.error);};
     });
   },{selectedId,valid});
@@ -76,6 +76,6 @@ test("blocked storage shows error rather than pretending saved",async({page})=>{
   await page.addInitScript(()=>Object.defineProperty(window,"indexedDB",{value:undefined}));
   await page.goto(region);
   await page.getByRole("button",{name:"Mulai atau lanjutkan draf"}).click();
-  await expect(page.getByRole("main").getByRole("alert")).toContainText("Penyimpanan perangkat tidak tersedia");
+  await expect(page.getByRole("main").getByRole("alert").filter({hasText:"Penyimpanan perangkat tidak tersedia"})).toBeVisible();
   await expect(page).toHaveURL(new RegExp(region+"$"));
 });

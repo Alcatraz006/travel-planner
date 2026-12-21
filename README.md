@@ -63,3 +63,7 @@ For browser checks, run `pnpm test:e2e` after `pnpm build` (production restricti
 ### Local draft (WP-04.01)
 
 Using the existing local-review command, choose a region and select **Mulai atau lanjutkan draf**. One active draft per region per browser profile is created/resumed atomically with a stable UUID. Change method and return via Perjalanan Saya; use explicit confirmation to delete a single draft or clear all local drafts on a shared device. No login, network write, cloud sync or provider call. IndexedDB v1 has no earlier shipped version; unsupported/corrupt records are retained and flagged; do not clear them unless intentionally discarding data. Browser storage may be evicted or disabled; cold-start offline shell is deferred until PWA. The selection/shortlist UI, preferences and engine are not implemented in this WP.
+
+### Shortlist (WP-04.02)
+
+Save or remove destinations from the region grid/detail or the draft's Places screen. If a region has no draft, the user's first Save creates the local draft; it does not choose a method. Review the shortlist, mark required and priority 1–20 (0 unspecified), and change methods without losing selections. Manual requires at least one; auto can review an empty shortlist. The next preference step is deliberately disabled until WP-04.03. Valid v1 records automatically migrate to DTO v2 in the same IndexedDB store; no raw provider data or destination names are persisted by the shortlist. Unknown/newer versions remain unreadable and retained.

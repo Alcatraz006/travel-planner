@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { RegionSelection } from "@/features/drafts/selection-ui";
 import { StartDraft } from "@/features/drafts/draft-ui";
 import { ActionLink, Button, Card, TextField } from "@/components/ui/primitives";
 import type { Category, DestinationCard, Region } from "@/shared/contracts/generated";
@@ -65,18 +66,18 @@ export function HomeDiscovery() {
       <p className="text-muted pilot-caption">Mode pengembangan: mock</p>
     </section>
     <div className="grid-full"><RegionListing filters={{q:"",categoryId:"",cursor:""}} home/></div>
-    <Card className="grid-half"><h2>Pilih sendiri</h2><p className="text-muted">Jelajahi tempat yang kamu inginkan. Mulai draf lokal; pemilihan destinasi menyusul.</p><div><ActionLink href="/explore" variant="secondary">Jelajahi wilayah</ActionLink></div></Card>
+    <Card className="grid-half"><h2>Pilih sendiri</h2><p className="text-muted">Jelajahi tempat yang kamu inginkan. Simpan pilihan ke draf lokal.</p><div><ActionLink href="/explore" variant="secondary">Jelajahi wilayah</ActionLink></div></Card>
     <Card className="grid-half"><h2>Buatkan untuk saya</h2><p className="text-muted">Pilih metode rekomendasi di draf lokal. Pembuatan itinerary belum aktif.</p><div><ActionLink href="/explore" variant="secondary">Pilih wilayah</ActionLink></div></Card>
   </div>;
 }
 export function ExploreDiscovery({filters}:{filters:Filters}) {
   return <div className="stack"><div className="stack"><h1>Jelajahi</h1><p className="text-muted">Katalog pilot Indonesia. Wilayah lain akan ditambahkan setelah kurasi.</p></div><SearchForm action="/explore" q={filters.q} label="Cari wilayah"/><RegionListing filters={filters}/></div>;
 }
-function DestinationTile({item,filters}:{item:DestinationCard;filters:Filters}) {
+function DestinationTile({item,filters,save}:{item:DestinationCard;filters:Filters;save?:React.ReactNode}) {
   return <article className="catalog-tile"><ImageStatus type="place"/><div className="catalog-tile-body">
     <p className="category-label">{item.categories.map(c=>c.name).join(" · ")||"Destinasi"}</p><h3>{item.name}</h3>
     <p className="text-muted">{item.defaultVisitMinutes===null?"Durasi belum terverifikasi":`Estimasi ${item.defaultVisitMinutes} menit`}</p>
-    <Link className="tile-link" href={`/regions/${item.regionId}/places/${item.id}`+queryString(filters)}>Detail {item.name} <span aria-hidden="true">→</span></Link>
+    {save}<Link className="tile-link" href={`/regions/${item.regionId}/places/${item.id}`+queryString(filters)}>Detail {item.name} <span aria-hidden="true">→</span></Link>
   </div></article>;
 }
 export function RegionDiscovery({id,filters}:{id:string;filters:Filters}) {
@@ -93,20 +94,20 @@ export function RegionDiscovery({id,filters}:{id:string;filters:Filters}) {
       <section className="region-heading"><div className="stack"><h1 className="display-heading">{state.value.area.name}</h1><p className="text-muted">{state.value.area.disambiguation}</p><p>Zona waktu: {state.value.area.timeZone}</p><p className="text-muted">Mulai draf perjalanan tanpa akun.</p><div className="button-row"><StartDraft region={state.value.area}/></div></div><ImageStatus type="region"/></section>
       <h2>Destinasi di {state.value.area.name}</h2><SearchForm action={href} q={q} label="Cari destinasi" categories={state.value.choices} categoryId={categoryId}/>
       <div className="button-row"><ActionLink href={href} variant="secondary">Reset filter</ActionLink><p role="status" className="text-muted">{state.value.list.items.length} destinasi pada halaman ini</p></div>
-      {state.value.list.items.length===0?<Card><p>Tidak ada destinasi yang cocok. Ubah pencarian atau kategori.</p></Card>:<div className="catalog-grid">{state.value.list.items.map(item=><DestinationTile key={item.id} item={item} filters={filters}/>)}</div>}
+      {state.value.list.items.length===0?<Card><p>Tidak ada destinasi yang cocok. Ubah pencarian atau kategori.</p></Card>:<RegionSelection region={state.value.area} items={state.value.list.items}>{render=><div className="catalog-grid">{state.value.list.items.map(item=><DestinationTile key={item.id} item={item} filters={filters} save={render(item)}/>)}</div>}</RegionSelection>}
       <PageLinks href={href} filters={filters} nextCursor={state.value.list.nextCursor}/>
     </>}
   </div>;
 }
-export function DestinationDiscovery({regionId,id,filters}:{regionId:string;id:string;filters:Filters}) {
-  const back="/regions/"+encodeURIComponent(regionId)+queryString(filters);
+export function DestinationDiscovery({regionId,id,filters,returnDraftId}:{regionId:string;id:string;filters:Filters;returnDraftId?:string}) {
+  const back=(returnDraftId?"/trips/"+returnDraftId+"/places":"/regions/"+encodeURIComponent(regionId))+queryString(filters);
   const load=useCallback((signal:AbortSignal)=>destinationDetail(regionId,id,signal),[regionId,id]);
   const {state,retry}=useResource(load);
   return <div className="stack"><div><ActionLink href={back} variant="secondary">← Kembali ke destinasi</ActionLink></div>
     {state.status==="loading"?<><h1>Detail destinasi</h1><Loading/></>:state.status==="error"?<><h1>Detail destinasi</h1><Failure error={state.error} retry={retry} reset={back}/></>:<>
       <header className="region-heading"><div className="stack"><p className="category-label">{state.value.place.categories.map(c=>c.name).join(" · ")}</p><h1 className="display-heading">{state.value.place.name}</h1><p className="text-muted">{state.value.area.name}, Indonesia</p></div><ImageStatus type="place"/></header>
       <Card><h2>Informasi kunjungan</h2><dl className="visit-details"><div><dt>Lokasi</dt><dd>{state.value.place.locationLabel||"Lokasi detail belum terverifikasi"}</dd></div><div><dt>Jam kunjungan</dt><dd>Belum terverifikasi</dd></div><div><dt>Durasi kunjungan</dt><dd>{state.value.place.defaultVisitMinutes===null?"Belum terverifikasi":`Estimasi ${state.value.place.defaultVisitMinutes} menit`}</dd></div><div><dt>Sumber informasi</dt><dd>{state.value.place.source.label}</dd></div></dl>
-      <p className="text-muted">Periksa informasi terkini sebelum berkunjung. Foto dan jadwal belum tersedia dalam katalog ini.</p></Card><Card><h2>Rencanakan kunjungan</h2><p>Fitur simpan destinasi belum aktif.</p><StartDraft region={state.value.area}/></Card>
+      <p className="text-muted">Periksa informasi terkini sebelum berkunjung. Foto dan jadwal belum tersedia dalam katalog ini.</p></Card><Card><h2>Rencanakan kunjungan</h2><RegionSelection region={state.value.area} items={[state.value.place]}/><StartDraft region={state.value.area}/></Card>
     </>}
   </div>;
 }

@@ -20,3 +20,5 @@
 .visit-details dt { font-weight:700; }.visit-details dd { color:var(--color-muted); margin-top:var(--space-1); }
 @media(min-width:768px) { .discovery-search { grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto; }.discovery-search:not(:has(select)){grid-template-columns:minmax(0,1fr) auto;} .catalog-grid {grid-template-columns:repeat(2,minmax(0,1fr));} .region-heading {grid-template-columns:1fr 1fr; padding:var(--space-6);} .visit-details {grid-template-columns:1fr 1fr;} }
 @media(min-width:1024px) {.catalog-grid {grid-template-columns:repeat(3,minmax(0,1fr));} }
+.field select { min-height: var(--touch-min); width:100%; border:1px solid var(--color-control-border); border-radius:var(--radius-input); background:var(--color-surface); color:var(--color-ink); padding:var(--space-2); font:inherit; }
+.catalog-tile-body .button { overflow-wrap:anywhere; }

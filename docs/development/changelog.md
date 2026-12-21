@@ -68,3 +68,6 @@
 
 ## 2026-12-22 — WP-04.01 verified; review pending
 - Published dd6acbf; local and manual CI #9 all passed (58/58 unit, 18/18 production browser, 18/18 development browser including nine new draft cases, both HTTP checks, build/lint/type/OpenAPI). $0 additional budget blocked; no paid service or deployment. Owner review before WP-04.02.
+
+## 2026-12-22 — WP-04.01 accepted; WP-04.02 shortlist
+- Owner approved WP-04.01. Implemented draft v2 priority migration and atomic selection reducer, card/detail save, places and shortlist review screens. No provider/storage service, paid service, public catalog or deployment.

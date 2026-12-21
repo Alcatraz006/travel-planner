@@ -1,8 +1,8 @@
-export const DRAFT_SCHEMA_VERSION=1;
+export const DRAFT_SCHEMA_VERSION=2;
 export type Mode="manual"|"auto";
 export type LocalDraft={
-  schemaVersion:1; localVersion:number; draftId:string; regionId:string; regionName:string;
-  mode:Mode|null; selectedIds:string[]; requiredIds:string[];
+  schemaVersion:2; localVersion:number; draftId:string; regionId:string; regionName:string;
+  mode:Mode|null; selectedIds:string[]; requiredIds:string[]; priorities:Record<string,number>;
   preferences:null; locks:[]; updatedAt:string; dirty:true;
 };
 const object=(v:unknown):v is Record<string,unknown>=>typeof v==="object"&&v!==null&&!Array.isArray(v);
@@ -11,17 +11,28 @@ const ids=(v:unknown):v is string[]=>Array.isArray(v)&&v.length<=20&&v.every(isU
 const subset=(a:string[],b:string[])=>a.every(id=>b.includes(id));
 const date=(v:unknown):v is string=>typeof v==="string"&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString()===v;
 const label=(v:unknown):v is string=>typeof v==="string"&&v.trim().length>0&&v.length<=120;
-export function isDraft(v:unknown):v is LocalDraft {
-  const keys=["schemaVersion","localVersion","draftId","regionId","regionName","mode","selectedIds","requiredIds","preferences","locks","updatedAt","dirty"];
+const baseKeys=["schemaVersion","localVersion","draftId","regionId","regionName","mode","selectedIds","requiredIds","preferences","locks","updatedAt","dirty"];
+type V1=Omit<LocalDraft,"schemaVersion"|"priorities">&{schemaVersion:1};
+function base(v:unknown,version:1|2,keys:string[]):v is V1|LocalDraft{
   return object(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k))&&
-    v.schemaVersion===DRAFT_SCHEMA_VERSION&&typeof v.localVersion==="number"&&Number.isSafeInteger(v.localVersion)&&v.localVersion>=1&&
+    v.schemaVersion===version&&typeof v.localVersion==="number"&&Number.isSafeInteger(v.localVersion)&&v.localVersion>=1&&
     isUuid(v.draftId)&&isUuid(v.regionId)&&label(v.regionName)&&(v.mode===null||v.mode==="manual"||v.mode==="auto")&&
     ids(v.selectedIds)&&ids(v.requiredIds)&&subset(v.requiredIds,v.selectedIds)&&
     v.preferences===null&&Array.isArray(v.locks)&&v.locks.length===0&&date(v.updatedAt)&&v.dirty===true;
 }
-// Version zero means a new database, not a previously shipped DTO. Unknown or corrupt data must not be rewritten.
+export function isDraft(v:unknown):v is LocalDraft{
+  if(!base(v,2,[...baseKeys,"priorities"])||v.schemaVersion!==2||!object(v.priorities))return false;
+  return Object.entries(v.priorities).every(([k,n])=>v.selectedIds.includes(k)&&Number.isInteger(n)&&n>=1&&n<=20);
+}
+export function migrateDraft(v:unknown):LocalDraft|null{
+  if(isDraft(v))return v;
+  if(!base(v,1,baseKeys)||v.schemaVersion!==1)return null;
+  const next:LocalDraft={...v,schemaVersion:2,localVersion:v.localVersion+1,priorities:{}};
+  return isDraft(next)?next:null;
+}
+// New drafts use DTO v2; the IndexedDB store layout is unchanged.
 export function createDraft(region:{id:string;name:string},draftId:string,now:string):LocalDraft {
-  const value:LocalDraft={schemaVersion:1,localVersion:1,draftId,regionId:region.id,regionName:region.name,mode:null,selectedIds:[],requiredIds:[],preferences:null,locks:[],updatedAt:now,dirty:true};
+  const value:LocalDraft={schemaVersion:2,localVersion:1,draftId,regionId:region.id,regionName:region.name,mode:null,selectedIds:[],requiredIds:[],priorities:{},preferences:null,locks:[],updatedAt:now,dirty:true};
   if(!isDraft(value))throw new Error("INVALID_DRAFT");
   return value;
 }

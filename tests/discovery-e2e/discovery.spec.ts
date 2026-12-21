@@ -25,7 +25,7 @@ test("home search, regional listing, filter, details and return context use real
   await expect(page.getByRole("heading",{name:"Tari Kecak Uluwatu",level:1})).toBeVisible();
   await expect(page.getByText("Katalog kurasi — jadwal belum terverifikasi")).toBeVisible();
   await expect(page.getByText("Foto belum tersedia",{exact:true})).toBeVisible();
-  await expect(page.getByText("Fitur simpan destinasi belum aktif.")).toBeVisible();
+  await expect(page.getByRole("button",{name:"Simpan Tari Kecak Uluwatu"})).toBeVisible();
   await page.getByRole("link",{name:"Kembali ke destinasi"}).click();
   await expect(page).toHaveURL(filterUrl);
   await expect(page.getByRole("textbox",{name:"Cari destinasi"})).toHaveValue("Kecak");

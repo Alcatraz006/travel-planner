@@ -1,9 +1,10 @@
-import { changeMode, createDraft, isDraft, isUuid, type LocalDraft, type Mode } from "./schema";
+import { changeMode, createDraft, isDraft, migrateDraft, isUuid, type LocalDraft, type Mode } from "./schema";
+import {editSelection,SelectionError,type SelectionAction} from "./selection";
 const DB="travel-planner-local";
 const STORE="drafts";
 const VERSION=1;
 export class DraftError extends Error {
-  constructor(readonly code:"STORAGE_UNAVAILABLE"|"CORRUPT"|"CONFLICT"|"MISSING"){super(code);}
+  constructor(readonly code:"STORAGE_UNAVAILABLE"|"CORRUPT"|"CONFLICT"|"MISSING"|"LIMIT"|"INVALID_SELECTION"|"WRONG_REGION"){super(code);}
 }
 function open():Promise<IDBDatabase>{
   return new Promise((resolve,reject)=>{
@@ -43,7 +44,7 @@ export function startDraft(region:{id:string;name:string}):Promise<LocalDraft>{
     const req=store.index("regionId").get(region.id);
     req.onsuccess=()=>{
       const existing:unknown=req.result;
-      if(existing!==undefined){if(!isDraft(existing)){fail(new DraftError("CORRUPT"));return;}done(existing);return;}
+      if(existing!==undefined){const value=migrateDraft(existing);if(!value){fail(new DraftError("CORRUPT"));return;}if(value!==existing)store.put(value);done(value);return;}
       try{
         const value=createDraft(region,crypto.randomUUID(),new Date().toISOString());
         store.add(value);done(value);
@@ -53,17 +54,17 @@ export function startDraft(region:{id:string;name:string}):Promise<LocalDraft>{
 }
 export function readDraft(id:string):Promise<LocalDraft|null>{
   if(!isUuid(id))return Promise.resolve(null);
-  return transaction("readonly",(store,done,fail)=>{
+  return transaction("readwrite",(store,done,fail)=>{
     const req=store.get(id);
-    req.onsuccess=()=>{const value:unknown=req.result;if(value===undefined)done(null);else if(isDraft(value))done(value);else fail(new DraftError("CORRUPT"));};
+    req.onsuccess=()=>{const value:unknown=req.result;if(value===undefined)done(null);else {const migrated=migrateDraft(value);if(!migrated)fail(new DraftError("CORRUPT"));else {if(migrated!==value)store.put(migrated);done(migrated);}}};
   });
 }
 export function listDrafts():Promise<{drafts:LocalDraft[];unreadable:number}>{
-  return transaction("readonly",(store,done)=>{
+  return transaction("readwrite",(store,done)=>{
     const req=store.getAll();
     req.onsuccess=()=>{
       const records:unknown[]=req.result;
-      const drafts=records.filter(isDraft).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));
+      const drafts=records.flatMap(value=>{const migrated=migrateDraft(value);if(!migrated)return [];if(migrated!==value)store.put(migrated);return [migrated];}).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));
       done({drafts,unreadable:records.length-drafts.length});
     };
   });
@@ -94,4 +95,25 @@ export function removeDraft(id:string,expectedVersion:number):Promise<void>{
 // Explicit device-clear also removes unreadable records; never invoked automatically.
 export function clearDrafts():Promise<void>{
   return transaction("readwrite",(store,done)=>{store.clear();done(undefined);});
+}
+
+export function readRegionDraft(regionId:string):Promise<LocalDraft|null>{
+  return transaction("readwrite",(store,done,fail)=>{
+    const req=store.index("regionId").get(regionId);
+    req.onsuccess=()=>{const value:unknown=req.result;if(value===undefined){done(null);return;}const draft=migrateDraft(value);if(!draft){fail(new DraftError("CORRUPT"));return;}if(draft!==value)store.put(draft);done(draft);};
+  });
+}
+export function setSelection(id:string,expectedVersion:number,regionId:string,action:SelectionAction):Promise<LocalDraft>{
+  return transaction("readwrite",(store,done,fail)=>{
+    const req=store.get(id);
+    req.onsuccess=()=>{
+      const value:unknown=req.result;
+      if(value===undefined){fail(new DraftError("MISSING"));return;}
+      if(!isDraft(value)){fail(new DraftError("CORRUPT"));return;}
+      if(value.regionId!==regionId){fail(new DraftError("WRONG_REGION"));return;}
+      if(value.localVersion!==expectedVersion){fail(new DraftError("CONFLICT"));return;}
+      try{const next=editSelection(value,action,new Date().toISOString());if(next!==value)store.put(next);done(next);}
+      catch(e){fail(new DraftError(e instanceof SelectionError?e.code:"CORRUPT"));}
+    };
+  });
 }
