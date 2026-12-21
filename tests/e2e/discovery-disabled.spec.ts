@@ -1,9 +1,9 @@
 import { expect,test } from "@playwright/test";
 test("production discovery shows unavailable state and no reviewed catalog leak",async({page})=>{
   await page.goto("/explore");
-  await expect(page.getByRole("alert")).toContainText("Katalog belum tersedia pada mode ini");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("Katalog belum tersedia pada mode ini");
   await expect(page.locator(".catalog-tile")).toHaveCount(0);
   await page.goto("/regions/4109bd10-491f-5206-bfd4-2cedc440d7dd/places/29bb84d7-007f-54ae-913a-3c4c35ba3920");
-  await expect(page.getByRole("alert")).toContainText("Katalog belum tersedia pada mode ini");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("Katalog belum tersedia pada mode ini");
   await expect(page.getByRole("heading",{name:"Tanah Lot"})).toHaveCount(0);
 });

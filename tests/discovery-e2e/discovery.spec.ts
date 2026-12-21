@@ -43,7 +43,7 @@ test("direct detail and empty searches remain honest",async({page})=>{
   await page.goto(regionUrl+"?q=destinasi-tidak-ada");
   await expect(page.getByText("Tidak ada destinasi yang cocok.",{exact:false})).toBeVisible();
   await page.goto("/regions/"+unknownRegion+"/places/"+tanah);
-  await expect(page.getByRole("alert")).toContainText("Data tidak ditemukan");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("Data tidak ditemukan");
   await expect(page.getByRole("heading",{name:"Tanah Lot",level:1})).toHaveCount(0);
 });
 test("loading, failed request, retry and invalid cursor recovery",async({page})=>{
@@ -55,13 +55,13 @@ test("loading, failed request, retry and invalid cursor recovery",async({page})=
     else await route.continue();
   });
   await page.goto("/explore");
-  await expect(page.getByRole("status")).toContainText("Memuat katalog");
+  await expect(page.getByRole("main").getByRole("status")).toContainText("Memuat katalog");
   unblock();
-  await expect(page.getByRole("alert")).toContainText("Katalog belum tersedia");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("Katalog belum tersedia");
   await page.getByRole("button",{name:"Coba lagi"}).click();
   await expect(page.getByRole("link",{name:"Jelajahi Bali"})).toBeVisible();
   await page.goto(regionUrl+"?cursor=invalid");
-  await expect(page.getByRole("alert")).toContainText("Halaman pencarian kedaluwarsa");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("Halaman pencarian kedaluwarsa");
   await page.getByRole("link",{name:"Mulai ulang"}).click();
   await expect(page.locator(".catalog-tile")).toHaveCount(6);
 });
