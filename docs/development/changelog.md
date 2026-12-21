@@ -47,3 +47,6 @@
 
 ## 2026-12-21 — Phase 02 accepted; WP-03.01 Bali catalog
 - Owner approved Phase 02 mock boundaries, Bali pilot, CC0 + official verification and operator publication workflow. Added draft curated manifest/register, offline validation/import and field-rights database gate; no live publication, paid service or deployment.
+
+## 2026-12-21 — WP-03.01 verified; review pending
+- Published at b366ccd; local 30/30 unit tests, lint/type/build passed. Manual DB verification #4 passed migration 008, previous regression/security/races, temporary Bali catalog import and source rights/withdrawal/expiry + synthetic denial. No public release, live provider or deployment. Await owner review before WP-03.02.

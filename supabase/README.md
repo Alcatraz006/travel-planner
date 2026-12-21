@@ -18,3 +18,4 @@ CI verification #3 passed on PostgreSQL 18.7 at 057b8b4: https://github.com/Alca
 
 ## WP-03.01 — Bali catalog
 Migration 008 adds strict minimal pilot publication checks with no application-role grants; public reads remain default-deny. Source and manifest JSON live under catalog/bali; checked with node scripts/catalog-import.mjs --check. SQL generated only for disposable local review. Do not apply to production. Run TRAVEL_PLANNER_TEST_SECURITY=1 TRAVEL_PLANNER_TEST_CATALOG=1 bash tests/integration/db/run-local.sh with pinned Node 24.24.0 and local PostgreSQL tools; runner tests guard, publication eligibility, source withdrawal/expiry and synthetic isolation. No images, schedules or route data claimed.
+CI #4 passed WP-03.01 at b366ccd on PostgreSQL 18.7: https://github.com/Alcatraz006/travel-planner/actions/runs/50745098832. Test catalog was made published only in a disposable database; repository manifest remains draft.

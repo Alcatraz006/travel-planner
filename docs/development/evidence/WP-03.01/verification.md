@@ -9,3 +9,8 @@ Owner approved 21 Dec 2026: Phase 02 closure, Bali pilot, local implementation/t
 - pnpm typecheck PASS. pnpm test:unit PASS 30/30 (5 files; 23 regression + 7 catalog cases). pnpm lint PASS zero warnings. Local real DB run blocked at preflight: initdb absent (exit 2); not claimed passed. CI manual database workflow now locates pinned Node and runs 001–006 regression plus 008 catalog local import.
 - pnpm build PASS. No frontend surfaces changed by this WP. Existing E2E passed 15/15 in WP-02.05; not rerun locally for catalog-only changes.
 - Before dispatch: GitHub Free Actions billable $0, compute $0.06 of $12 included, storage 0/0.5 GB; Actions account budget $0 and Usage blocked. Billing unchanged.
+
+## CI verification — ready for owner review
+- Implementation commit b366ccd3b196eec3e05071e78cb5f01e5a228dfa. Manual Database verification #4 succeeded: https://github.com/Alcatraz006/travel-planner/actions/runs/50745098832.
+- PostgreSQL 18.7 applied previous migrations and 008, passed DB-01–05/default deny, security, three independent claim/lease/quota checks, Bali manifest/source checks, local-import guard (expected error without explicit mode) and transactional local publication of six curated destinations; verified field rights, withdrawal/expiry, synthetic fixture rejection, unknown schedule/assets, event venue linkage and no direct client/worker exposure. Test database destroyed by runner; no production DB/permission/deployment.
+- Local unit 30/30 and lint/type/build passed. Full ENG-22 engine, historical share/export revocation, rights-aware API projection and actual hours/coordinates/assets remain later work. No user-facing discovery endpoint was implemented in WP-03.01.
