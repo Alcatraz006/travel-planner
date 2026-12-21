@@ -1,11 +1,11 @@
 # Travel Planner — Progress
 
 - Baseline: Phase 00/01 approved by user; PRD v0.2, technical docs v0.1, backlog v0.1, AGENTS v0.1. Operational decisions remain gated.
-- Implementation: 10/36 WP done (27.8%); WP-04.02 accepted. WP-04.03 in progress.
+- Implementation: 10/36 WP done (27.8%); WP-04.02 accepted. WP-04.03 verified; owner review and Phase 04 closure pending.
 - Repository: Alcatraz006/travel-planner, private, verified read/push permissions, verified empty remote before initial publication. Owner explicitly approved initial commit and push to main; GitHub tree/commit is the authoritative synchronization evidence.
 - Environment: local/mock; no paid services or deploy; no cloud credentials.
 - Last verified: 22 Dec 2026 (Asia/Jakarta).
-- Current WP: WP-04.03 — Trip setup and point resolve (in progress). Owner approved WP-04.02 and authorized WP-04.03 implementation, tests, commit and push; no paid services or deployment.
+- Current WP: WP-04.03 — Trip setup and point resolve (review pending). Owner approved WP-04.02 and authorized WP-04.03 implementation, tests, commit and push; no paid services or deployment.
 
 ## WP-02.01 — Foundation & Repository Setup
 
@@ -124,9 +124,11 @@ Status: done (implementation and all required local/CI checks passed; owner appr
 
 ## WP-04.03 — Trip setup and point resolve (independent/mock)
 
-Status: in_progress (owner approved WP-04.02 and authorized this WP).
+Status: review (implementation and all required local/CI checks passed; owner approved WP-04.02).
 
 - IA-08 setup displays 1–7 days, nullable regional calendar date, car, pace presets and editable daily window incl 24:00 end; auto interests optional, required destination review link, local optional private start/end references and explicit save. Valid v1/v2 drafts migrate to v3 with preferences nullable; CAS guards stale tabs. Canonical PlanInput v1 derived from current selection and saved preferences, no generation or cloud save.
 - Point resolve uses Zod strict boundaries, bounded body, region-scope and reviewed venue rights, origin/CSRF/guest session and idempotency header, rate guard, no-store, generic errors, ambiguous results require explicit selection; unknown area or user label remains unresolved, no actual coordinates/ETA. Explicit live flag only warns disabled.
 - Zod 4.6.7 was already pinned transitively; promoted to exact direct dependency, lock importer only; existing supply-chain age policy retained, no dependency version upgrade. Production endpoint disabled.
-- Local OpenAPI, lint, typecheck, 74/74 unit, build pass. Both HTTP smoke modes passed (five discovery endpoints plus point resolve auth/CSRF/ambiguous response and production denial). Six new development browser cases authored; CI pending. No paid service, deployment, or provider.
+- Local OpenAPI, lint, typecheck, 74/74 unit, build pass. Both HTTP smoke modes passed (five discovery endpoints plus point resolve auth/CSRF/ambiguous response and production denial). CI #11 at 8a80ca9b2eae9e5337ae94f1a1dc7e9d99636a01 passed all checks except 3 manual setup browser cases (30/33; exact Pace label timeout). Corrected explicit labels and bounded combobox selector at f5ef0a72b3fbbcd852e76537ca4c27bc86bcb211. CI #12 passed frozen install, API, lint, types, 74/74 unit, build, both HTTP suites, 18/18 production E2E and 33/33 development E2E (6 setup cases, 360/768/1024): https://github.com/Alcatraz006/travel-planner/actions/runs/50924852438. No skipped tests.
+- Before final dispatch: billable $0, $0.23/$12 included compute, 0/0.5 GB storage, $0 Actions budget Usage blocked; no settings changes or paid services/deployment. Existing GitHub action Node 20 deprecation; actions executed on Node 24.
+- Phase exit gate: manual input and local recovery, mode switching and optional auto setup tested, ready for owner review. No actual itinerary, GPS, user-coordinate editor, verified route, cloud sync, production catalog or manual visual/accessibility audit; next WP-05.01 only after owner approval and Phase 04 closure. 11/36 done after approval (30.6%).
