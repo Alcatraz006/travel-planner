@@ -5,7 +5,7 @@
 - Repository: Alcatraz006/travel-planner, private, verified read/push permissions, verified empty remote before initial publication. Owner explicitly approved initial commit and push to main; GitHub tree/commit is the authoritative synchronization evidence.
 - Environment: local/mock; no paid services or deploy; no cloud credentials.
 - Last verified: 21 Dec 2026 (Asia/Jakarta).
-- Current WP: WP-02.05 — Auth minimum, guest session, DTO and OpenAPI tooling (in progress). Owner approved WP-02.05 implementation, tests, commit and push; no paid services or deployment.
+- Current WP: WP-02.05 — Auth minimum, guest session, DTO and OpenAPI tooling (review). Owner approved WP-02.05 implementation, tests, commit and push; no paid services or deployment.
 
 ## WP-02.01 — Foundation & Repository Setup
 
@@ -62,9 +62,11 @@ Residual limits: real Supabase JWT/database roles not verified; public catalog/s
 
 ## WP-02.05 — Auth minimum, guest session, DTO and OpenAPI tooling
 
-Status: in_progress (owner approved email OTP passwordless, temporary guest TTL 24h).
+Status: review (owner approved email OTP passwordless and temporary guest TTL 24h; all current local/mock tests and CI passed; review of result/boundaries pending).
 
 - ADR-002 documents decisions and boundaries. Local guest bootstrap, fixed TTL, hashed opaque token, CSRF/origin binding, rate/cap guard, account verifier interface and explicit precedence; production disabled.
 - Auth shell /account and /auth, local UI-only synthetic OTP preview and logout (no real email, account credential or draft import).
 - OpenAPI current-subset lint, schema/example validation and deterministic generated 52 DTOs/24 operation types using existing lockfile-pinned toolchain. No contract or dependency lock changes.
-- Unit 23/23, type/lint, OpenAPI, local HTTP smoke and production build pass; browser checks pending manual CI. No real SDK/session persistence, email delivery, provider or deployment. Review before Phase 03.
+- Unit 23/23, type/lint, OpenAPI, local HTTP smoke and production build pass. Manual Foundation verification #4 at 91c7471 completed successfully: frozen install, contract, lint/typecheck, unit 23/23, build and browser E2E 15/15 (including three production auth-shell cases). https://github.com/Alcatraz006/travel-planner/actions/runs/50743526095. No real SDK/session persistence, email delivery, provider or deployment. Review before Phase 03.
+
+- [ ] Owner review of local/mock identity and explicit acceptance of deferred production SDK/email, persistence, full 3.1 general linter and retention gates. Next: Phase 03 WP-03.01 after approval; no live auth, paid provider or deployment.

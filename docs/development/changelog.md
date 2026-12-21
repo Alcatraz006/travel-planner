@@ -41,3 +41,6 @@
 
 ## 2026-12-21 — WP-02.04 approved; WP-02.05 identity foundation
 - Owner reviewed WP-02.04 and approved passwordless Email OTP and 24h provisional guest expiry. WP-02.05 adds local-only sessions, mock auth shell and logout, scoped verifier port, OpenAPI contract checks and generated DTOs. No provider/email activation, new dependencies, production database or deployment.
+
+## 2026-12-21 — WP-02.05 verified; review pending
+- Published implementation at 91c7471; local guest HTTP and fail-closed production smoke passed. Manual Foundation verification #4 passed frozen install, OpenAPI subset/DTO checks, lint, typecheck, 23 unit and 15 E2E tests. Await owner review of local/mock identity limits; no live mail/provider, deployment or paid service. WP-02.04 done.

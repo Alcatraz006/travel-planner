@@ -22,3 +22,8 @@ No real SDK or email delivery configured, production guest persistence/roles, di
 - `pnpm build`: PASS (all pages, dynamic /api/v1/guest-sessions).
 - Production build local HTTP smoke: /account and /auth 200; guest bootstrap 503 even when AUTH_MODE=local-mock, no cookie and no-store. PASS.
 - Local Playwright browser unavailable (system chromium wrapper references absent executable /usr/lib/chromium/chromium; no installed Playwright browser); browser E2E queued for manual free CI. No browser result claimed yet.
+
+## CI verification — review ready
+- Code commit: 91c747114a517aad7df87fbfba44ba80917e0822. Manual Foundation verification #4 succeeded: https://github.com/Alcatraz006/travel-planner/actions/runs/50743526095.
+- Frozen lockfile install, OpenAPI current subset lint/generation/check (24 operations/52 schemas/6 examples), lint, typecheck, unit 23/23, production build, Chromium install, end-to-end 15/15 across existing desktop/tablet/mobile projects all passed. Added three production auth shell/disabled endpoint cases; mock local HTTP behavior checked separately with local smoke. Browser did not perform live email or actual account sign-in.
+- WP-02.05 local/mock foundation is ready for owner review, not a production identity implementation. Full 3.1 independent linter and real SDK credentials/email delivery/account revocation/production guest persistence are not verified and remain disabled/deferred. Owner must accept this boundary before Phase 03. No paid provider, deployment, or billing change.
