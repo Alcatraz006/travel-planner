@@ -73,12 +73,14 @@ DO $$ BEGIN
  IF private.cancel_guest_job(decode(repeat('11',32),'hex'),'b0000000-0000-4000-8000-000000000002') THEN RAISE EXCEPTION 'cross guest cancel'; END IF;
 END $$;
 RESET ROLE;
-DO $$ DECLARE j record; h bytea; BEGIN
+DO $$ DECLARE j record; h bytea; n integer; BEGIN
  SELECT id,fencing_token,guest_session_id INTO j FROM private.generation_jobs WHERE status='running';
  SELECT session_token_hash INTO h FROM private.guest_sessions WHERE id=j.guest_session_id;
  IF NOT private.cancel_guest_job(h,j.id) THEN RAISE EXCEPTION 'own guest cancel failed'; END IF;
  IF private.renew_job(j.id,j.fencing_token,interval '1 min') OR private.fail_job(j.id,j.fencing_token,'WORKER_FAILURE') THEN RAISE EXCEPTION 'cancelled worker still valid'; END IF;
- IF private.reap_jobs(2,10,interval '0')<>1 OR (SELECT status FROM private.generation_jobs WHERE id=j.id)<>'cancelled' THEN RAISE EXCEPTION 'cancel reaper failed'; END IF;
+ n:=private.reap_jobs(2,10,interval '0');
+ IF n<>1 THEN RAISE EXCEPTION 'cancel reaper affected % rows',n; END IF;
+ IF (SELECT status FROM private.generation_jobs WHERE id=j.id)<>'cancelled' THEN RAISE EXCEPTION 'cancel reaper status invalid'; END IF;
  UPDATE private.guest_sessions SET revoked_at=clock_timestamp() WHERE id=j.guest_session_id;
  IF EXISTS(SELECT 1 FROM private.guest_job_status(h,j.id)) THEN RAISE EXCEPTION 'revoked guest read'; END IF;
 END $$;
