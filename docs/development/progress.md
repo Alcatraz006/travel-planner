@@ -1,11 +1,11 @@
 # Travel Planner — Progress
 
 - Baseline: Phase 00/01 approved by user; PRD v0.2, technical docs v0.1, backlog v0.1, AGENTS v0.1. Operational decisions remain gated.
-- Implementation: 3/36 WP done; WP-02.01 scaffold implemented, owner review approved, GitHub Actions verification passed. Owner approved publication of the final evidence.
+- Implementation: 6/36 WP done (16.7%); Phase 02 closed and WP-03.01 approved. WP-03.02 implementation and verification passed, awaiting owner review.
 - Repository: Alcatraz006/travel-planner, private, verified read/push permissions, verified empty remote before initial publication. Owner explicitly approved initial commit and push to main; GitHub tree/commit is the authoritative synchronization evidence.
 - Environment: local/mock; no paid services or deploy; no cloud credentials.
 - Last verified: 21 Dec 2026 (Asia/Jakarta).
-- Current WP: WP-03.02 — Discovery API (in progress). Owner approved WP-03.01 review and WP-03.02 implementation, tests, commit and push; no paid services or deployment.
+- Current WP: WP-03.02 — Discovery API (review). Owner approved WP-03.01 review and WP-03.02 implementation, tests, commit and push; no paid services or deployment.
 
 ## WP-02.01 — Foundation & Repository Setup
 
@@ -86,8 +86,9 @@ Status: done (owner approved WP-03.01, local and CI verification passed; separat
 
 ## WP-03.02 — Discovery API
 
-Status: in_progress (owner approved WP-03.01, implementation/test/commit/push under no-paid/no-deploy constraint).
+Status: review (implementation and required local/CI checks passed; owner review pending).
 
 - Five GET /api/v1 catalog endpoints implemented with generated DTO shapes; strict query/UUID validation, canonical search, deterministic name+ID order, bounded pagination with signed filter/region/endpoint/limit-scoped cursor, shared local rate limiter, no-store and safe errors.
 - Local-review only read repository and explicit reviewed IDs/digest for WP-03.01 verified snapshot. Source register reloaded and field rights/parent eligibility rechecked on each read; no raw provider, private source notes, unknown time claims or unreviewed asset. No production access, no live DB/provider.
-- Final unit 48/48, OpenAPI, typecheck, lint, build and local dev HTTP schema smoke passed; production fail-closed 5/5 passed. Manual CI pending. No UI work in WP-03.02; WP-03.03 remains planned.
+- Final unit 48/48, OpenAPI, typecheck, lint, build and local dev HTTP schema smoke passed; production fail-closed 5/5 passed. Manual Foundation verification #5 passed at 6544dd23647d07a29dee9b203f16007c706bf7a0: frozen install, OpenAPI, lint/type, 48 unit, build, both HTTP checks and 15 browser E2E regression tests. https://github.com/Alcatraz006/travel-planner/actions/runs/50824062081. No UI work in WP-03.02; WP-03.03 remains planned until approved.
+- Before dispatch: GitHub Free billable $0, compute $0.07/$12 included, storage 0/0.5 GB included, account Actions $0 budget with usage blocked; no settings changed, paid services or deployment. Workflow reports existing Node 20 action-runtime deprecation; steps succeeded using Node 24. See evidence/WP-03.02/verification.md.
