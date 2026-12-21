@@ -74,3 +74,6 @@
 
 ## 2026-12-22 — WP-04.02 verified; review pending
 - Published 27fee3a; manual CI #10 passed all checks: 64/64 unit, 18/18 production E2E, 27/27 development E2E (nine new shortlist cases), lint/type/build/OpenAPI and both HTTP smokes. Account Actions $0 blocked budget and sufficient included allowance verified before dispatch; no paid service or deployment. Owner review before WP-04.03.
+
+## 2026-12-22 — WP-04.02 accepted; WP-04.03 setup
+- Owner approved WP-04.02. Added local setup form, v3 draft preferences and migration, canonical input builder and scoped independent point resolver with shared guest session. Existing pinned Zod promoted to direct runtime dependency. No deployment, paid service or provider activation.

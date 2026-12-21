@@ -69,7 +69,7 @@ function useCatalog(draft:LocalDraft|null,filters:Filters){
 export function PlacesScreen({id,filters}:{id:string;filters:Filters}){
   const s=useSelection("",id);const draft=s.state.loading?null:s.state.draft;
   const {data,error,retry}=useCatalog(draft,filters);
-  return <WizardShell step={2} total={3} backHref={methodPath(id)} actions={<>{draft&&<p role="status">{draft.selectedIds.length} / {MAX_SELECTIONS} dipilih</p>}{draft&&selectionReady(draft)?<ActionLink href={reviewPath(id)}>Tinjau pilihan</ActionLink>:<Button disabled>Tinjau pilihan</Button>}</>}>
+  return <WizardShell step={2} total={4} backHref={methodPath(id)} actions={<>{draft&&<p role="status">{draft.selectedIds.length} / {MAX_SELECTIONS} dipilih</p>}{draft&&selectionReady(draft)?<ActionLink href={reviewPath(id)}>Tinjau pilihan</ActionLink>:<Button disabled>Tinjau pilihan</Button>}</>}>
     <div className="stack"><h1>Pilih destinasi</h1><ErrorPanel selection={s}/>
       {s.state.loading?<p role="status">Memuat draf…</p>:!draft?<p>Draf tidak ditemukan.</p>:!draft.mode?<Card><p>Pilih metode terlebih dahulu.</p><ActionLink href={methodPath(id)}>Pilih metode</ActionLink></Card>:<>
         <p>{draft.regionName} · {draft.mode==="manual"?"Pilih sendiri":"Buatkan untuk saya"}</p>
@@ -95,7 +95,7 @@ export function ReviewScreen({id}:{id:string}){
   },[ids,region]);
   useEffect(()=>{const c=new AbortController();void readNames(c.signal).then(rows=>{if(!c.signal.aborted){setNames(rows);setLoaded(true);}});return()=>c.abort();},[readNames]);
   const ready=!!draft&&selectionReady(draft);
-  return <WizardShell step={3} total={3} backHref={placesPath(id)} actions={<><ActionLink variant="secondary" href={placesPath(id)}>Tambah destinasi</ActionLink><Button disabled>Lanjut ke preferensi</Button></>}>
+  return <WizardShell step={3} total={4} backHref={placesPath(id)} actions={<><ActionLink variant="secondary" href={placesPath(id)}>Tambah destinasi</ActionLink>{ready&&!s.busy&&!s.error?<ActionLink href={"/trips/"+id+"/setup"}>Lanjut ke preferensi</ActionLink>:<Button disabled>Lanjut ke preferensi</Button>}</>}>
     <div className="stack"><h1>Pilihan destinasi</h1><ErrorPanel selection={s}/>
       {s.state.loading?<p>Memuat draf…</p>:!draft?<p>Draf tidak ditemukan.</p>:<>
         <p role="status">{draft.selectedIds.length} / 20 destinasi dipilih</p>
@@ -108,7 +108,7 @@ export function ReviewScreen({id}:{id:string}){
           <label className="field">Prioritas<select value={draft.priorities[id]??0} disabled={s.busy||!!s.error} onChange={e=>void s.update({type:"priority",id,value:Number(e.target.value)})}><option value="0">0 — Tidak ditentukan</option>{Array.from({length:20},(_,i)=><option key={i+1} value={i+1}>{i+1}</option>)}</select></label>
           <Button variant="secondary" disabled={s.busy||!!s.error} onClick={()=>void s.update({type:"remove",id})}>Hapus pilihan</Button>
         </Card>)}
-        <p role="status">{s.busy?"Menyimpan…":ready?"Pilihan siap ditinjau. Pengaturan preferensi tersedia pada tahap berikutnya.":draft.mode===null?"Pilih metode terlebih dahulu.":"Pilih minimal satu destinasi untuk metode manual."}</p>
+        <p role="status">{s.busy?"Menyimpan…":ready?"Pilihan siap ditinjau. Lanjutkan ke pengaturan perjalanan.":draft.mode===null?"Pilih metode terlebih dahulu.":"Pilih minimal satu destinasi untuk metode manual."}</p>
       </>}
     </div>
   </WizardShell>;

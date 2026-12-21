@@ -1,11 +1,11 @@
 # Travel Planner — Progress
 
 - Baseline: Phase 00/01 approved by user; PRD v0.2, technical docs v0.1, backlog v0.1, AGENTS v0.1. Operational decisions remain gated.
-- Implementation: 9/36 WP done (25%); WP-04.01 accepted. WP-04.02 verified; owner review pending.
+- Implementation: 10/36 WP done (27.8%); WP-04.02 accepted. WP-04.03 in progress.
 - Repository: Alcatraz006/travel-planner, private, verified read/push permissions, verified empty remote before initial publication. Owner explicitly approved initial commit and push to main; GitHub tree/commit is the authoritative synchronization evidence.
 - Environment: local/mock; no paid services or deploy; no cloud credentials.
 - Last verified: 22 Dec 2026 (Asia/Jakarta).
-- Current WP: WP-04.02 — Shortlist, detail save and review (review pending). Owner approved WP-04.01 and WP-04.02 implementation, tests, commit and push; no paid services or deployment.
+- Current WP: WP-04.03 — Trip setup and point resolve (in progress). Owner approved WP-04.02 and authorized WP-04.03 implementation, tests, commit and push; no paid services or deployment.
 
 ## WP-02.01 — Foundation & Repository Setup
 
@@ -114,10 +114,19 @@ Status: done (owner approved WP-04.01; local and CI checks passed).
 
 ## WP-04.02 — Shortlist, detail save and review
 
-Status: review (implementation and all required local/CI checks passed; owner approved WP-04.01).
+Status: done (implementation and all required local/CI checks passed; owner approved WP-04.02 on 22 Dec 2026).
 
 - DTO v2 migration of strictly valid v1 records in unchanged IndexedDB store, preserves UUID and selected/required IDs, sets priority unspecified (0) and increments localVersion. Unknown/corrupt stays unreadable. Atomic CAS reducer add/remove idempotent, unique max 20, required and priority 0–20.
 - Region cards/detail save/remove and draft-scoped /trips/:draftId/places and /selection; sticky count/review action, filter, explicit manual min one and auto empty; no real itinerary or preference step active. Catalog names fetched from approved API; unavailable entries retain selection with generic label, no assumed availability.
 - Local OpenAPI/lint/typecheck, 64/64 unit, build, both HTTP checks pass; final detail return-context amendment lint/typecheck pass. Local Chromium unavailable; manual Foundation verification CI #10 at 27fee3ab1f3ac77c4296ed061a002e507eea00f7 passed frozen install, OpenAPI, lint, typecheck, 64/64 unit tests, build, both HTTP checks, 18/18 production E2E and 27/27 development E2E (including nine new shortlist cases across 360/768/1024): https://github.com/Alcatraz006/travel-planner/actions/runs/50920894962.
 - Before dispatch: GitHub Free billable $0, compute $0.14/$12 included, storage 0/0.5 GB, account Actions budget $0 with Usage blocked. No billing configuration changes, paid service or deployment. Existing action runtime Node 20 deprecation warning; actions executed on Node 24.
 - Limit test used synthetic UUIDs because Bali pilot includes six destinations. Cold offline PWA, cloud sync, real itinerary, preferences, provider integration and manual visual/accessibility audit remain deferred. Next WP-04.03 after owner review; completion count becomes 10/36 upon approval.
+
+## WP-04.03 — Trip setup and point resolve (independent/mock)
+
+Status: in_progress (owner approved WP-04.02 and authorized this WP).
+
+- IA-08 setup displays 1–7 days, nullable regional calendar date, car, pace presets and editable daily window incl 24:00 end; auto interests optional, required destination review link, local optional private start/end references and explicit save. Valid v1/v2 drafts migrate to v3 with preferences nullable; CAS guards stale tabs. Canonical PlanInput v1 derived from current selection and saved preferences, no generation or cloud save.
+- Point resolve uses Zod strict boundaries, bounded body, region-scope and reviewed venue rights, origin/CSRF/guest session and idempotency header, rate guard, no-store, generic errors, ambiguous results require explicit selection; unknown area or user label remains unresolved, no actual coordinates/ETA. Explicit live flag only warns disabled.
+- Zod 4.6.7 was already pinned transitively; promoted to exact direct dependency, lock importer only; existing supply-chain age policy retained, no dependency version upgrade. Production endpoint disabled.
+- Local OpenAPI, lint, typecheck, 74/74 unit, build pass. Both HTTP smoke modes passed (five discovery endpoints plus point resolve auth/CSRF/ambiguous response and production denial). Six new development browser cases authored; CI pending. No paid service, deployment, or provider.

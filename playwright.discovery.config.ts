@@ -9,6 +9,6 @@ export default defineConfig({
     url:"http://127.0.0.1:4319",
     reuseExistingServer:false,
     timeout:90_000,
-    env:{ROUTE_PROVIDER:"mock",NEXT_TELEMETRY_DISABLED:"1",CATALOG_MODE:"local-review",APP_BASE_URL:"http://127.0.0.1:4319"},
+    env:{ROUTE_PROVIDER:"mock",NEXT_TELEMETRY_DISABLED:"1",CATALOG_MODE:"local-review",AUTH_MODE:"local-mock",APP_BASE_URL:"http://127.0.0.1:4319"},
   },
 });

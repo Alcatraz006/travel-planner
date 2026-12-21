@@ -8,7 +8,7 @@ describe("selection and migration",()=>{
   it("migrates v1 preserving UUID, selected/required and mode, initializes priorities and increments version",()=>{
     const {priorities:_unused,...base}=draft();void _unused;
     const old={...base,schemaVersion:1,selectedIds:[uuid(3)],requiredIds:[uuid(3)],mode:"manual"};
-    expect(migrateDraft(old)).toMatchObject({schemaVersion:2,draftId:old.draftId,localVersion:2,selectedIds:[uuid(3)],requiredIds:[uuid(3)],priorities:{},mode:"manual"});
+    expect(migrateDraft(old)).toMatchObject({schemaVersion:3,draftId:old.draftId,localVersion:2,selectedIds:[uuid(3)],requiredIds:[uuid(3)],priorities:{},mode:"manual"});
     expect(migrateDraft({...old,schemaVersion:99})).toBeNull();
     expect(migrateDraft({...old,rawPayload:{}})).toBeNull();
   });

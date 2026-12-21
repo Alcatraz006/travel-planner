@@ -49,7 +49,7 @@ test("manual minimum, filter and removal, auto can review empty",async({page})=>
   await page.getByRole("link",{name:"Pilih destinasi"}).click();
   await page.getByRole("link",{name:"Tinjau pilihan"}).click();
   await expect(page.getByText("Pilihan siap ditinjau.",{exact:false})).toBeVisible();
-  await expect(page.getByRole("button",{name:"Lanjut ke preferensi"})).toBeDisabled();
+  await expect(page.getByRole("link",{name:"Lanjut ke preferensi"})).toBeVisible();
 });
 test("actual IndexedDB v1 migration and cap preserve original selected UUIDs",async({page})=>{
   await page.goto(region);

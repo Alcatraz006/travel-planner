@@ -37,6 +37,13 @@ export class LocalCatalogRepository implements CatalogReadRepository {
       categories:this.categories().filter(c=>d.category_ids.includes(c.id)),asset:null,
       defaultVisitMinutes:null,availability:"unknown"};
   }
+  venues(regionId:string):{id:string;name:string}[] {
+    const on=this.today();
+    if(!this.regions().some(r=>r.id===regionId&&r.supported))return [];
+    return this.manifest.venues.filter(v=>v.region_id===regionId&&this.published.has(v.id)&&
+      rowAllowed(v,"venue",this.register.sources,"display",on)&&rowAllowed(v,"venue",this.register.sources,"durable_storage",on))
+      .map(v=>({id:v.id,name:v.name}));
+  }
   destinations(regionId:string):DestinationCard[] {
     const on=this.today();
     return this.manifest.destinations.filter(d=>d.region_id===regionId&&this.allowed(d,on)).map(d=>this.card(d));

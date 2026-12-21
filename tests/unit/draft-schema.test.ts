@@ -5,8 +5,8 @@ const id="29bb84d7-007f-54ae-913a-3c4c35ba3920";
 const choice="21f3f1f7-4a48-558d-b751-74b6d1bb6bf9";
 const now="2026-12-22T00:00:00.000Z";
 describe("versioned local draft DTO",()=>{
-  it("creates a new schema v2 with stable ID, no implicit method or selections",()=>{
-    expect(createDraft(region,id,now)).toEqual({schemaVersion:2,localVersion:1,draftId:id,regionId:region.id,regionName:"Bali",mode:null,selectedIds:[],requiredIds:[],priorities:{},preferences:null,locks:[],updatedAt:now,dirty:true});
+  it("creates a new schema v3 with stable ID, no implicit method or selections",()=>{
+    expect(createDraft(region,id,now)).toEqual({schemaVersion:3,localVersion:1,draftId:id,regionId:region.id,regionName:"Bali",mode:null,selectedIds:[],requiredIds:[],priorities:{},preferences:null,locks:[],updatedAt:now,dirty:true});
   });
   it("switches methods preserving all selection intent and identity",()=>{
     const draft={...createDraft(region,id,now),selectedIds:[choice],requiredIds:[choice]};

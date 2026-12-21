@@ -33,7 +33,7 @@ export function MethodScreen({id}:{id:string}){
     try{const draft=await setDraftMode(id,state.draft.localVersion,mode);setState({status:"ready",draft});}
     catch(e){setError(errorText(e));}finally{setBusy(false);}
   }
-  return <WizardShell step={1} total={3} backHref="/trips" actions={<><ActionLink href="/trips" variant="secondary">Perjalanan Saya</ActionLink>{state.status==="ready"&&state.draft.mode&&!busy&&!error&&<ActionLink href={"/trips/"+id+"/places"}>Pilih destinasi</ActionLink>}</>}>
+  return <WizardShell step={1} total={4} backHref="/trips" actions={<><ActionLink href="/trips" variant="secondary">Perjalanan Saya</ActionLink>{state.status==="ready"&&state.draft.mode&&!busy&&!error&&<ActionLink href={"/trips/"+id+"/places"}>Pilih destinasi</ActionLink>}</>}>
     <div className="stack"><h1>Pilih cara merencanakan</h1>
       {state.status==="loading"?<p role="status">Memuat draf…</p>:state.status==="missing"?<Card><p>Draf tidak ditemukan pada perangkat ini.</p><ActionLink href="/explore">Cari wilayah</ActionLink></Card>:state.status==="error"?<Card><p role="alert">{state.message}</p><Button onClick={reload}>Coba lagi</Button></Card>:<>
         <p className="text-muted">Draf lokal · {state.draft.regionName}</p>

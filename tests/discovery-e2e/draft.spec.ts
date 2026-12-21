@@ -15,7 +15,7 @@ async function seedSelection(page:Page,valid=true){
     const db=await new Promise<IDBDatabase>((resolve,reject)=>{const r=indexedDB.open("travel-planner-local",1);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
     return new Promise<void>((resolve,reject)=>{
       const tx=db.transaction("drafts","readwrite");const store=tx.objectStore("drafts");const req=store.getAll();
-      req.onsuccess=()=>{const row=req.result[0];store.put({...row,selectedIds:[selectedId],requiredIds:[selectedId],schemaVersion:valid?2:99});};
+      req.onsuccess=()=>{const row=req.result[0];store.put({...row,selectedIds:[selectedId],requiredIds:[selectedId],schemaVersion:valid?3:99});};
       tx.oncomplete=()=>{db.close();resolve();};tx.onabort=()=>{db.close();reject(tx.error);};
     });
   },{selectedId,valid});

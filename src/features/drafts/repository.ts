@@ -1,10 +1,11 @@
+import {preferencesSchema,type Preferences,planInput} from "../../shared/contracts/setup";
 import { changeMode, createDraft, isDraft, migrateDraft, isUuid, type LocalDraft, type Mode } from "./schema";
 import {editSelection,SelectionError,type SelectionAction} from "./selection";
 const DB="travel-planner-local";
 const STORE="drafts";
 const VERSION=1;
 export class DraftError extends Error {
-  constructor(readonly code:"STORAGE_UNAVAILABLE"|"CORRUPT"|"CONFLICT"|"MISSING"|"LIMIT"|"INVALID_SELECTION"|"WRONG_REGION"){super(code);}
+  constructor(readonly code:"STORAGE_UNAVAILABLE"|"CORRUPT"|"CONFLICT"|"MISSING"|"LIMIT"|"INVALID_SELECTION"|"WRONG_REGION"|"INVALID_SETUP"){super(code);}
 }
 function open():Promise<IDBDatabase>{
   return new Promise((resolve,reject)=>{
@@ -114,6 +115,23 @@ export function setSelection(id:string,expectedVersion:number,regionId:string,ac
       if(value.localVersion!==expectedVersion){fail(new DraftError("CONFLICT"));return;}
       try{const next=editSelection(value,action,new Date().toISOString());if(next!==value)store.put(next);done(next);}
       catch(e){fail(new DraftError(e instanceof SelectionError?e.code:"CORRUPT"));}
+    };
+  });
+}
+
+export function savePreferences(id:string,expectedVersion:number,preferences:Preferences):Promise<LocalDraft>{
+  return transaction("readwrite",(store,done,fail)=>{
+    const req=store.get(id);
+    req.onsuccess=()=>{
+      const value:unknown=req.result;
+      if(!isDraft(value)){fail(new DraftError(value===undefined?"MISSING":"CORRUPT"));return;}
+      if(value.localVersion!==expectedVersion){fail(new DraftError("CONFLICT"));return;}
+      const parsed=preferencesSchema.safeParse(preferences);
+      if(!parsed.success||!planInput({...value,preferences:parsed.data})){fail(new DraftError("INVALID_SETUP"));return;}
+      if(JSON.stringify(value.preferences)===JSON.stringify(parsed.data)){done(value);return;}
+      const next:LocalDraft={...value,preferences:parsed.data,localVersion:value.localVersion+1,updatedAt:new Date().toISOString()};
+      if(!isDraft(next)){fail(new DraftError("CORRUPT"));return;}
+      store.put(next);done(next);
     };
   });
 }

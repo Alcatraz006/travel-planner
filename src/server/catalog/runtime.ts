@@ -5,7 +5,7 @@ import { readCatalog } from "./governance.mts";
 import { LocalCatalogRepository } from "./read-repository";
 import { discoveryHandler } from "./discovery";
 import { BootstrapLimit } from "../security/identity";
-function configuredRepository(){
+export function configuredRepository(){
   if(process.env.NODE_ENV!=="development"||process.env.CATALOG_MODE!=="local-review")return null;
   try{
     const origin=new URL(process.env.APP_BASE_URL??"");
