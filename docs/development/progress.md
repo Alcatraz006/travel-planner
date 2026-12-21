@@ -1,11 +1,11 @@
 # Travel Planner — Progress
 
 - Baseline: Phase 00/01 approved by user; PRD v0.2, technical docs v0.1, backlog v0.1, AGENTS v0.1. Operational decisions remain gated.
-- Implementation: 7/36 WP done (19.4%); Phase 02 closed and WP-03.02 approved. WP-03.03 implementation and verification in progress.
+- Implementation: 7/36 WP done (19.4%); Phase 02 closed and WP-03.02 approved. WP-03.03 implementation and verification passed; owner review pending.
 - Repository: Alcatraz006/travel-planner, private, verified read/push permissions, verified empty remote before initial publication. Owner explicitly approved initial commit and push to main; GitHub tree/commit is the authoritative synchronization evidence.
 - Environment: local/mock; no paid services or deploy; no cloud credentials.
 - Last verified: 21 Dec 2026 (Asia/Jakarta).
-- Current WP: WP-03.03 — Discovery UI (in progress). Owner approved WP-03.02 review and WP-03.03 implementation, tests, commit and push; no paid services or deployment.
+- Current WP: WP-03.03 — Discovery UI (review). Owner approved WP-03.02 review and WP-03.03 implementation, tests, commit and push; no paid services or deployment.
 
 ## WP-02.01 — Foundation & Repository Setup
 
@@ -95,7 +95,9 @@ Status: done (implementation and required local/CI checks passed; owner approved
 
 ## WP-03.03 — Discovery UI
 
-Status: in_progress (owner approved WP-03.02, implementation/test/commit/push).
+Status: review (owner approved WP-03.02; all required local/CI checks passed; owner review required to close Phase 03).
 
 - Home /, /explore, /regions/:regionId and /regions/:regionId/places/:destinationId integrate relative read-only API and reusable responsive components; query/filters/paging and detail return context in URL. No direct catalog raw data, external calls, or new assets. Unknown hours/location/duration/photo honest; no saved selection or itinerary yet.
-- Loading, empty, error, retry and invalid cursor reset; local-review only; production stays unavailable. Browser tests authored for 360/768/1024, production denial and regressions. Local 53/53 unit, lint, typecheck, OpenAPI, build and both HTTP contract smokes passed; browser CI pending.
+- Loading, empty, error, retry and invalid cursor reset; local-review only; production stays unavailable. Browser tests authored for 360/768/1024, production denial and regressions. Local 53/53 unit, lint, typecheck, OpenAPI, build and both HTTP contract smokes passed; manual CI #8 at f182c9680679fe3ad7e7ecdbaa8406db5501d59c passed frozen install, lint, typecheck, OpenAPI, 53/53 unit, build, both HTTP checks, 18/18 production E2E and 9/9 development discovery E2E (360/768/1024). https://github.com/Alcatraz006/travel-planner/actions/runs/50827299287.
+- Runs #6/#7 revealed two test issues (ambiguous route announcer locator and initial fetch failure simulation not covering dev effect replay); corrected test-only, no skipped cases. Before final run, GitHub Free billable $0, compute $0.11/$12 included, storage 0/0.5 GB, account Actions $0 budget Usage blocked. No deployment or paid service.
+- Pending: manual photo/license, production adapter/publication, full visual/a11y review, draft selection and planning; next eligible WP-04.01 upon explicit owner acceptance of Phase 03.
