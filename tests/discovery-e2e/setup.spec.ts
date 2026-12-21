@@ -21,7 +21,7 @@ test("manual setup validates, resolves venue explicitly, saves private label and
   await page.getByLabel("Jumlah hari (1–7)").fill("3");
   await page.getByLabel("Tanggal mulai (opsional)").fill("2026-12-30");
   await expect(page.getByText("Tanggal terakhir: 2027-01-01")).toBeVisible();
-  await page.getByLabel("Pace",{exact:true}).selectOption("relaxed");
+  await page.getByRole("combobox",{name:"Pace",exact:true}).selectOption("relaxed",{timeout:10_000});
   await expect(page.getByLabel("Jam mulai (HH:mm)")).toHaveValue("09:00");
   await page.getByLabel("Jam selesai (HH:mm)").fill("21:30");
   const start=page.locator("section.card").filter({has:page.getByRole("heading",{name:"Titik awal (opsional)"})});

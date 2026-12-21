@@ -77,3 +77,5 @@
 
 ## 2026-12-22 — WP-04.02 accepted; WP-04.03 setup
 - Owner approved WP-04.02. Added local setup form, v3 draft preferences and migration, canonical input builder and scoped independent point resolver with shared guest session. Existing pinned Zod promoted to direct runtime dependency. No deployment, paid service or provider activation.
+
+- CI #11: 30/33 development E2E, three manual setup timeouts on exact Pace label locator. Explicit label/control association and accessible combobox selector corrected; rerun pending. All other workflow steps passed.

@@ -76,8 +76,8 @@ function SetupForm({initial}:{initial:LocalDraft}){
         <p>{endDate?"Tanggal terakhir: "+endDate:"Tanpa tanggal, jadwal bersifat fleksibel."}</p>
       </Card>
       <Card><h2>Waktu dan transportasi</h2>
-        <label className="field">Transportasi<select value="car" disabled={busy} onChange={()=>{}}><option value="car">Mobil</option></select></label>
-        <label className="field">Pace<select value={prefs.pace} disabled={busy} onChange={e=>{const value=e.target.value;if(value==="relaxed"||value==="balanced"||value==="packed")pace(value);}}><option value="relaxed">Santai</option><option value="balanced">Seimbang</option><option value="packed">Padat</option></select></label>
+        <div className="field"><label htmlFor="trip-transport">Transportasi</label><select id="trip-transport" value="car" disabled={busy} onChange={()=>{}}><option value="car">Mobil</option></select></div>
+        <div className="field"><label htmlFor="trip-pace">Pace</label><select id="trip-pace" value={prefs.pace} disabled={busy} onChange={e=>{const value=e.target.value;if(value==="relaxed"||value==="balanced"||value==="packed")pace(value);}}><option value="relaxed">Santai</option><option value="balanced">Seimbang</option><option value="packed">Padat</option></select></div>
         <p className="text-muted">Mengubah pace menerapkan ulang rentang waktu default; Anda dapat mengeditnya.</p>
         <label className="field">Jam mulai (HH:mm)<input value={start} maxLength={5} disabled={busy} onChange={e=>modifyClock(setStart,e.target.value)}/></label>
         <label className="field">Jam selesai (HH:mm)<input value={end} maxLength={5} disabled={busy} onChange={e=>modifyClock(setEnd,e.target.value)}/></label>
