@@ -53,3 +53,9 @@ Use `pnpm api:check` for the current contract subset and generated DTO checks, `
 
 ## Discovery API local review (WP-03.02)
 Run CATALOG_MODE=local-review APP_BASE_URL=http://127.0.0.1:4317 pnpm dev --hostname 127.0.0.1 --port 4317. The five catalog GET APIs read the WP-03.01 explicitly reviewed local snapshot and recheck rights. Manifest remains draft; production fails closed; no provider/database connection. Run bash scripts/run-discovery-smoke.sh development, or after building, bash scripts/run-discovery-smoke.sh production (expects all five endpoints disabled). Do not expose the dev server outside loopback. Real catalog publication and production read adapter require separate authorization.
+
+### Discovery UI (WP-03.03)
+
+With the local-review command above, open http://127.0.0.1:4317/ and search Bali; Explore links to /regions/:regionId and /regions/:regionId/places/:destinationId. Search/filter/page state is encoded in the URL and retained on detail return. The client calls the relative, no-store Discovery API; no direct manifest access or third-party images. Unknown photos, schedules and location details are explicitly unavailable. Save/itinerary functionality remains deferred; links lead to the existing planning preview. Production continues to display the catalog-unavailable state.
+
+For browser checks, run `pnpm test:e2e` after `pnpm build` (production restrictions and regression), then `pnpm exec playwright test --config playwright.discovery.config.ts` (separate loopback dev review server, real Discovery API). Existing manual CI runs both. 

@@ -33,3 +33,5 @@ jobs:
         run: bash scripts/run-discovery-smoke.sh production
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
+      - name: Verify local discovery UI at mobile, tablet and desktop
+        run: pnpm exec playwright test --config playwright.discovery.config.ts

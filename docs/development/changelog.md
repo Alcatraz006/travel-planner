@@ -56,3 +56,6 @@
 
 ## 2026-12-21 — WP-03.02 verified; review pending
 - Published 6544dd2; manual CI #5 completed success (48/48 unit, five actual development HTTP contract checks, five production fail-closed checks and 15/15 existing E2E tests, lint/type/build/OpenAPI). GitHub Free included compute and $0 blocked budget verified before dispatch; no paid service or deployment. WP-03.01 done; WP-03.02 awaits owner review, WP-03.03 not started.
+
+## 2026-12-21 — WP-03.02 accepted; WP-03.03 discovery UI
+- Owner approved WP-03.02. Responsive discovery views consume reviewed API; safe URL search/filter/deep link, no images or unsupported access; no draft save, paid services or deployment.

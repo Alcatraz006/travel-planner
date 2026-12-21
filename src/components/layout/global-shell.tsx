@@ -14,7 +14,7 @@ const navigation = [
 function NavigationLinks({ desktop = false }: { desktop?: boolean }) {
   const path = usePathname();
   return navigation.filter(item => !desktop || item.href !== "/").map(item =>
-    <Link key={item.href} className="nav-link" href={item.href} aria-current={path === item.href ? "page" : undefined}>{desktop && item.href === "/trips" ? "Perjalanan Saya" : item.label}</Link>
+    <Link key={item.href} className="nav-link" href={item.href} aria-current={(path === item.href || (item.href === "/explore" && path.startsWith("/regions/"))) ? "page" : undefined}>{desktop && item.href === "/trips" ? "Perjalanan Saya" : item.label}</Link>
   );
 }
 export function GlobalShell({ children }: { children: ReactNode }) {

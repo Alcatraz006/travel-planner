@@ -1,4 +1,6 @@
-import { Card, StatusLabel, ActionLink } from "@/components/ui/primitives";
-export default function Page() {
-  return <div className="stack"><h1>Jelajahi</h1><Card><StatusLabel>Belum tersedia</StatusLabel><p>Katalog destinasi belum tersedia. Pengembangan discovery dijadwalkan pada Phase 03.</p><div><ActionLink href="/" variant="secondary">Kembali ke Beranda</ActionLink></div></Card></div>;
+import { ExploreDiscovery } from "@/features/discovery/discovery";
+import { filtersFrom, type SearchInput } from "@/features/discovery/catalog-client";
+export default async function Page({searchParams}:{searchParams:Promise<SearchInput>}) {
+  const filters=filtersFrom(await searchParams);
+  return <ExploreDiscovery key={JSON.stringify(filters)} filters={filters}/>;
 }
