@@ -49,15 +49,16 @@ test("direct detail and empty searches remain honest",async({page})=>{
 test("loading, failed request, retry and invalid cursor recovery",async({page})=>{
   let unblock!:()=>void;
   const gate=new Promise<void>(resolve=>{unblock=resolve;});
-  let calls=0;
+  let simulateFailure=true;
   await page.route("**/api/v1/regions",async route=>{
-    if(++calls===1){await gate;await route.fulfill({status:503,json:{error:{code:"SERVICE_UNAVAILABLE",message:"Unavailable",requestId:"test",details:[]}}});}
+    if(simulateFailure){await gate;await route.fulfill({status:503,json:{error:{code:"SERVICE_UNAVAILABLE",message:"Unavailable",requestId:"test",details:[]}}});}
     else await route.continue();
   });
   await page.goto("/explore");
   await expect(page.getByRole("main").getByRole("status")).toContainText("Memuat katalog");
   unblock();
   await expect(page.getByRole("main").getByRole("alert")).toContainText("Katalog belum tersedia");
+  simulateFailure=false;
   await page.getByRole("button",{name:"Coba lagi"}).click();
   await expect(page.getByRole("link",{name:"Jelajahi Bali"})).toBeVisible();
   await page.goto(regionUrl+"?cursor=invalid");
