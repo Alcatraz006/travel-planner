@@ -17,7 +17,8 @@ test("global shell uses responsive navigation and grid, with accessible focus", 
   await page.keyboard.press("Enter");
   await expect(page.locator("#main-content")).toBeFocused();
   await navigation.getByRole("link", { name: "Jelajahi" }).click();
-  await expect(page.getByRole("heading", { name: "Jelajahi" })).toBeVisible();
+  await expect(page).toHaveURL(/\/explore$/);
+  await expect(page.getByRole("heading", { name: "Jelajahi", exact: true, level: 1 })).toBeVisible();
   await expect(navigation.getByRole("link", { name: "Jelajahi" })).toHaveAttribute("aria-current", "page");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   for (const target of await navigation.getByRole("link").all()) {

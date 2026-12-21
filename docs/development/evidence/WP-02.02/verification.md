@@ -27,3 +27,9 @@ src/styles/{tokens,components}.css; src/app/globals.css; root route moved from s
 Browser E2E + visual review are not complete, no claim of WCAG 2.2 AA conformance. Existing GitHub Actions is manual-only and successfully verified WP-02.01; fresh run for new code must be separately approved with free quota/budget checked. Obtain owner review and approval to publish WP-02.02. No paid services and no deployment. No actual itinerary/catalog/database/Maps/auth or PWA install implementation.
 
 21 Dec 2026: owner approved publication and one CI verification using verified free quota only.
+
+## CI run #2 — 21 Dec 2026
+- Commit 60aa75b8cc4f6093a0511cbd3db77cef5b010a0c, [run #2](https://github.com/Alcatraz006/travel-planner/actions/runs/50738553626).
+- Before dispatch: billable $0, compute <$0.01 of $12 included, 0/0.5 GB storage, existing Actions $0 budget blocked overage.
+- Frozen install, lint, typecheck, unit 6/6, build, Chromium installation passed. Browser E2E 10/12 passed, 2 failures on tablet/mobile global nav due to ambiguous heading locator during route transition. No assertion established an application navigation defect.
+- Local corrective test awaits /explore URL then exact level-one heading, preserves all accessibility/navigation assertions. Full CI rerun required.
