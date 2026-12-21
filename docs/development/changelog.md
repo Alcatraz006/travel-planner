@@ -71,3 +71,6 @@
 
 ## 2026-12-22 — WP-04.01 accepted; WP-04.02 shortlist
 - Owner approved WP-04.01. Implemented draft v2 priority migration and atomic selection reducer, card/detail save, places and shortlist review screens. No provider/storage service, paid service, public catalog or deployment.
+
+## 2026-12-22 — WP-04.02 verified; review pending
+- Published 27fee3a; manual CI #10 passed all checks: 64/64 unit, 18/18 production E2E, 27/27 development E2E (nine new shortlist cases), lint/type/build/OpenAPI and both HTTP smokes. Account Actions $0 blocked budget and sufficient included allowance verified before dispatch; no paid service or deployment. Owner review before WP-04.03.
