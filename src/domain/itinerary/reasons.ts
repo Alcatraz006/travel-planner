@@ -12,3 +12,18 @@ export const REASONS = [
 export type ReasonCode = typeof REASONS[number];
 export const ACTIONS = ["ADD_DAY","CHANGE_WINDOW","CHANGE_PACE","REVIEW_LOCK","CONFIRM_DATE","RESOLVE_POINT","RETRY_ROUTE","CHOOSE_ALTERNATIVE","REMOVE_SELECTION_WITH_CONSENT","REVIEW_DATA"] as const;
 export type SuggestedAction = typeof ACTIONS[number];
+
+/** Canonical unplaced category; warning codes stay on the day/context. */
+export const UNPLACED_REASONS = [
+  "DESTINATION_UNAVAILABLE","DATA_RIGHTS_BLOCKED","VENUE_UNRESOLVED","DURATION_UNKNOWN","EVENT_SLOT_UNKNOWN",
+  "CLOSED_WINDOW","WINDOW_TOO_SHORT","TIME_CONFLICT","LOCK_CONFLICT","ROUTE_UNKNOWN","ROUTE_UNREACHABLE",
+  "ROUTE_BUDGET_EXHAUSTED","DAY_CAPACITY","SEARCH_LIMIT",
+] as const satisfies readonly ReasonCode[];
+export type UnplacedReason=typeof UNPLACED_REASONS[number];
+export function toUnplacedReason(reason:ReasonCode):UnplacedReason{
+  const direct=UNPLACED_REASONS.find(r=>r===reason);
+  if(direct)return direct;
+  if(reason==="ORIGIN_UNRESOLVED"||reason==="ESTIMATE_STALE"||reason==="PROVIDER_UNAVAILABLE")return "ROUTE_UNKNOWN";
+  if(reason==="AVAILABILITY_UNVERIFIED")return "TIME_CONFLICT";
+  return "SEARCH_LIMIT";
+}

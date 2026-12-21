@@ -90,3 +90,8 @@
 - No dependency, API, UI, migration, production data, provider calls, paid services or deployment; scheduler and real generation deferred.
 
 - Manual Foundation verification #13 at aaeb749 succeeded: 95 unit, 18 production E2E, 33 development E2E plus install/contract/lint/type/build/HTTP. Owner review pending; no paid services or deployment.
+
+## 2026-12-22 — WP-05.01 owner acceptance and WP-05.02 ordered day simulator
+- Owner accepted WP-05.01 and authorized WP-05.02 with tests, commit and push, no paid services/deployment.
+- Added ordered day simulation and independent final validator; fixed events, meal/check-in, local availability, directed legs, return, flexible/blocked/tentative day and explicit candidate accounting.
+- Added fixture-based arithmetic, adversarial replay and seeded property checks; no new dependencies, API contract, UI, migration, production provider or deployment.
