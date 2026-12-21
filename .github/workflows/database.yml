@@ -23,4 +23,6 @@ jobs:
           "$pg_bin/postgres" --version
           echo "$pg_bin" >> "$GITHUB_PATH"
       - name: Test disposable PostgreSQL database
+        env:
+          TRAVEL_PLANNER_TEST_SECURITY: "1"
         run: bash tests/integration/db/run-local.sh

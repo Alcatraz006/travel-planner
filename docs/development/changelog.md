@@ -29,3 +29,9 @@
 
 ## 2026-12-21 — WP-02.03 verified
 - Published migrations and dedicated manual database workflow at 8baf11e. PostgreSQL 18.7 CI #1 passed DB-01–05, 17 RLS default-deny tables, seed guard. WP-02.03 done; WP-02.04 next.
+
+## 2026-12-21 — WP-02.04 partial local draft
+- Drafted jobs, quota/share, owner RLS and narrow worker/API operations; test-only 007 fixtures. SQL unverified locally (missing initdb), remaining security/lifecycle/race work incomplete. No remote write, live provider calls, spending or deployment.
+
+## 2026-12-21 — WP-02.04 continued
+- Implemented scoped guest cancel, lease renew/recovery, internal ledger transitions and independent PostgreSQL concurrency tests; manual verification workflow enabled. No service provisioning, provider call or deployment; isolated CI pending.

@@ -22,3 +22,13 @@ grep -F 'Synthetic seed requires disposable travel_planner_test and explicit fix
 psql -X -v ON_ERROR_STOP=1 -d travel_planner_test -c "SET travel_planner.fixture_mode='synthetic_test'" -f "$ROOT/supabase/fixtures/seed.synthetic.sql"
 psql -X -v ON_ERROR_STOP=1 -d travel_planner_test -f "$ROOT/tests/integration/db/constraints.sql"
 echo "Local PostgreSQL DB-01–05/default-deny suite passed"
+
+# WP-02.04 verification; CI enables security and real two-connection races.
+if [[ "${TRAVEL_PLANNER_TEST_SECURITY:-0}" == 1 ]]; then
+  psql -X -v ON_ERROR_STOP=1 -d travel_planner_test -f "$ROOT/tests/integration/db/security-bootstrap.sql"
+  for sql in "$ROOT"/supabase/migrations/20261221000[456]00_*.sql; do psql -X -v ON_ERROR_STOP=1 -d travel_planner_test -f "$sql"; done
+  psql -X -v ON_ERROR_STOP=1 -d travel_planner_test -f "$ROOT/tests/integration/db/security.sql"
+  psql -X -v ON_ERROR_STOP=1 -d travel_planner_test -f "$ROOT/tests/integration/db/security-fixtures.sql"
+  python3 "$ROOT/tests/integration/db/security-race.py"
+  echo "WP-02.04 security and concurrency tests passed"
+fi

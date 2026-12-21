@@ -5,7 +5,7 @@
 - Repository: Alcatraz006/travel-planner, private, verified read/push permissions, verified empty remote before initial publication. Owner explicitly approved initial commit and push to main; GitHub tree/commit is the authoritative synchronization evidence.
 - Environment: local/mock; no paid services or deploy; no cloud credentials.
 - Last verified: 21 Dec 2026 (Asia/Jakarta).
-- Next eligible WP: WP-02.04 — job, quota, share and RLS migrations 004–007. Owner approved one free-quota verification run, initial publication, and publication of final WP-02.01 evidence; no paid services or deployment.
+- Current WP: WP-02.04 — job, quota, share and RLS migrations 004–007 (local development). Owner approved one free-quota verification run, initial publication, and publication of final WP-02.01 evidence; no paid services or deployment.
 
 ## WP-02.01 — Foundation & Repository Setup
 
@@ -45,3 +45,16 @@ Status: done (owner approved; PostgreSQL 18.7 CI #1 succeeded at 8baf11e).
 - Added local-only integration runner using a fresh socket-only PostgreSQL cluster and minimal auth.users/role stub. DB-01–05 and default-deny assertions authored but not executed. Shell syntax validated.
 - `bash tests/integration/db/run-local.sh` exited 2 at preflight: initdb missing (psql/pg_ctl/docker also absent). Local run blocked; subsequently verified on isolated PostgreSQL in CI.
 - CI run #1 passed migration 001–003, DB-01–05, all 17 default-deny tables and seed guard. Next WP-02.04; no paid DB or deployment. Full Supabase environment, owner RLS policies, trusted mutations, provenance validation and lifecycle tests remain subsequent WPs.
+
+## WP-02.04 — Job, quota, share and RLS migrations 004–007
+
+Status: in_progress / expanded implementation awaiting isolated CI. WP-02.03 verified; final evidence published in 9c8db723593328cd1e152c6ce57fe407f028a3ce.
+
+- 004–005 add seven private tables (24 total), scoped FKs/unique/check and default deny.
+- 006 drafts owner read RLS with restricted snapshot/provenance columns, no client writes, narrow NOLOGIN worker/API roles, guest-scoped job status, fenced claim/failure logic, update-deny triggers and internal atomic reserve (ungranted).
+- 007 is test-only fixture/SQL assertion suite via optional local runner. Bash syntax passed; actual execution blocked by missing initdb. No CI or cloud resources for this WP yet.
+- Incomplete: rights-aware catalog/share projections (remain denied), success/partial acceptance, role binding, guest cancel, lease recovery, quota dispatch/settlement and actual concurrency/race tests, full Supabase auth integration. See evidence/WP-02.04/verification.md for exact limits.
+- WP-02.04 not ready for done or WP-02.05. Continue implementing and verify on isolated free PostgreSQL after separate approval.
+
+
+- Continued after owner approval: guest cancel, lease renew/reaper, internal quota dispatch marker/settlement/reconciliation (no live dispatch), independent competing claim and atomic reserve assertions. Manual DB workflow enables security suite. Syntax/compile pass; real PostgreSQL validation pending.
