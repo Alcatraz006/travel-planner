@@ -32,8 +32,30 @@ def schema():
     for block in blocks:
         name, definition = block.split("\n", 1)
         assert name not in result
-        result[name] = definition.strip().removesuffix("--").strip()
+        # Table definitions can serialize named CHECK constraints in different order
+        # after a logical restore. Compare tables semantically in catalog_tables().
+        if "; Type: TABLE;" not in name:
+            result[name] = definition.strip().removesuffix("--").strip()
+    result["table metadata and constraints"] = catalog_tables()
     return result
+def catalog_tables():
+    # Exact logical column order, types, defaults, identity/generated flags, table
+    # options, RLS state, and every named constraint definition/validation state.
+    return sql("""
+    SELECT jsonb_object_agg(n.nspname||'.'||c.relname,jsonb_build_object(
+      'kind',c.relkind,'persistence',c.relpersistence,'rowSecurity',c.relrowsecurity,'forceRls',c.relforcerowsecurity,
+      'replicaIdentity',c.relreplident,'options',c.reloptions,
+      'columns',(SELECT jsonb_agg(jsonb_build_object('position',a.attnum,'name',a.attname,'type',format_type(a.atttypid,a.atttypmod),
+        'notNull',a.attnotnull,'identity',a.attidentity,'generated',a.attgenerated,'collation',co.collname,
+        'default',pg_get_expr(d.adbin,d.adrelid),'storage',a.attstorage,'compression',a.attcompression,
+        'options',a.attoptions) ORDER BY a.attnum)
+        FROM pg_attribute a LEFT JOIN pg_attrdef d ON d.adrelid=a.attrelid AND d.adnum=a.attnum
+        LEFT JOIN pg_collation co ON co.oid=a.attcollation WHERE a.attrelid=c.oid AND a.attnum>0 AND NOT a.attisdropped),
+      'constraints',coalesce((SELECT jsonb_agg(jsonb_build_object('name',k.conname,'type',k.contype,'definition',pg_get_constraintdef(k.oid),
+        'validated',k.convalidated,'deferrable',k.condeferrable,'deferred',k.condeferred,'columns',k.conkey)
+        ORDER BY k.conname,k.contype) FROM pg_constraint k WHERE k.conrelid=c.oid),'[]'::jsonb)))
+    FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('public','private','auth') AND c.relkind IN ('r','p')
+    """)
 def privileges():
     # Effective ACL semantics, independently of grant statement ordering or NULL/default serialization.
     # Every app/auth schema, relation, function and type; default ACL rows as well.
