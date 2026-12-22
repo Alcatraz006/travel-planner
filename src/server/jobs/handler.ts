@@ -1,3 +1,4 @@
+import {mockAccountActor} from "../security/mock-account";
 import {randomUUID} from "node:crypto";
 import {canonicalRequest,fingerprint,generationRequestSchema,generationSchema,uuid} from "./contracts";
 import {validateFixtureRequest} from "./solver";
@@ -45,13 +46,13 @@ export function generationHandler(store:GenerationStore|null,identity:GuestIdent
     const id=randomUUID();
     try{
       if(!store||!identity)throw new RequestError(503,"SERVICE_UNAVAILABLE");
-      const actor=await identity.resolve(request.headers,verifier,operation!=="read");
+      const actor=request.headers.get("x-mock-account")==="1"?mockAccountActor(request,operation!=="read"):await identity.resolve(request.headers,verifier,operation!=="read");
       if(operation==="create"){
         const key=request.headers.get("idempotency-key")??"";
         if(!/^[A-Za-z0-9._~-]{16,128}$/.test(key))throw new RequestError(400,"MALFORMED_REQUEST");
         const raw=await readBody(request),parsed=generationRequestSchema.safeParse(raw);
         if(!parsed.success)throw new RequestError(422,"VALIDATION_FAILED");
-        const normalized=canonicalRequest(parsed.data),validation=validateFixtureRequest(normalized);
+        const normalized=canonicalRequest(parsed.data),validation=validateFixtureRequest(normalized.cloudContext&&actor.scope==="account"&&normalized.intent==="generate"?{...normalized,cloudContext:null}:normalized);
         if(!validation.ok)throw new RequestError(validation.code==="DATA_RIGHTS_BLOCKED"?403:422,validation.code);
         const scope=actor.scope==="guest"?"guest:"+actor.guestId:"account:"+actor.ownerId;
         return response(store.admit(actor,key,fingerprint(scope,normalized),normalized),id);

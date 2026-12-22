@@ -59,7 +59,7 @@ export function DraftList(){
     try{if(draft)await removeDraft(draft.draftId,draft.localVersion);else await clearDrafts();setConfirm(null);refresh();}
     catch(e){setError(errorText(e));setConfirm(null);}finally{setBusy(false);}
   }
-  return <div className="stack"><h1>Perjalanan Saya</h1><p className="text-muted">Draf pada perangkat ini. Belum ada penyimpanan akun atau sinkronisasi cloud.</p><div className="button-row"><ActionLink href="/explore">Buat perjalanan</ActionLink><Button variant="secondary" disabled={busy} onClick={refresh}>Muat ulang</Button></div>
+  return <div className="stack"><h1>Perjalanan Saya</h1><p className="text-muted">Draf pada perangkat ini. Draf lokal terpisah dari penyimpanan akun fixture; tidak ada sinkronisasi cloud.</p><div className="button-row"><ActionLink href="/explore">Buat perjalanan</ActionLink><Button variant="secondary" disabled={busy} onClick={refresh}>Muat ulang</Button></div>
     {error&&<p role="alert">{error}</p>}
     {state.status==="loading"?<p role="status">Memuat draf…</p>:state.status==="error"?<Card><p role="alert">{state.message}</p><Button onClick={refresh}>Coba lagi</Button></Card>:<>
       {state.drafts.length===0&&state.unreadable===0?<Card><h2>Belum ada draf</h2><p>Pilih wilayah untuk memulai perjalanan.</p></Card>:null}

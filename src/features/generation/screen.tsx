@@ -7,6 +7,7 @@ import type {Generation,GenerationRequest} from "@/shared/contracts/generated";
 import {cancel,canStartAgain,generationMessage,parseTracking,pending,poll,pollDelay,requestFor,submit,isAutoScenario,type Scenario,type Tracking} from "./client";
 import {EditorPanel} from "../editor/panel";
 import type {EditorChoice} from "@/shared/contracts/edit-fixture";
+import {ImportPanel} from "../trips/import-panel";
 import {Result} from "./result";
 const stages={validate:"Memvalidasi input",candidates:"Meninjau kandidat",routing:"Memeriksa rute fixture",schedule:"Menyusun jadwal",validate_result:"Memvalidasi hasil"} as const;
 export function GenerationScreen({draftId,baseline,editorCatalog}:{draftId:string;baseline:GenerationRequest;editorCatalog:EditorChoice[]}){
@@ -84,7 +85,7 @@ function FixtureScreen({draftId,baseline,mode,editorCatalog}:{draftId:string;bas
       <StatusLabel>Mode pengujian lokal — fixture Bali terpisah, bukan pilihan atau lokasi pribadi dari draf Anda.</StatusLabel>
       {access==="loading"?<p role="status">Memuat draf…</p>:access==="unavailable"?<Card><h1>Demo tidak tersedia</h1><p>Lengkapi draf terlebih dahulu.</p></Card>:<>
         {storageError?<Card><h1>Demo tidak dapat dilanjutkan</h1><p role="alert">Penyimpanan sesi browser tidak dapat dibaca. Draf tidak diubah; tidak ada permintaan baru.</p></Card>:<>
-          {active?.result?<><Result key={"result-"+active.id} generationId={active.id} proposal={active.result} onRemove={mode==="auto"&&!busy&&!activeEdit&&!editorOpen?(id)=>void act("new",id):undefined}/>{editorOpen?<EditorPanel key={"editor-"+active.id} baseId={active.id} proposal={active.result} catalog={editorCatalog} onClose={()=>setEditorOpen(false)} onAccept={g=>{if(g.result){setActiveEdit(g);setEditorOpen(false);}}}/>:<Button variant="secondary" onClick={()=>setEditorOpen(true)}>Edit itinerary</Button>}{activeEdit&&<StatusLabel>Pratinjau digunakan pada sesi demo ini saja. Muat ulang mengembalikan proposal awal.</StatusLabel>}</>:<h1 ref={heading} tabIndex={-1}>{mode==="auto"?"Plan for Me — demo Bali":"Generasi itinerary Bali"}</h1>}
+          {active?.result?<><Result key={"result-"+active.id} generationId={active.id} proposal={active.result} onRemove={mode==="auto"&&!busy&&!activeEdit&&!editorOpen?(id)=>void act("new",id):undefined}/>{editorOpen?<EditorPanel key={"editor-"+active.id} baseId={active.id} proposal={active.result} catalog={editorCatalog} onClose={()=>setEditorOpen(false)} onAccept={g=>{if(g.result){setActiveEdit(g);setEditorOpen(false);}}}/>:<Button variant="secondary" onClick={()=>setEditorOpen(true)}>Edit itinerary</Button>}{!editorOpen&&<ImportPanel key={"import-"+active.id} job={active} draftId={draftId}/>}{activeEdit&&<StatusLabel>Pratinjau digunakan pada sesi demo ini saja. Muat ulang mengembalikan proposal awal.</StatusLabel>}</>:<h1 ref={heading} tabIndex={-1}>{mode==="auto"?"Plan for Me — demo Bali":"Generasi itinerary Bali"}</h1>}
           {!tracking&&<Card><h2>Pilih skenario pengujian</h2><p>Tanah Lot, Pura Uluwatu dan Tari Kecak Uluwatu. Tiga hari, tanpa tanggal, jadwal sintetis.</p>
             {mode==="auto"&&<p>Pilih preferensi fixture, bukan data pribadi dari draf.</p>}
             <fieldset className="stack" disabled={busy}><legend>Skenario</legend>

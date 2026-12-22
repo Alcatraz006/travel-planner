@@ -175,3 +175,6 @@
 
 ## 2026-12-22 — WP-08.01 verified; owner review pending
 - Database #14 revealed canonical key-order comparison defect; corrected with strict schema normalization and locked edit unit regression. Database #15 passed. Editor #1 found duplicate sibling React key and ambiguous status selector; namespaced keys and scoped selector. Editor #2 all 9/9 passed. Combined CI evidence (original Foundation #25 retained as failed, 60/63 discovery, 21/21 production E2E; targeted correction 9/9; 209 unit). Final local lint/types/build passed. GitHub billable usage $0 under existing free cap. WP-08.02 not begun.
+
+## 2026-12-22 — WP-08.02 fixture account trips
+- Owner approved WP-08.01. Implemented scoped local synthetic account, explicit guest import with active cookie/CSRF, CRUD/revisions, contextual generation, CAS acceptance, immutable normalized revision storage and deletion tombstone, My Trips fixture controls. Additive disposable migration 015, unit, integration and browser scenarios. CI verification pending; no paid services, API live or deployment.

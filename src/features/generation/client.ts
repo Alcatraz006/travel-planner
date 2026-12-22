@@ -64,7 +64,7 @@ export function accountable(proposal:Proposal,request:GenerationRequest){
 }
 function parseJob(raw:unknown,tracking:Tracking,request:GenerationRequest):Generation{
   const g=generationSchema.parse(raw);
-  if((tracking.id&&g.id!==tracking.id)||g.result&&!accountable(g.result,request))throw Error("INVALID_RESULT");
+  if(g.cloudContext!==null||(tracking.id&&g.id!==tracking.id)||g.result&&!accountable(g.result,request))throw Error("INVALID_RESULT");
   return g;
 }
 export async function submit(tracking:Tracking,request:GenerationRequest,signal:AbortSignal){

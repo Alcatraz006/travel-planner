@@ -19,6 +19,6 @@ export const proposalSchema=z.strictObject({
 export const generationSchema=z.strictObject({
   id:uuid,status:z.enum(["queued","running","ready","partial","failed","cancelled"]),stage:z.enum(["validate","candidates","routing","schedule","validate_result"]).nullable(),
   createdAt:ISO,expiresAt:ISO,pollAfterMs:z.number().int().positive().nullable(),cancelRequested:z.boolean(),result:proposalSchema.nullable(),
-  errorCode:code.nullable(),cloudContext:z.null(),
+  errorCode:code.nullable(),cloudContext:z.strictObject({tripId:uuid,baseRevisionId:uuid.nullable(),expectedRowVersion:z.number().int().positive().max(Number.MAX_SAFE_INTEGER)}).nullable(),
 }).refine(g=>(g.status==="ready"||g.status==="partial")===!!g.result&&(!g.result||g.result.status===g.status)&&
   (g.status==="failed")===!!g.errorCode&&(["queued","running"].includes(g.status))===(g.pollAfterMs!==null)) satisfies z.ZodType<Generation>;

@@ -51,12 +51,17 @@ export class PostgresApiStore implements LocalApiStore{
     return z.boolean().parse(this.client.query("SELECT to_jsonb(private.fixture_guest_create("+cast(record.id,"uuid")+","+bytes(record.digest)+","+cast(new Date(record.expiresAt).toISOString(),"timestamptz")+"))"));
   }
   admit(actor:Actor,key:string,hash:string,request:GenerationRequest):Admission{
+    if(request.cloudContext){if(actor.scope!=="account")return {kind:"missing"};return admissionSchema.parse(this.client.query("SELECT private.admit_fixture_cloud_generation("+cast(actor.ownerId,"uuid")+","+txt(key)+","+bytes(hash)+","+cast(JSON.stringify(request),"jsonb")+")"));}
     return admissionSchema.parse(this.client.query("SELECT private.admit_fixture_generation("+actorArgs(actor)+","+txt(key)+","+bytes(hash)+","+cast(JSON.stringify(request),"jsonb")+")"));
   }
   read(actor:Actor,id:string):Lookup{return lookupSchema.parse(this.client.query("SELECT private.read_fixture_generation("+actorArgs(actor)+","+cast(uuid.parse(id),"uuid")+")"));}
   admitPreview(actor:Actor,key:string,id:string,day:number):PreviewAdmission{
     const schema=z.union([z.strictObject({kind:z.enum(["missing","expired","invalid_day","replay","limited"])}),z.strictObject({kind:z.literal("admitted"),proposal:proposalSchema})]);
     return schema.parse(this.client.query("SELECT private.admit_fixture_preview("+actorArgs(actor)+","+txt(key)+","+cast(uuid.parse(id),"uuid")+","+z.number().int().min(1).max(7).parse(day)+")"));
+  }
+  tripCommand(owner:string,guest:string|null,op:string,trip:string|null,revision:string|null,key:string|null,hash:string|null,body:unknown,cursor:string|null,limit:number){
+    const uid=(v:string|null)=>v===null?"NULL::uuid":cast(uuid.parse(v),"uuid");
+    return this.client.query("SELECT private.fixture_trip_command("+[uid(owner),uid(guest),txt(z.enum(["list","read","create","patch","delete","revisions","revision","accept"]).parse(op)),uid(trip),uid(revision),key===null?"NULL::text":txt(key),hash===null?"NULL::bytea":bytes(hash),cast(JSON.stringify(body),"jsonb"),uid(cursor),z.number().int().min(1).max(50).parse(limit)].join(",")+")");
   }
   cancel(actor:Actor,id:string):Lookup{return lookupSchema.parse(this.client.query("SELECT private.cancel_fixture_generation("+actorArgs(actor)+","+cast(uuid.parse(id),"uuid")+")"));}
 }

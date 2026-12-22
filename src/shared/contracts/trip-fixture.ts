@@ -1,0 +1,15 @@
+import {z} from "zod";
+import {planSchema} from "../../domain/itinerary/input";
+import {proposalSchema} from "./generation-fixture";
+const uuid=z.uuid(),version=z.number().int().positive().max(Number.MAX_SAFE_INTEGER),iso=z.iso.datetime({offset:true});
+const title=z.string().trim().min(1).max(120).refine(v=>!/[\u0000-\u001f\u007f]/u.test(v));
+export const draftSchema=z.strictObject({title,input:planSchema});
+export const createSchema=z.strictObject({clientDraftId:uuid,draft:draftSchema,generationId:uuid.nullable(),partialAcknowledged:z.boolean()});
+export const patchSchema=z.strictObject({expectedRowVersion:version,title:title.optional(),input:planSchema.optional()}).refine(v=>v.title!==undefined||v.input!==undefined);
+export const acceptSchema=z.strictObject({generationId:uuid,expectedRowVersion:version,baseRevisionId:uuid.nullable(),partialAcknowledged:z.boolean()});
+export const tripSummarySchema=z.strictObject({id:uuid,title,regionId:uuid,status:z.enum(["draft","saved","archived"]),rowVersion:version,activeRevisionId:uuid.nullable(),updatedAt:iso});
+export const revisionSummarySchema=z.strictObject({id:uuid,tripId:uuid,version,baseRevisionId:uuid.nullable(),acceptedAt:iso,status:z.enum(["ready","partial"])});
+export const revisionSchema=revisionSummarySchema.extend({titleSnapshot:title,proposal:proposalSchema,partialAcknowledged:z.boolean()}).refine(r=>r.status===r.proposal.status&&(r.status!=="partial"||r.partialAcknowledged)&&!r.proposal.warnings.some(w=>w.severity==="blocking"));
+export const tripSchema=tripSummarySchema.extend({draft:draftSchema,activeRevision:revisionSchema.nullable()}).refine(t=>t.activeRevisionId===(t.activeRevision?.id??null)&&t.draft.title===t.title&&t.draft.input.regionId===t.regionId&&(!t.activeRevision||t.activeRevision.tripId===t.id));
+export const tripPageSchema=z.strictObject({items:z.array(tripSummarySchema).max(50),nextCursor:uuid.nullable()});
+export const revisionPageSchema=z.strictObject({items:z.array(revisionSummarySchema).max(50),nextCursor:uuid.nullable()});

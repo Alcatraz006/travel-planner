@@ -1,0 +1,140 @@
+import assert from "node:assert/strict";
+import {spawn,execFileSync,type ChildProcess} from "node:child_process";
+import {randomBytes} from "node:crypto";
+import {setTimeout as delay} from "node:timers/promises";
+import {fixture} from "../../../src/server/jobs/fixture";
+import {canonicalRequest,generationSchema} from "../../../src/server/jobs/contracts";
+import {localSocket} from "../../../src/server/jobs/postgres";
+import type {GenerationRequest,Generation} from "../../../src/shared/contracts/generated";
+const config=localSocket(process.env.PGHOST??"",Number(process.env.PGPORT));
+const request:GenerationRequest=canonicalRequest({intent:"generate",input:fixture().input,cloudContext:null,edit:null});
+const port=4320,origin="http://127.0.0.1:"+port,path=origin+"/api/v1/generations";
+const env:NodeJS.ProcessEnv={...process.env,NODE_ENV:"development",NEXT_TELEMETRY_DISABLED:"1",AUTH_MODE:"local-mock",ROUTE_PROVIDER:"mock",APP_BASE_URL:origin,GENERATION_MODE:"local-fixture",
+  GENERATION_DB_SOCKET:config.socket,GENERATION_DB_PORT:String(config.port),GENERATION_CSRF_KEY:randomBytes(32).toString("hex")};
+let server:ChildProcess|undefined;
+async function start(){
+  const processHandle=spawn("node_modules/.bin/next",["dev","--hostname","127.0.0.1","--port",String(port)],{env,stdio:"ignore",detached:true});
+  server=processHandle;
+  for(let i=0;i<120;i++){
+    if(processHandle.exitCode!==null)throw Error("HTTP process exited");
+    try{const r=await fetch(path+"/50000000-0000-4000-8000-000000000001",{signal:AbortSignal.timeout(1500)});if(r.status===401)return;}catch{}
+    await delay(500);
+  }
+  throw Error("HTTP fixture server did not become ready");
+}
+async function stop(){
+  if(!server)return;const p=server;server=undefined;
+  if(p.pid&&p.exitCode===null){try{process.kill(-p.pid,"SIGTERM");}catch{}}
+  await Promise.race([new Promise<void>(r=>{if(p.exitCode!==null)r();else p.once("exit",()=>r());}),delay(4000)]);
+  if(p.pid&&p.exitCode===null){try{process.kill(-p.pid,"SIGKILL");}catch{}}
+}
+function sql(q:string){return execFileSync("psql",["-X","-qAt","-v","ON_ERROR_STOP=1","-d","travel_planner_test","-c",q],{encoding:"utf8",timeout:10000}).trim();}
+async function bootstrap(){
+  const r=await fetch(origin+"/api/v1/guest-sessions",{method:"POST",headers:{origin}});
+  assert.equal(r.status,201);const s=await r.json();const cookie=r.headers.get("set-cookie")?.split(";")[0];assert.ok(cookie);
+  return {cookie,origin,"x-csrf-token":s.csrfToken as string};
+}
+type HeadersLocal=Awaited<ReturnType<typeof bootstrap>>;
+async function post(h:HeadersLocal,key:string,body=request){return fetch(path,{method:"POST",headers:{...h,"content-type":"application/json","idempotency-key":key},body:JSON.stringify(body)});}
+const read=(h:HeadersLocal,id:string)=>fetch(path+"/"+id,{headers:{cookie:h.cookie}});
+async function dto(response:Response,status:number):Promise<Generation>{
+  assert.equal(response.status,status);assert.equal(response.headers.get("cache-control"),"no-store");return generationSchema.parse(await response.json());
+}
+function runProcess(){
+  return execFileSync("node_modules/.bin/jiti",["src/worker/local.ts","--once"],{env,encoding:"utf8",timeout:35000,stdio:["ignore","pipe","pipe"]}).trim();
+}
+import {tripSchema,revisionSchema,tripPageSchema,revisionPageSchema} from "../../../src/shared/contracts/trip-fixture";
+import type {TripCreate,RevisionAccept} from "../../../src/shared/contracts/generated";
+const tripsPath=origin+"/api/v1/trips";
+async function login(account:"a"|"b"){
+ const res=await fetch(origin+"/api/v1/mock-account",{method:"POST",headers:{origin,"x-mock-account":"1","content-type":"application/json"},body:JSON.stringify({account,code:"123456"})});
+ assert.equal(res.status,200);const cookie=res.headers.get("set-cookie")?.split(";")[0];assert.ok(cookie);
+ assert.match(res.headers.get("set-cookie")??"",/HttpOnly; Secure; SameSite=Strict/);
+ return {cookie,origin,"x-mock-account":"1"};
+}
+type H=Awaited<ReturnType<typeof login>>;
+async function call(h:H,pathSuffix:string,method="GET",key?:string,body?:unknown,guest?:HeadersLocal){
+ const headers:Record<string,string>={...h};if(key)headers["idempotency-key"]=key;
+ if(body!==undefined)headers["content-type"]="application/json";
+ if(guest){headers.cookie+="; "+guest.cookie;headers["x-csrf-token"]=guest["x-csrf-token"];}
+ return fetch(tripsPath+pathSuffix,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});
+}
+async function main(){
+ await start();
+ const a=await login("a"),b=await login("b"),guest=await bootstrap(),other=await bootstrap();
+ assert.equal((await fetch(tripsPath)).status,401);
+ assert.equal((await call({...a,"x-mock-account":"0"},"","POST","missing-csrf-000001",{})).status,403);
+ const g=await dto(await post(guest,"trip-guest-job-00001"),202);assert.equal(runProcess(),"finished");const ready=await dto(await read(guest,g.id),200);assert.ok(ready.result);
+ const input:TripCreate={clientDraftId:"91000000-0000-4000-8000-000000000001",draft:{title:"Bali fixture",input:ready.result.input},generationId:g.id,partialAcknowledged:false};
+ assert.equal((await call(a,"","POST","import-trip-000001",input)).status,404);
+ assert.equal((await call(a,"","POST","import-trip-000001",input,other)).status,404);
+ assert.equal((await call(a,"","POST","import-trip-000001",input,{...guest,"x-csrf-token":"bad"})).status,403);
+ assert.equal((await call(a,"","POST","import-trip-000001",{...input,draft:{...input.draft,input:{...input.draft.input,days:2}}},guest)).status,409);
+ const created=await call(a,"","POST","import-trip-000001",input,guest);assert.equal(created.status,201);
+ const trip=tripSchema.parse(await created.json());assert.equal(trip.rowVersion,2);assert.equal(trip.activeRevision?.version,1);assert.equal(trip.status,"saved");
+ assert.equal((await call(b,"/"+trip.id)).status,404);
+ assert.equal((await call(b,"/"+trip.id,"DELETE","foreign-delete-001")).status,404);
+ assert.equal((await call(b,"/"+trip.id+"/revisions")).status,404);
+ assert.equal((await call(b,"","POST","import-trip-000002",input,guest)).status,409);
+ const replay=await call(a,"","POST","import-trip-000001",input,guest);assert.equal(replay.status,200);assert.equal(replay.headers.get("x-idempotent-replay"),"true");assert.deepEqual(tripSchema.parse(await replay.json()),trip);
+ const dup=await call(a,"","POST","import-trip-000003",input,guest);assert.equal(dup.status,200);assert.equal(tripSchema.parse(await dup.json()).id,trip.id);
+ assert.equal((await call(a,"","POST","import-trip-000004",{...input,draft:{...input.draft,title:"Tidak menimpa"}},guest)).status,409);
+ const first=trip.activeRevision!;assert.deepEqual(revisionSchema.parse(await (await call(a,"/"+trip.id+"/revisions/"+first.id)).json()),first);
+ const list=tripPageSchema.parse(await (await call(a,"")).json());assert.ok(list.items.some(t=>t.id===trip.id));assert.equal(tripPageSchema.parse(await (await call(b,"")).json()).items.length,0);
+ console.log("API-13/14 explicit live guest proof and exact input, ownership and idempotent import passed");
+ // Patch must keep old immutable revision; stale CAS and replay.
+ const patch={expectedRowVersion:trip.rowVersion,title:"Bali revisi",input:{...trip.draft.input,days:4}};
+ const patchedResponse=await call(a,"/"+trip.id,"PATCH","patch-trip-000001",patch);assert.equal(patchedResponse.status,200);const patched=tripSchema.parse(await patchedResponse.json());
+ assert.equal(patched.rowVersion,3);assert.equal(patched.activeRevisionId,first.id);
+ assert.equal((await call(a,"/"+trip.id,"PATCH","patch-trip-000002",patch)).status,409);
+ assert.deepEqual(tripSchema.parse(await (await call(a,"/"+trip.id,"PATCH","patch-trip-000001",patch)).json()),patched);
+ const q:GenerationRequest={intent:"generate",input:patched.draft.input,edit:null,cloudContext:{tripId:trip.id,expectedRowVersion:patched.rowVersion,baseRevisionId:patched.activeRevisionId}};
+ const createCloud=(h:H,key:string,body=q)=>fetch(path,{method:"POST",headers:{...h,"idempotency-key":key,"content-type":"application/json"},body:JSON.stringify(body)});
+ const cloudRead=(h:H,id:string)=>fetch(path+"/"+id,{headers:h});
+ assert.equal((await createCloud(b,"cloud-foreign-0001")).status,404);
+ assert.equal((await createCloud(a,"cloud-stale-000001",{...q,cloudContext:{...q.cloudContext!,expectedRowVersion:2}})).status,409);
+ const one=await dto(await createCloud(a,"cloud-job-00000001"),202),two=await dto(await createCloud(a,"cloud-job-00000002"),202);
+ assert.deepEqual(one.cloudContext,q.cloudContext);assert.equal(runProcess(),"finished");assert.equal(runProcess(),"finished");
+ assert.equal((await dto(await cloudRead(a,one.id),200)).status,"ready");assert.equal((await cloudRead(b,one.id)).status,404);
+ const accep=(generationId:string):RevisionAccept=>({generationId,expectedRowVersion:patched.rowVersion,baseRevisionId:patched.activeRevisionId,partialAcknowledged:false});
+ assert.equal((await call(b,"/"+trip.id+"/revisions","POST","foreign-accept-0001",accep(one.id))).status,404);
+ assert.equal((await call(a,"/"+trip.id+"/revisions","POST","wrong-job-00000001",accep(g.id))).status,404);
+ const race=await Promise.all([call(a,"/"+trip.id+"/revisions","POST","accept-race-000001",accep(one.id)),call(a,"/"+trip.id+"/revisions","POST","accept-race-000002",accep(two.id))]);
+ assert.deepEqual(race.map(r=>r.status).sort(),[201,409]);const win=race.findIndex(r=>r.status===201),accepted=revisionSchema.parse(await race[win].json());
+ assert.equal(accepted.version,2);assert.equal(accepted.baseRevisionId,first.id);
+ const current=tripSchema.parse(await (await call(a,"/"+trip.id)).json());assert.equal(current.rowVersion,4);assert.equal(current.activeRevisionId,accepted.id);
+ const persisted=await call(a,"/"+trip.id+"/revisions","POST",win===0?"accept-race-000001":"accept-race-000002",accep(win===0?one.id:two.id));assert.equal(persisted.status,200);assert.deepEqual(revisionSchema.parse(await persisted.json()),accepted);
+ assert.equal(revisionPageSchema.parse(await (await call(a,"/"+trip.id+"/revisions?limit=1")).json()).items.length,1);
+ assert.deepEqual(revisionSchema.parse(await (await call(a,"/"+trip.id+"/revisions/"+first.id)).json()),first);
+ assert.equal(sql("SELECT count(*) FROM public.itinerary_revisions WHERE trip_id='"+trip.id+"'"),"2");
+ // Forced direct malformed proposal (trusted worker simulation) cannot pass acceptance accounting.
+ assert.equal(sql("SELECT has_function_privilege('travel_planner_worker','private.fixture_trip_command(uuid,uuid,text,uuid,uuid,text,bytea,jsonb,uuid,integer)','EXECUTE')"),"f");
+ assert.equal(sql("SELECT has_function_privilege('anon','private.fixture_trip_command(uuid,uuid,text,uuid,uuid,text,bytea,jsonb,uuid,integer)','EXECUTE')"),"f");
+ assert.equal(sql("SELECT has_table_privilege('travel_planner_api','private.fixture_revision_payloads','SELECT')"),"f");
+ console.log("API-15/17 DB-08 ENG-28 cloud admission context and concurrent CAS, immutable revisions, replay, owner isolation passed");
+ // Partial and malformed proposal handling, no partial revision written on reject.
+ const partialQ={...request,input:{...request.input,startPoint:null}};
+ const pg=await dto(await post(guest,"partial-trip-000001",partialQ),202);assert.equal(runProcess(),"finished");const part=await dto(await read(guest,pg.id),200);assert.equal(part.status,"partial");assert.ok(part.result);
+ const partialInput={...input,clientDraftId:"91000000-0000-4000-8000-000000000002",generationId:pg.id,draft:{title:"Partial",input:part.result.input}};
+ assert.equal((await call(a,"","POST","partial-import-0001",partialInput,guest)).status,422);
+ // A scheduled/unplaced duplicate and blocking warning are rejected in the database.
+ sql("UPDATE private.generation_jobs SET result_proposal=jsonb_set(result_proposal,'{unplaced}',(result_proposal->'unplaced')||jsonb_build_array(result_proposal->'unplaced'->0)) WHERE id='"+pg.id+"'");
+ assert.equal((await call(a,"","POST","partial-import-0002",{...partialInput,partialAcknowledged:true},guest)).status,422);
+ sql("UPDATE private.generation_jobs SET result_proposal='"+JSON.stringify(part.result).replaceAll("'","''")+"'::jsonb WHERE id='"+pg.id+"'");
+ sql("UPDATE private.generation_jobs SET result_proposal=jsonb_set(result_proposal,'{warnings}',result_proposal->'warnings'||jsonb_build_array(jsonb_build_object('severity','blocking'))) WHERE id='"+pg.id+"'");
+ assert.equal((await call(a,"","POST","partial-import-0003",{...partialInput,partialAcknowledged:true},guest)).status,422);
+ sql("UPDATE private.generation_jobs SET result_proposal='"+JSON.stringify(part.result).replaceAll("'","''")+"'::jsonb WHERE id='"+pg.id+"'");
+ const partial=await call(a,"","POST","partial-import-0004",{...partialInput,partialAcknowledged:true},guest);assert.equal(partial.status,201);
+ assert.equal(tripSchema.parse(await partial.json()).activeRevision?.partialAcknowledged,true);
+ console.log("API-18 DB-06 partial acknowledgement, duplicate accounting and blocking warnings passed");
+ // Deletion cascades revisions/jobs and removes replay snapshots, keeps minimal tombstone.
+ assert.equal((await call(a,"/"+trip.id,"DELETE","delete-trip-000001")).status,204);
+ const deleted=await call(a,"/"+trip.id,"DELETE","delete-trip-000001");assert.equal(deleted.status,204);assert.equal(deleted.headers.get("x-idempotent-replay"),"true");
+ assert.equal((await call(a,"/"+trip.id)).status,404);
+ assert.equal((await call(a,"","POST","import-trip-000001",input,guest)).status,404);
+ assert.equal(sql("SELECT count(*) FROM public.itinerary_revisions WHERE trip_id='"+trip.id+"'"),"0");
+ assert.equal(sql("SELECT count(*) FROM private.generation_jobs WHERE trip_id='"+trip.id+"'"),"0");
+ assert.equal(sql("SELECT count(*) FROM private.fixture_trip_ops WHERE target_id='"+trip.id+"' AND response IS NOT NULL"),"0");
+ console.log("Owner delete, cascaded immutable payloads and minimal tombstone passed");
+}
+main().catch(e=>{console.error(e);process.exitCode=1;}).finally(stop);
