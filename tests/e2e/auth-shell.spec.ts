@@ -27,3 +27,10 @@ test("WP-08.03 account erasure and reauth remain blocked in production",async({r
   expect(response.headers()["set-cookie"]).toBeUndefined();
  }
 });
+
+test("WP-08.04 mock-only visual route fails closed in production",async({page})=>{
+  let accountRequests=0;page.on("request",r=>{if(r.url().includes("/api/v1/trips"))accountRequests++;});
+  await page.goto("/trips/91000000-0000-4000-8000-000000000021/visual");
+  await expect(page.getByText("Visual itinerary belum tersedia.")).toBeVisible();
+  await expect(page.locator("canvas")).toHaveCount(0);await expect(page.getByRole("button",{name:"Unduh PNG"})).toHaveCount(0);expect(accountRequests).toBe(0);
+});

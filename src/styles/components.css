@@ -80,3 +80,7 @@
 .editor-compare > section { padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-card); min-width: 0; overflow-wrap: anywhere; }
 .editor-panel fieldset { min-inline-size: 0; }
 .editor-panel select, .editor-panel input { max-width: 100%; }
+
+/* Canvas is shown at the available width, without stretching or clipping its file dimensions. */
+.poster-canvas { display: block; width: 100%; max-width: 1080px; height: auto; border: 1px solid var(--color-border); border-radius: var(--radius-card); margin-inline: auto; }
+.poster-canvas[hidden] { display: none; }

@@ -1,0 +1,15 @@
+{
+  "templateVersion": 1,
+  "scope": "mock-only",
+  "assets": [
+    {"id":"journal-sunrise-shapes","kind":"canvas-primitives","provenance":"Original geometric illustration authored for this repository, no source image or third-party artwork","file":"src/features/visual/layout.ts","rights":"First-party original drawing commands; no external asset license required","usage":"Journal decorative abstract sunrise, not a map"},
+    {"id":"journal-and-minimal-layout","kind":"canvas-primitives","provenance":"Original layout using approved project design-token palette, generic geometric shapes","file":"src/features/visual/layout.ts","rights":"First-party layout and primitives","usage":"Poster backgrounds, panels, dividers, typography"},
+    {"id":"font-fallback","kind":"system-font-reference","provenance":"Browser/operating system installed Georgia, serif, system-ui, sans-serif fallbacks","rights":"No font binaries distributed, embedded in files, or retrieved by this app; glyphs rasterized by browser","usage":"Text measurement and rasterization"},
+    {"id":"fixture-schedule","kind":"fixture-projection","provenance":"Approved project synthetic engine fixture and owned accepted revision","file":"src/features/visual/projection.ts","rights":"Mock-only synthetic data; no provider-derived map geometry or raw response","usage":"Title (opt-in), destination names, planned times, duration, day index, partial/unplaced status"}
+  ],
+  "externalImageAssets": [],
+  "externalFontAssets": [],
+  "mapsProviderAssets": [],
+  "aiRuntimeAssets": [],
+  "missingAssetBehavior": "No image dependencies. Browser system font fallbacks; Canvas/font/PNG failure disables export with explicit error."
+}

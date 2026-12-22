@@ -187,3 +187,6 @@
 
 ## 2026-12-22 — WP-08.03 verified; owner review pending
 - Database #18 and Foundation #27 SUCCESS: 212 unit, 27 production E2E, 72 discovery/mock E2E; actual PostgreSQL concurrent mutation/erase, reauth binding, fence/revoke, fault-injected rollback/retry, isolation, quota and tombstone expiry checks passed. Explicit local sweep verified. Duplicate DB #19 cancelled while queued. GitHub billable $0, within free allocation. No paid/live/billing activation/deployment.
+
+## 2026-12-22 — WP-08.04 Journal & Minimal renderer
+- Owner approved WP-08.03. Added mock-only IA-14 accepted active revision Canvas display/export, two original templates, dynamic 1080 px layout, privacy projection, optional title snapshot, stale revision refusal and reauthorization before local PNG download. No external assets, new API, DB migration, paid/live services or deployment. Added unit and browser cases; verification pending.

@@ -39,6 +39,7 @@ test("WP-08.02 mock account trip creation, CAS acceptance, reload and own deleti
  await page.getByRole("button",{name:"Terima dan simpan revisi"}).click();
  await expect(page.getByText("Versi draf 3; revisi aktif 1")).toBeVisible();
  expect(accepts).toBe(1);
+ await expect(page.getByRole("link",{name:"Buka visual revisi aktif"})).toHaveAttribute("href","/trips/"+id+"/visual");
  await page.reload();
  await page.getByRole("button",{name:"Buka Bali test"}).click();
  await page.getByRole("button",{name:"Buka revisi 1"}).click();

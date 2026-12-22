@@ -1,6 +1,6 @@
 "use client";
 import {useCallback,useEffect,useRef,useState} from "react";
-import {Button,Card,StatusLabel} from "../../components/ui/primitives";
+import {ActionLink,Button,Card,StatusLabel} from "../../components/ui/primitives";
 import type {Generation,GenerationRequest,PlanInput,Revision,RevisionSummary,Trip,TripSummary} from "../../shared/contracts/generated";
 import {MockAccount} from "./account";
 import {acceptRevision,cancelCloud,deleteTrip,generateCloud,getRevision,getTrip,importTrip,listRevisions,listTrips,patchTrip,pollCloud} from "./client";
@@ -36,6 +36,7 @@ export function MyTrips({baseline}:{baseline:PlanInput}){
         {job?.result&&q?.cloudContext&&<><Snapshot preview revision={{id:job.id,tripId:trip.id,version:(trip.activeRevision?.version??0)+1,baseRevisionId:trip.activeRevisionId,acceptedAt:job.createdAt,status:job.result.status,titleSnapshot:trip.title,proposal:job.result,partialAcknowledged:ack}}/>
           {job.result.status==="partial"&&<label className="option"><input type="checkbox" checked={ack} onChange={e=>setAck(e.target.checked)}/>Saya memahami hasil sebagian.</label>}
           <Button disabled={busy||job.result.status==="partial"&&!ack||job.result.warnings.some(w=>w.severity==="blocking")} onClick={()=>void action(async()=>{const b={generationId:job.id,expectedRowVersion:q.cloudContext!.expectedRowVersion,baseRevisionId:q.cloudContext!.baseRevisionId,partialAcknowledged:ack};await acceptRevision(trip.id,b,key("accept",b));await refresh();await load(trip.id);})}>Terima dan simpan revisi</Button></>}
+        {trip.activeRevision&&<ActionLink href={"/trips/"+trip.id+"/visual"} variant="secondary">Buka visual revisi aktif</ActionLink>}
         <h3>Riwayat revisi</h3>{history.length===0&&<p>Belum ada revisi diterima.</p>}{history.map(r=><Button key={r.id} variant="secondary" disabled={busy||running} onClick={()=>void action(async()=>setView(await getRevision(trip.id,r.id)))}>Buka revisi {r.version}</Button>)}
         {historyCursor&&<Button disabled={busy||running} variant="secondary" onClick={()=>void action(async()=>{const p=await listRevisions(trip.id,historyCursor);setHistory(v=>[...v,...p.items]);setHistoryCursor(p.nextCursor);})}>Muat revisi lainnya</Button>}
         {view&&<Snapshot revision={view}/>}
