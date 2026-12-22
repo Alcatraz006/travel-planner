@@ -209,3 +209,8 @@
 - Added policy unit tests, Chromium installability/cold recovery/cache privacy/update lifecycle E2E and production registration denial. ADR-021 and asset/evidence documentation; verification pending.
 
 - Verification: Mock PWA #1 baseline API/lint/types/226 unit/build/36 production E2E passed; 6/7 applicable PWA cases passed, desktop activation timing failed. Corrected test harness to release old probe clients (no application changes), Mock PWA #2 SUCCESS: 7/7 applicable PWA browser cases, two deliberate duplicate lifecycle skips, 12/12 targeted draft/share cases. Local HTTP checks and repeat lint/types passed. No paid/live service, billing activation or deployment. Pending owner review.
+
+## WP-09.02 — mock dual-flow QA
+
+- Owner accepted WP-09.01. Added independent dual-mode journey, keyboard, role/accessibility tree, responsive and token contrast audit; mapped all 17 P0 requirements and 19 IA screens.
+- Added script-free recipient self-trip CTA with visible focus and unit coverage. No DB/API changes, live provider, paid service, billing activation or deployment. CI and manual AT gate pending.

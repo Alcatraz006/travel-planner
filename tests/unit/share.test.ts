@@ -20,7 +20,7 @@ describe("WP-08.05 sanitized share",()=>{
   it("escapes user-controlled title and contains no scripts or capability in recipient HTML",()=>{
     const r=posterTrip().activeRevision!;r.titleSnapshot='<img src=x onerror="alert(1)">';
     const p=previewShare(r,false)!;const html=shareHtml(p);
-    expect(html).not.toContain("<img");expect(html).toContain("&lt;img");expect(html).not.toContain("<script");expect(shareHtml(null)).toContain("Tautan tidak tersedia");
+    expect(html).not.toContain("<img");expect(html).toContain("&lt;img");expect(html).not.toContain("<script");expect(shareHtml(null)).toContain("Tautan tidak tersedia");expect(html).toContain('href="/explore"');
   });
   it("enforces exact request shape and replay cannot contain a URL",()=>{
     const r=posterTrip().activeRevision!;
