@@ -14,12 +14,16 @@ function distance(a:Coordinates,b:Coordinates){
     Math.cos(radians(a.latitude))*Math.cos(radians(b.latitude))*Math.sin(radians(b.longitude-a.longitude)/2)**2;
   return 6371*2*Math.asin(Math.sqrt(Math.min(1,Math.max(0,h))));
 }
+/** Authorized coordinate distance for ranking/grouping only, not ETA. */
+export function affinityDistanceKm(a:Coordinates|undefined,b:Coordinates|undefined):number|null{
+  return valid(a)&&valid(b)?distance(a,b):null;
+}
 function pair(a:Candidate,b:Candidate):AffinityPair|null{
   if(!a.venue||!b.venue||a.blockingReasons.length||b.blockingReasons.length)return null;
   const left=a.destinationId,right=b.destinationId;
   if(a.venue.id===b.venue.id)return {left,right,strength:3,reason:"SAME_VENUE",distanceKm:0};
   const x=a.affinity?.independentCoordinates,y=b.affinity?.independentCoordinates;
-  const km=valid(x)&&valid(y)?distance(x,y):null;
+  const km=affinityDistanceKm(x,y);
   if(km!==null&&km>10)return null; // known conflict overrides same-area hint
   if(a.affinity?.approvedAreaId&&a.affinity.approvedAreaId===b.affinity?.approvedAreaId)return {left,right,strength:2,reason:"SAME_AREA",distanceKm:km};
   return km!==null?{left,right,strength:1,reason:"NEARBY_AFFINITY",distanceKm:km}:null;

@@ -1,11 +1,11 @@
 # Travel Planner — Progress
 
 - Baseline: Phase 00/01 approved by user; PRD v0.2, technical docs v0.1, backlog v0.1, AGENTS v0.1. Operational decisions remain gated.
-- Implementation: 16/36 WP done (44.4%); WP-05.05 approved by owner. WP-05.06 verified; owner review pending.
+- Implementation: 17/36 WP done (47.2%); WP-05.06 accepted and Phase 05 closed by owner. WP-06.01 local verification completed; CI pending.
 - Repository: Alcatraz006/travel-planner, private, verified read/push permissions, verified empty remote before initial publication. Owner explicitly approved initial commit and push to main; GitHub tree/commit is the authoritative synchronization evidence.
 - Environment: local/mock; no paid services or deploy; no cloud credentials.
 - Last verified: 22 Dec 2026 (Asia/Jakarta).
-- Current WP: WP-05.06 — Generating, overview, timeline and insight (mock; review pending). Owner approved WP-05.05 and authorized WP-05.06 implementation, tests, commit and push; no paid services or deployment.
+- Current WP: WP-06.01 — Recommendation candidate strategy. Owner approved WP-05.06 and Phase 05 closure, authorized WP-06.01 implementation, tests, commit and push; no paid services or deployment.
 
 ## WP-02.01 — Foundation & Repository Setup
 
@@ -190,12 +190,21 @@ Status: done (required local/CI checks passed; WP-05.05 approved by owner on 22 
 
 ## WP-05.06 — Generating, overview, timeline and insight (mock)
 
-Status: review (required local/CI checks passed; owner review pending).
+Status: done (required local/CI checks passed; owner approved WP-05.06 and Phase 05 closure on 22 Dec 2026).
 
 - Development-only fixture demo from manual draft setup; explicit separate Bali three-day baseline or unresolved origin partial. No remapping catalog IDs, no private draft input upload or write. Production route unavailable.
 - Scoped API client uses guest bootstrap, CSRF, same-key admission recovery, read-only bounded polling, server stage and cancel confirmation, retry only by user; sessionStorage retains only opaque job/key/scenario for tab reload. No fake progress or live ETA.
 - IA-09–11 fixture review in one route, tabs summary/timeline; exact candidate accounting, visit minutes separate from unknown journey time, flexible days, warnings/reasons and partial/failed/cancelled/expiry. No revision acceptance or real map.
 - Four additional unit cases, 12 development and 3 production browser cases; actual isolated DB HTTP API-05 ready and partial client accounting assertions. Local Chromium and PostgreSQL binaries unavailable; required manual CI completed. See evidence/WP-05.06/verification.md.
-- Phase 05 exit criteria verified for mock scope: deterministic solver, durable queue/worker and transparent result; owner WP-05.06 and Phase 05 exit approval pending. Next WP-06.01 after approval. 16/36 approved (44.4%); 17/36 (47.2%) after approval.
+- Phase 05 exit criteria verified for mock scope: deterministic solver, durable queue/worker and transparent result; owner approved WP-05.06 and Phase 05 closure. 17/36 approved (47.2%).
 
 - Database #8 passed at 877876cb793819bc95ee25d4c066fccc99888ea2, actual PostgreSQL 18.7 HTTP/worker API-05 ready and partial exact client accounting plus lifecycle/security regressions: https://github.com/Alcatraz006/travel-planner/actions/runs/50995006901. Foundation #19 initially passed 36/45 development E2E; nine test locator ambiguity failures corrected in test-only aeed6f5e6fb155fe4983ddfa64c50b4a437ddb60 (no runtime change). Foundation #20 succeeded on corrected SHA: frozen install, OpenAPI, lint/types, 154 unit + 21 production + 45 development E2E = 220/220, build, both HTTP smoke suites, no skips: https://github.com/Alcatraz006/travel-planner/actions/runs/50996208103. Existing nonblocking Node 20/punycode deprecation. Before retry GitHub Free $0 billable, $0.46/$12 compute, 0/0.5 GB storage, $0 Actions Usage blocked, no settings change, no paid service/deploy.
+
+## WP-06.01 — Recommendation candidate strategy
+
+Status: implementation complete; local checks passed, required CI and owner review pending.
+
+- Deterministic eligible-catalog filter, explicit/required/priority/locked preservation, exclusions, seasonal/local window fit, known minimum duration, rights and region boundaries.
+- Explainable draft weights 30/25/20/15/10 (interest/window/affinity/diversity/confidence), iterative geographic/category ranking, stable tie-breaks, 200 optional pre-rank and 20 final candidates, explicit shortages. No route costs or opening claims fabricated.
+- Internal local catalog adapter rechecks publication/scheduling/display/derived-storage rights; six reviewed Bali rows currently have no authorized duration and cannot be recommended. Synthetic tests are not real catalog availability evidence.
+- Fifteen new unit tests including ENG-02/26. OpenAPI, lint, types, 169/169 unit, production build passed locally. See ADR-009 and evidence/WP-06.01/verification.md. No worker/API/DB/UI integration, upgrade, paid service or deployment. WP-06.02 remains gated on owner review.

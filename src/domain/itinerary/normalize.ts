@@ -2,12 +2,12 @@ import type {Point} from "../../shared/contracts/generated";
 import {validateInput,type InputIssue} from "./input";
 import type {ReasonCode} from "./reasons";
 import {dayContexts} from "./windows";
-import type {AffinityEvidence,AuthorizedCatalogSnapshot,Candidate,Environment,NormalizedContext,ResolvedVenue,VerifiedPriorContext} from "./types";
+import type {AffinityEvidence,AuthorizedCatalogSnapshot,Candidate,CatalogDestination,Environment,NormalizedContext,ResolvedVenue,VerifiedPriorContext} from "./types";
 /** A venue is resolved only by exact scoped, permitted reference; identical user labels are not proof of location. */
 export function resolveVenue(id:string|null,catalog:AuthorizedCatalogSnapshot):ResolvedVenue|null{
   return id!==null&&catalog.venues.some(v=>v.id===id&&v.regionId===catalog.region.id&&v.permitted)?{kind:"venue",id}:null;
 }
-function safeAffinity(id:string,catalog:AuthorizedCatalogSnapshot):AffinityEvidence|undefined{
+export function safeAffinity(id:string,catalog:AuthorizedCatalogSnapshot):AffinityEvidence|undefined{
   const row=catalog.venues.find(v=>v.id===id&&v.regionId===catalog.region.id&&v.permitted);
   const evidence=row?.affinity;
   if(!evidence)return undefined;
@@ -18,6 +18,21 @@ function safeAffinity(id:string,catalog:AuthorizedCatalogSnapshot):AffinityEvide
 }
 export function resolvePoint(point:Point|null,catalog:AuthorizedCatalogSnapshot):ResolvedVenue|null{
   return point?.kind==="venue"?resolveVenue(point.venueId,catalog):null;
+}
+/** One projection for explicit and optional rows; use only authorized catalog records. */
+export function projectCandidate(row:CatalogDestination,catalog:AuthorizedCatalogSnapshot,
+    metadata:Pick<Candidate,"origin"|"required"|"priority"|"originalIndex"|"lock"|"reasons">):Candidate{
+    const blockingReasons:ReasonCode[]=[];
+    const permitted=row.disposition==="published";
+    if(!permitted)blockingReasons.push(row.disposition==="rights_blocked"?"DATA_RIGHTS_BLOCKED":"DESTINATION_UNAVAILABLE");
+    const venue=permitted?resolveVenue(row.venueId,catalog):null;
+    if(permitted&&!venue)blockingReasons.push("VENUE_UNRESOLVED");
+    const visitMinutes=permitted&&row.durationStatus!=="unknown"&&typeof row.visitMinutes==="number"&&Number.isInteger(row.visitMinutes)&&row.visitMinutes>0&&row.visitMinutes<=1440?row.visitMinutes:null;
+    if(permitted&&visitMinutes===null)blockingReasons.push("DURATION_UNKNOWN");
+    const checkInMinutes=permitted&&typeof row.checkInMinutes==="number"&&Number.isInteger(row.checkInMinutes)&&row.checkInMinutes>=0&&row.checkInMinutes<=1440?row.checkInMinutes:null;
+    return {destinationId:row.destinationId,name:permitted?row.name:"Destinasi tidak tersedia",kind:permitted?row.kind:"attraction",...metadata,
+      categoryIds:permitted?[...new Set(row.categoryIds.filter(c=>catalog.categoryIds.includes(c)))].sort():[],
+      venue,...(venue?{affinity:safeAffinity(venue.id,catalog)}:{}),visitMinutes,durationStatus:visitMinutes===null?"unknown":row.durationStatus,windows:permitted?row.windows.map(w=>({...w})):[],checkInMinutes,blockingReasons};
 }
 export type ContextResult={ok:true;context:NormalizedContext}|{ok:false;issues:readonly InputIssue[]};
 /** Normalizes explicit candidates only. Auto ranking and schedule search belong to later WPs. */
@@ -35,17 +50,7 @@ export function normalizeContext(raw:unknown,catalog:AuthorizedCatalogSnapshot,e
     const reasons:ReasonCode[]=["USER_SELECTED"];
     if(required)reasons.push("USER_REQUIRED");
     if(lock)reasons.push("USER_LOCKED");
-    const blockingReasons:ReasonCode[]=[];
-    const permitted=row.disposition==="published";
-    if(!permitted)blockingReasons.push(row.disposition==="rights_blocked"?"DATA_RIGHTS_BLOCKED":"DESTINATION_UNAVAILABLE");
-    const venue=permitted?resolveVenue(row.venueId,catalog):null;
-    if(permitted&&!venue)blockingReasons.push("VENUE_UNRESOLVED");
-    const visitMinutes=permitted&&row.durationStatus!=="unknown"&&typeof row.visitMinutes==="number"&&Number.isInteger(row.visitMinutes)&&row.visitMinutes>0&&row.visitMinutes<=1440?row.visitMinutes:null;
-    if(permitted&&visitMinutes===null)blockingReasons.push("DURATION_UNKNOWN");
-    const checkInMinutes=permitted&&typeof row.checkInMinutes==="number"&&Number.isInteger(row.checkInMinutes)&&row.checkInMinutes>=0&&row.checkInMinutes<=1440?row.checkInMinutes:null;
-    return {destinationId:id,name:permitted?row.name:"Destinasi tidak tersedia",kind:permitted?row.kind:"attraction",origin:"explicit",required,
-      priority:selection?.priority??0,originalIndex:index,categoryIds:permitted?[...new Set(row.categoryIds.filter(c=>catalog.categoryIds.includes(c)))].sort():[],
-      venue,...(venue?{affinity:safeAffinity(venue.id,catalog)}:{}),visitMinutes,durationStatus:visitMinutes===null?"unknown":row.durationStatus,windows:permitted?row.windows.map(w=>({...w})):[],checkInMinutes,lock,reasons,blockingReasons};
+    return projectCandidate(row,catalog,{origin:"explicit",required,priority:selection?.priority??0,originalIndex:index,lock,reasons});
   });
   const start=resolvePoint(input.startPoint,catalog),end=resolvePoint(input.endPoint,catalog);
   const reasons:ReasonCode[]=[];

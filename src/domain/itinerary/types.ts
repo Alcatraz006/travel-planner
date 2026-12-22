@@ -12,6 +12,8 @@ export type Venue=Readonly<{id:string;regionId:string;permitted:boolean;affinity
 export type CatalogDestination=Readonly<{
   destinationId:string;regionId:string;name:string;kind:"attraction"|"event"|"experience";
   disposition:"published"|"archived"|"rights_blocked";categoryIds:readonly string[];
+  /** Current source attestation from the authorized projection; absent means not verified for ranking. */
+  sourceStatus?:"current"|"uncertain";
   venueId:string|null;visitMinutes:number|null;durationStatus:"verified"|"estimated"|"unknown";
   windows:readonly ScheduleWindow[];checkInMinutes?:number;
 }>;

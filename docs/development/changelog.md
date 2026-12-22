@@ -117,3 +117,9 @@
 ## 2026-12-22 — WP-05.05 accepted and WP-05.06 fixture result UI
 - Owner accepted WP-05.05; approved WP-05.06 tests, commit and push, no paid services/deployment.
 - Development-only separate Bali fixture UI, real scoped generation client, session-scoped recovery, exact accounting, timeline and warnings. Shared fixture response schema extracted unchanged; no contract/schema migration/dependency change. Database #8 passed 877876c; Foundation #19 locator ambiguity fixed in test-only aeed6f5, Foundation #20 passed 154 unit + 21 production + 45 development E2E plus contract/lint/type/build/HTTP. Phase 05 exit review pending owner acceptance. No paid services/deployment.
+
+## 2026-12-22 — Phase 05 accepted; WP-06.01 recommendation strategy
+
+- Owner accepted WP-05.06 and Phase 05 exit; 17/36 approved (47.2%).
+- Added pure optional candidate filter, deterministic scoring/reasons, bounded ranking, catalog rights adapter, 15 unit tests. Manual generation remains unchanged; integration deferred. Real Bali catalog duration unavailable, no fabricated recommendations.
+- Local OpenAPI, lint/types, 169 unit and production build passed; CI pending. No new dependency, API, migration, provider, paid service or deployment.

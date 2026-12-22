@@ -15,7 +15,7 @@ export function dayContexts(input:PlanInput,timeZone:IndonesianTimeZone):readonl
     return {dayIndex:i+1,localDate,weekday,timeZone,window:{start:input.dailyStartMinute,end:input.dailyEndMinute}};
   });
 }
-function validRow(row:ScheduleWindow){
+export function validScheduleWindow(row:ScheduleWindow){
   return ["open_window","event_slot","closed"].includes(row.kind)&&["verified","estimated","unknown"].includes(row.confirmation)&&
     ((row.weekday!==null&&Number.isInteger(row.weekday)&&row.weekday>=1&&row.weekday<=7&&row.localDate===null)||
     (row.weekday===null&&typeof row.localDate==="string"&&validDate(row.localDate)))&&
@@ -73,7 +73,7 @@ function weekdayWindows(rows:readonly ScheduleWindow[],event:boolean,dateConditi
 }
 /** ISO weekdays; date-specific positives replace recurring positives. Dated closures subtract, full-day dominates. */
 export function normalizeWindows(rows:readonly ScheduleWindow[],event:boolean,day:DayContext):WindowResult{
-  if(rows.length>MAX_ROWS||rows.some(r=>!validRow(r)))return unknown(event,day.localDate===null,["AVAILABILITY_UNVERIFIED"]);
+  if(rows.length>MAX_ROWS||rows.some(r=>!validScheduleWindow(r)))return unknown(event,day.localDate===null,["AVAILABILITY_UNVERIFIED"]);
   let result:WindowResult;
   if(day.localDate!==null){
     const dated=rows.filter(r=>r.localDate===day.localDate);
