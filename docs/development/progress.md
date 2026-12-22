@@ -1,7 +1,7 @@
 # Travel Planner — Progress
 
 - Baseline: Phase 00/01 approved by user; PRD v0.2, technical docs v0.1, backlog v0.1, AGENTS v0.1. Operational decisions remain gated.
-- Implementation: 22/36 WP done (61.1%); WP-07.03 accepted. WP-07.04 local mock implementation verified; database review pending; live provider gate BLOCKED.
+- Implementation: 22/36 WP done (61.1%); WP-07.03 accepted. WP-07.04 mock implementation and database verification passed; owner review pending; live provider gate BLOCKED.
 - Repository: Alcatraz006/travel-planner, private, verified read/push permissions, verified empty remote before initial publication. Owner explicitly approved initial commit and push to main; GitHub tree/commit is the authoritative synchronization evidence.
 - Environment: local/mock; no paid services or deploy; no cloud credentials.
 - Last verified: 22 Dec 2026 (Asia/Jakarta).
@@ -245,10 +245,12 @@ Status: done (local and real isolated DB verification passed; owner accepted; li
 Status: done (local and actual isolated PostgreSQL verification passed; owner accepted; live BLOCKED).
 
 - Strict server-side scoped point/route provider, fixed design-only Google feature/mask allowlist, explicitly blocked Google adapter without transport, normalized directed fixture costs, typed unknown/unreachable/error, quota-backed acquisition and exact batch digest binding migration 012. Existing independent point API/static fixture itinerary untouched. See ADR-013 and [verification](evidence/WP-07.03/verification.md).
-- 21/36 approved; WP-07.03 not yet accepted. No paid service, billing activation, API live calls, key, deployment or production route claims.
+- 22/36 approved after WP-07.03 owner acceptance. No paid service, billing activation, API live calls, key, deployment or production route claims.
 
-- OpenAPI 24 ops/52 schemas/6 examples, lint/typecheck, 191/191 unit across 26 files, production build passed. Local DB preflight missing initdb; Database #12 success at ee74e126b42cc27a1589262071406bbe90cf2dc9: https://github.com/Alcatraz006/travel-planner/actions/runs/51016786707. All steps passed; SQL digest retry/permissions and actual socket-backed provider directed projection; previous quota/race/security/catalog/fixture worker/API regression passed. Before run GitHub Free $0 billable, $0.65/$12 included compute, storage 0/0.5 GB, Actions cap $0/$0 Usage blocked; no settings changed. Existing nonblocking Node 20 and punycode warning. No new browser E2E (no UI/API/solver change); live gate remains blocked. 21/36 accepted, 22/36 (61.1%) after owner review. WP-07.04 mock-only verification/repair and route preview eligible on owner approval.
+- OpenAPI 24 ops/52 schemas/6 examples, lint/typecheck, 191/191 unit across 26 files, production build passed. Local DB preflight missing initdb; Database #12 success at ee74e126b42cc27a1589262071406bbe90cf2dc9: https://github.com/Alcatraz006/travel-planner/actions/runs/51016786707. All steps passed; SQL digest retry/permissions and actual socket-backed provider directed projection; previous quota/race/security/catalog/fixture worker/API regression passed. Before run GitHub Free $0 billable, $0.65/$12 included compute, storage 0/0.5 GB, Actions cap $0/$0 Usage blocked; no settings changed. Existing nonblocking Node 20 and punycode warning. No new browser E2E (no UI/API/solver change); live gate remains blocked. 22/36 (61.1%) accepted; WP-07.04 mock-only verification/repair and route preview authorized.
 
 ## WP-07.04 — Final verification/repair and route preview
 
-Status: review pending (local tests passed; real database CI pending). Mock final graph for both worker strategies, migration 013 scoped explicit refresh, null unknowns/no navigation, private marker/replay/rate limits. Revision scope fails closed until Phase 08. ADR-014 and [verification](evidence/WP-07.04/verification.md). 22/36 approved; no live API, billing, paid service or deployment.
+Status: review (local and actual isolated database tests passed; owner acceptance pending). Mock final graph for both worker strategies, migration 013 scoped explicit refresh, null unknowns/no navigation, private marker/replay/rate limits. Revision scope fails closed until Phase 08. ADR-014 and [verification](evidence/WP-07.04/verification.md). 22/36 approved; no live API, billing, paid service or deployment.
+
+- Verification: e805f7b7d87415f9d2de04fde2343dd7bcf43a96; OpenAPI, lint/types, 196/196 unit, production build and production POST 503 no-store passed. Database #13 SUCCESS: https://github.com/Alcatraz006/travel-planner/actions/runs/51018864054. Logs confirm scoped preview/concurrent replay/cap/no-store, prior actual generation/worker/security/catalog/quota/provider regressions. No new browser E2E (no UI change; production endpoint smoke tested directly). Owner review pending, 22/36 approved; 23/36 upon approval.
