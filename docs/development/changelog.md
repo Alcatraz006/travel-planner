@@ -199,3 +199,5 @@
 - Added owner-only fixed accepted revision create/list/revoke and public capability read with SHA-256 digest storage, one-time URL, metadata-only replay, explicit expiry and source/delete checks.
 - Added owner whitelist preview/consent, optional times, link history/revocation, script-free recipient HTML and token-path privacy headers/logging guard.
 - Added disposable DB/API integration, projection/HTML unit, responsive UI and production deny tests. ADR-020 records approved mock TTL and residual production gates; verification pending.
+
+- Verification: Database #20 and Share UI #1 successful; 223 unit, 3 production denial, 9 targeted viewport tests; DB-16/API-21/22 and prior deletion fence confirmed. Billable $0. WP-08.05 pending owner review and Phase 08 closure.
