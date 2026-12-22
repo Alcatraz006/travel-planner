@@ -85,10 +85,19 @@ for b in range(1,8):
         assert sql("SELECT private.mock_quota_reap()",worker)=="1"
 subprocess.run(["pnpm","exec","jiti","tests/integration/db/mock-quota-adapter.ts"],check=True,timeout=30)
 assert reserve(jobs[6],8)["kind"]=="limited"
-for j,o,d in [(jobs[4],8,8),(jobs[5],7,9)]:
-    r=reserve(j,0,o=o,d=d)["id"]
+def quota_status():
+    used,limit=map(int,sql(f"SELECT reserved_units+consumed_units,limit_units FROM private.quota_buckets WHERE metric='{metric}' AND scope_type='global'").split("|"))
+    return used, "blocked" if used>=limit else "warning" if used*100>=limit*80 else "normal"
+
+for j,b,o,d,expected in [(jobs[4],0,8,8,(193,"normal")),
+                          (jobs[5],0,3,4,(205,"warning")),
+                          (jobs[5],1,3,17,(256,"blocked"))]:
+    r=reserve(j,b,o=o,d=d)["id"]
+    assert quota_status()==expected
+    print(f"Mock quota: {expected[0]}/256 units, {expected[1]}")
     assert dispatch(j,r)=="t" and finish(j,r,"429")=="t"
-    assert reserve(j,0,1,o,d)["kind"]=="denied"
+    assert quota_status()==expected
+    assert reserve(j,b,1,o,d)["kind"]=="denied"
 assert reserve(jobs[7],0)["kind"]=="limited"
 assert sql(f"SELECT reserved_units+consumed_units FROM private.quota_buckets WHERE metric='{metric}' AND scope_type='global'")=="256"
 print("WP-07.02 mock quota DB-14/15 concurrency, fence, retry, conservative settlement and role tests passed")

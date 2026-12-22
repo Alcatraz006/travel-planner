@@ -1,0 +1,38 @@
+name: Mock performance and recovery
+# Manual only; check included Actions quota and zero overage budget before dispatch.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-mock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - name: Install pinned pnpm
+        run: npm install --global pnpm@11.25.0
+      - run: pnpm install --frozen-lockfile
+      - name: Locate PostgreSQL tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! find /usr/lib/postgresql -type f -name initdb -print -quit 2>/dev/null | grep -q .; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends postgresql
+          fi
+          pg_bin="$(find /usr/lib/postgresql -type f -name initdb -printf '%h\n' | sort -V | tail -1)"
+          test -x "$pg_bin/initdb"
+          "$pg_bin/postgres" --version
+          echo "$pg_bin" >> "$GITHUB_PATH"
+      - name: Test mock load, quota and recovery
+        env:
+          TRAVEL_PLANNER_TEST_SECURITY: "1"
+          TRAVEL_PLANNER_TEST_CATALOG: "1"
+          TRAVEL_PLANNER_TEST_GENERATION: "1"
+          NEXT_TELEMETRY_DISABLED: "1"
+          ROUTE_PROVIDER: mock
+        run: bash tests/integration/db/run-performance.sh
