@@ -226,3 +226,8 @@
 
 ## 2026-12-23 — WP-09.03 final mock verification
 - Foundation #30 and Database #21 both green on implementation 82fc1e5. 231 unit, 36 production E2E and 90 discovery E2E (357 total instances), plus isolated DB integration; bundle and redaction audits passed within stated scope. 78/79 canonical rows mapped to executed direct/composed evidence; DB-22 restore explicitly deferred to WP-09.04. Mock owner review pending; manual accessibility, advisory scan, production security and live gates remain open. Included Actions compute USD 1.42/12, billable USD 0; no paid service, billing activation, live API or deployment.
+
+## 2026-12-23 — WP-09.04 mock performance and recovery
+- Owner accepted WP-09.03 and approved pilot profile, zero cost, quota and recovery conditions. Added manual-only disposable PostgreSQL load/restore harness, nearest-rank p95 and bounded concurrency unit tests, actual synthetic quota threshold observation.
+- First CI passed load/restore but failed obsolete unbound quota permission; corrected harness to use digest-bound function in final schema, retained original pre-binding regression. #2 SUCCESS: 140/140, search p95 20/35 ms, generation p95 2,694 ms (10 ready), quota warn 205/256 and block 256/256, RPO 0 for quiesced snapshot, RTO 5,213 ms, 31 tables and access checks. 233 local unit tests and lint/types passed; no app/migration changes. DB-22 mock verified, production/staging restore not authorized.
+- Actions billable USD 0, included USD 1.43/12. Owner review pending. No paid service, billing activation, API live or deployment.

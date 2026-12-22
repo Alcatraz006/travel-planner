@@ -87,3 +87,6 @@ All 79 baseline IDs tracked without renumbering. Evidence types: U = unit/domain
 
 ## Verification outcome — 23 December 2026 WIB
 Foundation #30 SUCCESS (231 unit, 36 production E2E, 90 discovery E2E) and Database #21 SUCCESS (actual disposable PostgreSQL and HTTP/worker suite) at 82fc1e52aabcb66dcab6236e8d42c94816247150. The 78 mapped rows have direct or composed mock regression evidence across these suites; not 78 separate individually counted test functions and not live equivalence. DB-22 restore remains explicitly open for WP-09.04. See [verification](verification.md) for exact runs, limitations and owner checkpoint status.
+
+## WP-09.04 follow-up — 23 December 2026 WIB
+DB-22 now has executed **mock-only** evidence: quiesced PostgreSQL logical snapshot restore into freshly created disposable test database, exact row count/hash match across 31 tables, restored active projection and surviving trip verified; revoked share, erased account and its share denied. RPO 0 and RTO 5,213 ms in this environment. See [WP-09.04 verification](../WP-09.04/verification.md). 79/79 canonical IDs now mapped to executed direct/composed evidence in mock scope; no real staging/production restore, live equivalence or production certification.
