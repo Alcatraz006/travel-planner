@@ -235,3 +235,5 @@
 ## WP-10.01 — mock release preparation
 - Owner accepted WP-09.04 and closed Phase 09 mock-only; 33/36 accepted.
 - Added strict offline approval/zero-cost plan, manual-only rehearsal test and release/rollback runbook. No app/schema change, no hosted system, real credential, production migration, live API or deployment. Local 248 unit/lint/types passed; actual mock compatibility/TLS/isolation/rollback/kill-switch CI pending. Real staging/production promotion NO-GO.
+
+- Final 23 December 2026 WIB: mock release rehearsal #6 green at e101a76. 15 plan tests, build/26-asset marker audit, 29 preserved/31 final tables, wrong-target/failed SQL/time bounds, quiesced logical rollback 1,320 ms and reapply/ACLs, trusted loopback HTTPS/DB-key separation, kill switch and production deny. Historical #1–5 failures documented; narrowed metadata normalization and tested two CHECKs behavior without application or schema edits. Billable USD 0, USD 1.48/12 included compute. Mock owner review pending; no real staging/production readiness/deployment or paid/live/billing activation.
