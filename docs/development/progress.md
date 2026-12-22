@@ -1,11 +1,11 @@
 # Travel Planner — Progress
 
 - Baseline: Phase 00/01 approved by user; PRD v0.2, technical docs v0.1, backlog v0.1, AGENTS v0.1. Operational decisions remain gated.
-- Implementation: 18/36 WP done (50%); WP-06.01 accepted by owner. WP-06.02 all required checks passed; owner review and Phase 06 exit review pending.
+- Implementation: 19/36 WP done (52.8%); WP-06.02 and Phase 06 exit accepted by owner. WP-07.01 decision documentation ready for review; live provider/Phase 07 live gate BLOCKED.
 - Repository: Alcatraz006/travel-planner, private, verified read/push permissions, verified empty remote before initial publication. Owner explicitly approved initial commit and push to main; GitHub tree/commit is the authoritative synchronization evidence.
 - Environment: local/mock; no paid services or deploy; no cloud credentials.
 - Last verified: 22 Dec 2026 (Asia/Jakarta).
-- Current WP: WP-06.02 — Plan for Me integration and review. Owner approved WP-06.01 and authorized WP-06.02 implementation, tests, commit and push; no paid services or deployment.
+- Current WP: WP-07.01 — Provider rights, budget, host, privacy & keys decision. Owner approved Phase 06 closure and authorized documentation, commit and push; no paid services, billing activation or deployment.
 
 ## WP-02.01 — Foundation & Repository Setup
 
@@ -214,11 +214,19 @@ Status: done (all required local and CI checks passed; owner approved WP-06.01 o
 
 ## WP-06.02 — Plan for Me integration and review
 
-Status: review (all required local and CI checks passed; owner review and Phase 06 closure pending).
+Status: done (all required local and CI checks passed; owner approved WP-06.02 and Phase 06 closure on 22 Dec 2026).
 
 - Both modes use shared insertion, simulator, objective, optimization and independent final replay; optional auto recommendation scored after explicit precedence. Empty match partial; no fabricated destinations. API-06 via fixture-only worker, original request unchanged, special local admission gate migration 010, no external resource/production changes.
 - Development-only auto fixture review, candidate reasons/required/unplaced, explicit exclusion + regenerate new key without modifying original job, separate mode-specific tracking, back/switch preserves private draft. No auto accept. Actual catalog generation still gated due to missing authorized durations.
-- Six new unit tests (175/175 local initial suite), two browser cases across three viewports, integrated HTTP worker test. See ADR-010 and evidence/WP-06.02/verification.md. No dependency/API contract changes or paid service/deployment. Phase 06 exit review pending after verification; WP-07.01 remains gated.
+- Six new unit tests (175/175 local initial suite), two browser cases across three viewports, integrated HTTP worker test. See ADR-010 and evidence/WP-06.02/verification.md. No dependency/API contract changes or paid service/deployment. Phase 06 fixture exit accepted; WP-07.01 documentation authorized.
 
 - Database #10 passed on implementation 4f06c8a9cbeb1685d373f93cfc353605e01e4bfe: https://github.com/Alcatraz006/travel-planner/actions/runs/51003756020. Actual PostgreSQL 18.7 migration 010, role/catalog/queue regressions and independent API-06 worker interest/no-match/required/review-exclusion (original immutable proposal, same-key mismatch and scope). Foundation #22 initially passed 48/51 development E2E; three no-match text locators omitted StatusLabel prefix. Test-only correction 16a9ffd04f7b8095d93074fea51fb753ac417ce2; no runtime mutation or assertion removed. Foundation #23 succeeded: https://github.com/Alcatraz006/travel-planner/actions/runs/51005494979. All 247 unit/browser cases (175 + 21 + 51), frozen install, API/lint/types/build/both HTTP checks passed; no skips. Existing Node 20/punycode warnings nonblocking. Before retry GitHub Free billable $0, $0.59/$12 compute included, 0/0.5 GB storage and Actions cap $0/$0 Usage blocked; no billing changes, paid services or deployment.
-- Phase 06 fixture exit criteria verified; closure awaits owner approval. 18/36 approved (50%), 19/36 (52.8%) after review. Next WP-07.01 provider rights/budget/host/privacy/key decision, no real provider activation without separate authorization.
+- Phase 06 fixture exit criteria verified; owner approved closure. 19/36 approved (52.8%). Actual Bali generation, production and live routing remain gated.
+
+## WP-07.01 — Provider rights, budget, host, privacy & keys decision
+
+Status: review (decision documentation only; live gate BLOCKED).
+
+- ADR-011, source/use matrix, zero-spend quota policy JSON and threat checklist; official provider/host documentation reviewed 22 Dec 2026. Recommend keyless Google Maps URLs handoff in WP-07.05, no actual external calls or map/ETA. Free Demo Key prototype-only and lacks route matrix; disabled. Normal API/SDK billing, data rights and restricted credentials unapproved.
+- Host remains local/mock; Vercel/Supabase candidates not provisioned; durable scheduling rights, production host/worker, egress, privacy/retention and measured live latency unresolved. No authorization for billing, paid service, credential, deployment, production publication or live calls.
+- See [verification](evidence/WP-07.01/verification.md). 19/36 approved (52.8%); upon owner acceptance of the blocked-live decision documentation, 20/36 (55.6%). WP-07.02 local/mock quota testing only after review. Phase 07 live exit unmet.

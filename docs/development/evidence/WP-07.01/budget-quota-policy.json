@@ -1,0 +1,51 @@
+{
+  "policyVersion": "0.1",
+  "purpose": "WP-07.01 documentation only; not runtime configuration",
+  "reviewStatus": "owner-review-pending",
+  "liveGate": "blocked",
+  "authorizedSpend": { "IDR": 0, "USD": 0, "period": "all periods until separate owner approval" },
+  "live": {
+    "enabled": false,
+    "billingActivationAllowed": false,
+    "credentialsAllowed": false,
+    "deploymentAllowed": false,
+    "demoKeyAllowed": false,
+    "allowedSkus": [],
+    "perSkuDefaultUnits": 0,
+    "perJobUnits": 0,
+    "perActorDayUnits": 0,
+    "globalDayUnits": 0,
+    "globalMonthUnits": 0,
+    "maxExternalRequests": 0,
+    "killSwitchEnabled": true
+  },
+  "mockTechnicalLimitsNotSpendAuthorization": {
+    "maxMatrixElementsPerGenerationIncludingRetries": 64,
+    "maxTransientRetriesPerBatch": 1,
+    "maxFinalCandidates": 20,
+    "minTripDays": 1,
+    "maxTripDays": 7,
+    "generationP95TargetSeconds": 30,
+    "searchP95TargetSeconds": 3
+  },
+  "mockLedgerTestPolicy": {
+    "syntheticOnly": true,
+    "requiresOwnerReviewBeforeImplementation": true,
+    "externalNetworkAllowed": false,
+    "atomicBuckets": ["sku", "job", "actor", "global"],
+    "reserveBeforeDispatch": true,
+    "retryRequiresNewReservation": true,
+    "uncertainDispatchConservativelyCharged": true,
+    "settleExactlyOnce": true,
+    "denyOnDbOutage": true,
+    "pollProviderUnits": 0
+  },
+  "futureNavigationProposal": {
+    "userInitiatedGoogleMapsUrlsOnly": true,
+    "apiKeyRequired": false,
+    "maxMobileIntermediateWaypoints": 3,
+    "maxEncodedUrlCharacters": 2048,
+    "includePrivateOrigin": false,
+    "backgroundFetch": false
+  }
+}

@@ -1,0 +1,16 @@
+# Source/use matrix — WP-07.01
+Date 22 Dec 2026 · Proposed for review; approved scope inherited from owner WP-03.01 and zero-spend direction. Rights default-deny and checked per field, purpose, revision, provenance and expiry.
+
+| Data/source | Acquisition/display | Schedule/derive | Cache/storage | Share/export | Status |
+|---|---|---|---|---|---|
+| Independent catalog names/categories/region, CC0 Wikidata fields specifically reviewed under WP-03.01 | Local review projection only; public publication needs separate permission | Only with scheduling rights and validated necessary inputs; actual visit durations/coordinates not yet approved | Approved fields/provenance in draft catalog only | Only explicit share/export grant; currently deny | Restricted local review |
+| Official tourism/venue websites | Verify identity/reference only; link to official source | No copying schedules, hours, pricing or duration without permission | Source reference and rights evidence only | Link only, no copied content | Verification only |
+| User-created draft selection/preferences | Scoped local draft; no external upload | Mock/local processing when applicable | Local existing IndexedDB and authorized mock scope | No public share implemented; exclude private labels | Local only |
+| Synthetic engine/route fixture | Clearly labelled local dev; production denied | Deterministic fixture only | Isolated disposable test environment | No public exports or real travel claims | Mock allowed |
+| Google Maps URLs [S1] | Future explicit external link using approved public names/references; no background fetch | No result acquisition or route calculation | No Google response; constructed link may use only independent authorized data; no private origin | No implicit share/export permission | Proposed navigation only |
+| Google Routes matrix/directions [S2,S3] | Disabled; future specific current policy and attribution review | Prohibited by project until derived-use clearance | No raw response, geometry, distances, ETA, coordinates or derived outputs; no cache even where terms allow limited lat/lng/IDs | Denied incl screenshots and derived itinerary | Blocked |
+| Google Places/Geocoding [S2,S11] | Disabled; fixed scopes/masks and field rights needed | No building catalog or independent dataset from Google; no derivative location/route input | No cache/persistence, incl place IDs under current policy | Denied | Blocked |
+| Google Maps JS, Embed, Demo Key [S5,S6,S12] | Disabled; no SDK/iframe/map loads or credentials; demo prototype only | No tiles, geometry extraction or copying map content | No offline tile cache, PWA precache, photos, imagery or raw response | No screenshots/exports, improper attribution or non-Google overlay | Blocked |
+| Independent future road/ETA source | Not selected | Requires license, derived-output rights, accuracy and cost review | Explicit grant/retention required | Explicit grant required | Blocked |
+
+Do not substitute another source to circumvent rights, SKU, or cost denials. Unknowns remain unknown, partial or failed. If permission revoked, disable relevant fields, invalidate future usage and follow verified retention/deletion obligations. Read current exact agreement, account region and feature-specific policy before reconsideration. Sources in [verification](verification.md).
