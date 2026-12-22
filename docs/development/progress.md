@@ -1,11 +1,11 @@
 # Travel Planner — Progress
 
 - Baseline: Phase 00/01 approved by user; PRD v0.2, technical docs v0.1, backlog v0.1, AGENTS v0.1. Operational decisions remain gated.
-- Implementation: 15/36 WP done (41.7%); WP-05.04 approved by owner. WP-05.05 implementation; verification pending.
+- Implementation: 15/36 WP done (41.7%); WP-05.04 approved by owner. WP-05.05 verified; owner review pending.
 - Repository: Alcatraz006/travel-planner, private, verified read/push permissions, verified empty remote before initial publication. Owner explicitly approved initial commit and push to main; GitHub tree/commit is the authoritative synchronization evidence.
 - Environment: local/mock; no paid services or deploy; no cloud credentials.
 - Last verified: 22 Dec 2026 (Asia/Jakarta).
-- Current WP: WP-05.05 — Durable queue, worker, idempotency and lifecycle (verification pending). Owner approved WP-05.04 and authorized WP-05.05 implementation, tests, commit and push; no paid services or deployment.
+- Current WP: WP-05.05 — Durable queue, worker, idempotency and lifecycle (review pending). Owner approved WP-05.04 and authorized WP-05.05 implementation, tests, commit and push; no paid services or deployment.
 
 ## WP-02.01 — Foundation & Repository Setup
 
@@ -179,9 +179,11 @@ Status: done (all required local/CI checks passed; owner approved WP-05.04 on 22
 
 ## WP-05.05 — Durable queue, worker, idempotency and lifecycle
 
-Status: implementation (verification pending).
+Status: review (required local/CI checks passed; owner review pending).
 
 - Additive migration 009 trusted fixture lifecycle functions, scoped admission/read/cancel, guest persistence, fence/lease stage and result, bounded reaper/retry/purge; no trip/revision or provider writes.
 - Three relative generation endpoints, exact replay vs mismatch, scope/CSRF/no-store, strict normalized manual fixture, explicit development/local socket guard and separate worker process. Existing optimized engine with independent final replay and fixture-only DTO.
-- Nine new unit tests; local OpenAPI, lint, typecheck, 150/150 unit, build, both HTTP smoke suites (including three fail-closed generation routes) passed. Real DB integration authored (DB-12/13 and API-08/09/11/12) but local PostgreSQL binaries absent, Database #5/#6 reached migration and role assertions but admission failed on SQL_ASCII Unicode fixture; Foundation #17 failed child runner on clean install (149/150). Corrected test DB UTF-8 and exact direct jiti 2.7.0 dev importer (already locked, no upgrades); both CI retries required. See ADR-008 and evidence/WP-05.05/verification.md.
-- Auto and edit/cloud authority deferred, production fail closed; no UI or real catalog routing, paid services or deployment. Next WP-05.06 after verified CI and owner review.
+- Nine new unit tests; local OpenAPI, lint, typecheck, 150/150 unit, build, both HTTP smoke suites (including three fail-closed generation routes) passed. Real DB integration authored (DB-12/13 and API-08/09/11/12) but local PostgreSQL binaries absent, Database #5/#6 reached migration and role assertions but admission failed on SQL_ASCII Unicode fixture; Foundation #17 failed child runner on clean install (149/150). Corrected test DB UTF-8 and exact direct jiti 2.7.0 dev importer (already locked, no upgrades); both corrected CI retries passed. See ADR-008 and evidence/WP-05.05/verification.md.
+- Auto and edit/cloud authority deferred, production fail closed; no UI or real catalog routing, paid services or deployment. Next WP-05.06 after owner review.
+
+- Final code 40474bd23fefc7eb137a2553a4ed11f2562faf47: Database #7 succeeded (PostgreSQL 18.7 UTF-8), actual independent connections/worker and HTTP restart, cancellation, retry, expiry, scope and no revision/ledger writes: https://github.com/Alcatraz006/travel-planner/actions/runs/50979461576. Foundation #18 succeeded on same SHA: frozen install, API/lint/types/build, both HTTP suites, 150 unit + 18 production + 33 development E2E = 201/201, no skips: https://github.com/Alcatraz006/travel-planner/actions/runs/50979503712. Existing nonblocking Node 20 and punycode warnings. Before dispatch GitHub Free billable $0, $0.38/$12 included compute, 0/0.5 GB included storage, Actions budget $0.00/$0.00 Usage blocked; no settings changed or deployment. 15/36 done (41.7%); on owner approval 16/36 (44.4%).
