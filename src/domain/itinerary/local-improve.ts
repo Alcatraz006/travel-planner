@@ -154,6 +154,6 @@ export function solveOptimizedManual(context:NormalizedContext,graph:TravelGraph
 }
 
 /** Auto uses the same insertion, replay and improvement after the server has ranked the authorized pool. */
-export function solveOptimizedAuto(context:NormalizedContext,graph:TravelGraph,o:OptimizationOptions):OptimizedResult{
-  return optimizeFrom(context,solveAutoPool(context,graph,o),graph,o);
+export function solveOptimizedAuto(context:NormalizedContext,graph:TravelGraph,o:OptimizationOptions,verificationGraphs:readonly TravelGraph[]=[]):OptimizedResult{
+  return optimizeFrom(context,solveAutoPool(context,graph,o),graph,o,[],verificationGraphs);
 }

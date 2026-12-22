@@ -1,3 +1,4 @@
+import type {PreviewAdmission} from "../routes/preview";
 import {mockBatchSchema,reservationSchema,type MockBatch,type MockOutcome,type MockQuotaLedger} from "../quota/mock-ledger";
 import {execFileSync} from "node:child_process";
 import {statSync,realpathSync} from "node:fs";
@@ -6,7 +7,7 @@ import {join,basename} from "node:path";
 import {z} from "zod";
 import type {Actor,GuestRecord} from "../security/identity";
 import type {Generation,GenerationRequest,Proposal} from "../../shared/contracts/generated";
-import {generationRequestSchema,generationSchema,stageSchema,uuid} from "./contracts";
+import {generationRequestSchema,generationSchema,proposalSchema,stageSchema,uuid} from "./contracts";
 import type {Admission,Claim,LocalApiStore,Lookup,WorkerStore} from "./store";
 import type {SolverOutcome} from "./solver";
 const hex=(v:string)=>Buffer.from(v,"utf8").toString("hex");
@@ -53,6 +54,10 @@ export class PostgresApiStore implements LocalApiStore{
     return admissionSchema.parse(this.client.query("SELECT private.admit_fixture_generation("+actorArgs(actor)+","+txt(key)+","+bytes(hash)+","+cast(JSON.stringify(request),"jsonb")+")"));
   }
   read(actor:Actor,id:string):Lookup{return lookupSchema.parse(this.client.query("SELECT private.read_fixture_generation("+actorArgs(actor)+","+cast(uuid.parse(id),"uuid")+")"));}
+  admitPreview(actor:Actor,key:string,id:string,day:number):PreviewAdmission{
+    const schema=z.union([z.strictObject({kind:z.enum(["missing","expired","invalid_day","replay","limited"])}),z.strictObject({kind:z.literal("admitted"),proposal:proposalSchema})]);
+    return schema.parse(this.client.query("SELECT private.admit_fixture_preview("+actorArgs(actor)+","+txt(key)+","+cast(uuid.parse(id),"uuid")+","+z.number().int().min(1).max(7).parse(day)+")"));
+  }
   cancel(actor:Actor,id:string):Lookup{return lookupSchema.parse(this.client.query("SELECT private.cancel_fixture_generation("+actorArgs(actor)+","+cast(uuid.parse(id),"uuid")+")"));}
 }
 export class PostgresWorkerStore implements WorkerStore{

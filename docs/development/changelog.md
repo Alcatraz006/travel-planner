@@ -155,3 +155,7 @@
 - Owner accepted WP-07.02; 21/36 approved. Added strictly scoped fixture point and directed matrix provider, fixed design-only feature/mask, blocked Google interface, quota-backed mock acquisition, digest binding migration 012, unit/DB tests and ADR-013. No live provider, paid services, billing, deployment or changes to public API/UI/static solver. Verification pending.
 
 - Verification: ee74e126b42cc27a1589262071406bbe90cf2dc9; 191 unit + OpenAPI/lint/type/build pass; Database #12 SUCCESS actual bound route provider, same-size digest mismatch denial and prior quota/worker regressions. Review pending, 21/36 approved. Live, billing, paid service and deployment remain blocked.
+
+## 2026-12-22 — WP-07.03 accepted; WP-07.04 final verification and mock route preview
+
+- Owner accepted WP-07.03; 22/36 approved (61.1%). Both worker modes verify final directed fixture graph, bounded repair/unplace, scoped preview endpoint, private mock admission/replay/refresh cap migration 013 and ADR-014. Local 196 unit, OpenAPI, lint, typecheck and build pass. Actual database CI pending; accepted revision lookup and live remain blocked. No paid service, billing activation or deployment.

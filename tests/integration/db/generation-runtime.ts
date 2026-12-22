@@ -71,6 +71,25 @@ async function main(){
  assert.equal(ready.result.days.flatMap(d=>d.items).length+ready.result.unplaced.length,3);
  assert.deepEqual(await dto(await cancel(a,id),200),ready);
  assert.equal((await dto(await post(a,key),200)).id,id);
+ const preview=(h:HeadersLocal,key:string,day:number,job=id)=>fetch(origin+"/api/v1/routes/preview",{method:"POST",headers:{...h,"content-type":"application/json","idempotency-key":key},body:JSON.stringify({target:{kind:"proposal",generationId:job},dayIndex:day})});
+ const planned=ready.result.days.find(d=>d.items.length)!;
+ const pv=await preview(a,"preview-http-key-0001",planned.dayIndex);assert.equal(pv.status,200);assert.equal(pv.headers.get("cache-control"),"no-store");
+ const route=await pv.json();assert.equal(route.status,"fixture_only");assert.equal(route.dayNavigationUrl,null);assert.ok(route.legs.length>0);assert.ok(route.stops.every((s:{navigationUrl:unknown})=>s.navigationUrl===null));
+ assert.equal((await preview(a,"preview-http-key-0001",planned.dayIndex)).status,409);
+ assert.equal((await preview(b,"preview-http-key-0002",planned.dayIndex)).status,404);
+ assert.equal((await preview(b,"preview-http-key-0002",planned.dayIndex,"40000000-0000-4000-8000-000000000001")).status,404);
+ assert.equal(sql("SELECT has_table_privilege('travel_planner_api','private.fixture_preview_admissions','SELECT')"),"f");
+ assert.equal(sql("SELECT has_function_privilege('anon','private.admit_fixture_preview(uuid,uuid,text,uuid,integer)','EXECUTE')"),"f");
+ assert.equal(sql("SELECT has_function_privilege('travel_planner_worker','private.admit_fixture_preview(uuid,uuid,text,uuid,integer)','EXECUTE')"),"f");
+ assert.equal((await preview({...a,"x-csrf-token":"bad"},"preview-http-key-0002",planned.dayIndex)).status,403);
+ assert.equal((await preview(a,"preview-http-key-0002",7)).status,422);
+ const raced=await Promise.all([preview(a,"preview-http-race-0001",planned.dayIndex),preview(a,"preview-http-race-0001",planned.dayIndex)]);
+ assert.deepEqual(raced.map(r=>r.status).sort(),[200,409]);
+ for(let i=0;i<6;i++)assert.equal((await preview(a,"preview-http-rate-"+i+"0001",planned.dayIndex)).status,200);
+ assert.equal((await preview(a,"preview-http-limit-0001",planned.dayIndex)).status,429);
+ assert.equal(sql("SELECT count(*) FROM private.fixture_preview_admissions WHERE job_id='"+id+"'"),"8");
+ assert.deepEqual(await dto(await read(a,id),200),ready);
+ console.log("API-19 scoped explicit preview, atomic replay, no-store and refresh cap passed");
  console.log("HTTP 202/replay/conflict/100 read-only polls/guest IDOR/CSRF/process restart/worker/result/terminal cancel passed");
  const partialRequest=requestFor(request,"unresolved");
  const partialJob=await dto(await post(a,"http-partial-key-0001",partialRequest),202);
@@ -113,6 +132,7 @@ async function main(){
  // Owned expiry only; foreign actor sees generic 404.
  sql("UPDATE private.generation_jobs SET created_at=clock_timestamp()-interval '2 hour',deadline_at=clock_timestamp()-interval '1 hour',expires_at=clock_timestamp()-interval '1 second' WHERE id='"+id+"'");
  assert.equal((await read(a,id)).status,410);assert.equal((await read(b,id)).status,404);
+ assert.equal((await preview(a,"preview-expired-key-01",planned.dayIndex)).status,410);assert.equal((await preview(b,"preview-expired-key-01",planned.dayIndex)).status,404);
  assert.equal((await post(a,key)).status,410);
  const account=store.admit(ownerA,"account-job-key-00001",fingerprint("account:"+ownerA.ownerId,request),request);
  assert.equal(account.kind,"created");if(!("generation" in account))throw Error("account missing");

@@ -1,11 +1,11 @@
 # Travel Planner — Progress
 
 - Baseline: Phase 00/01 approved by user; PRD v0.2, technical docs v0.1, backlog v0.1, AGENTS v0.1. Operational decisions remain gated.
-- Implementation: 21/36 WP done (58.3%); WP-07.02 accepted. WP-07.03 mock route provider verification passed; owner review pending; live provider gate BLOCKED.
+- Implementation: 22/36 WP done (61.1%); WP-07.03 accepted. WP-07.04 local mock implementation verified; database review pending; live provider gate BLOCKED.
 - Repository: Alcatraz006/travel-planner, private, verified read/push permissions, verified empty remote before initial publication. Owner explicitly approved initial commit and push to main; GitHub tree/commit is the authoritative synchronization evidence.
 - Environment: local/mock; no paid services or deploy; no cloud credentials.
 - Last verified: 22 Dec 2026 (Asia/Jakarta).
-- Current WP: WP-07.03 — Google adapter, authorized point resolution & route acquisition. Owner accepted WP-07.02 and authorized mock implementation, testing, docs, commit and push; no paid service, billing activation, live API or deployment.
+- Current WP: WP-07.04 — Final verification/repair and route preview. Owner accepted WP-07.03 and authorized mock implementation, testing, docs, commit and push; no paid service, billing activation, live API or deployment.
 
 ## WP-02.01 — Foundation & Repository Setup
 
@@ -242,9 +242,13 @@ Status: done (local and real isolated DB verification passed; owner accepted; li
 
 ## WP-07.03 — Authorized point resolution and route acquisition
 
-Status: review (local and actual isolated PostgreSQL verification passed; owner review pending; live BLOCKED).
+Status: done (local and actual isolated PostgreSQL verification passed; owner accepted; live BLOCKED).
 
 - Strict server-side scoped point/route provider, fixed design-only Google feature/mask allowlist, explicitly blocked Google adapter without transport, normalized directed fixture costs, typed unknown/unreachable/error, quota-backed acquisition and exact batch digest binding migration 012. Existing independent point API/static fixture itinerary untouched. See ADR-013 and [verification](evidence/WP-07.03/verification.md).
 - 21/36 approved; WP-07.03 not yet accepted. No paid service, billing activation, API live calls, key, deployment or production route claims.
 
 - OpenAPI 24 ops/52 schemas/6 examples, lint/typecheck, 191/191 unit across 26 files, production build passed. Local DB preflight missing initdb; Database #12 success at ee74e126b42cc27a1589262071406bbe90cf2dc9: https://github.com/Alcatraz006/travel-planner/actions/runs/51016786707. All steps passed; SQL digest retry/permissions and actual socket-backed provider directed projection; previous quota/race/security/catalog/fixture worker/API regression passed. Before run GitHub Free $0 billable, $0.65/$12 included compute, storage 0/0.5 GB, Actions cap $0/$0 Usage blocked; no settings changed. Existing nonblocking Node 20 and punycode warning. No new browser E2E (no UI/API/solver change); live gate remains blocked. 21/36 accepted, 22/36 (61.1%) after owner review. WP-07.04 mock-only verification/repair and route preview eligible on owner approval.
+
+## WP-07.04 — Final verification/repair and route preview
+
+Status: review pending (local tests passed; real database CI pending). Mock final graph for both worker strategies, migration 013 scoped explicit refresh, null unknowns/no navigation, private marker/replay/rate limits. Revision scope fails closed until Phase 08. ADR-014 and [verification](evidence/WP-07.04/verification.md). 22/36 approved; no live API, billing, paid service or deployment.

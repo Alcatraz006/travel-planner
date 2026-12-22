@@ -1,7 +1,7 @@
 import {fixture} from "./fixture";
 import {recommend} from "../../domain/recommendation/rank";
 import {normalizeContext} from "../../domain/itinerary/normalize";
-import {createTravelGraph} from "../../domain/itinerary/graph";
+import {createTravelGraph,type RouteCostSnapshotPort} from "../../domain/itinerary/graph";
 import {solveOptimizedManual,solveOptimizedAuto} from "../../domain/itinerary/local-improve";
 import {validateSchedule} from "../../domain/itinerary/validator";
 import {PACE_CONFIG} from "../../domain/itinerary/types";
@@ -17,7 +17,7 @@ export function validateFixtureRequest(request:GenerationRequest){
   return {ok:true as const,context:v.context,graph:createTravelGraph(f.catalog.venues.map(v=>v.id),f.snapshot)};
 }
 export type SolverOutcome={result:Proposal;error:null}|{result:null;error:"VALIDATION_FAILED"|"CONFLICT_REQUIRES_REVIEW"|"DATA_RIGHTS_BLOCKED"|"WORKER_FAILURE"};
-export function solveFixture(request:GenerationRequest):SolverOutcome{
+export function solveFixture(request:GenerationRequest,finalSnapshot:RouteCostSnapshotPort=fixture().snapshot):SolverOutcome{
   const v=validateFixtureRequest(request);
   if(!v.ok)return {result:null,error:v.code==="DATA_RIGHTS_BLOCKED"?"DATA_RIGHTS_BLOCKED":"VALIDATION_FAILED"};
   const {context,graph}=v,options={environment:"local" as const,asOfEpochMs:0,pace:PACE_CONFIG[request.input.pace]};
@@ -25,9 +25,12 @@ export function solveFixture(request:GenerationRequest):SolverOutcome{
   if(auto&&!auto.ok)return {result:null,error:"VALIDATION_FAILED"};
   // Keep canonical input intact; the legacy context.explicit field is the full internal scheduler pool here.
   const poolContext=auto?{...context,explicit:auto.pool,reasons:auto.warnings}:context;
-  const r=(auto?solveOptimizedAuto(poolContext,graph,options):solveOptimizedManual(poolContext,graph,options)).result;
+  // Final verification uses a separate authorized snapshot; no network or polling-side acquisition.
+  if(finalSnapshot.dataMode!=="fixture")return {result:null,error:"DATA_RIGHTS_BLOCKED"};
+  const finalGraph=createTravelGraph(fixture().catalog.venues.map(v=>v.id),finalSnapshot);
+  const r=(auto?solveOptimizedAuto(poolContext,graph,options,[finalGraph]):solveOptimizedManual(poolContext,graph,options,[],[finalGraph])).result;
   if(r.status==="failed")return {result:null,error:r.reason};
-  if(!validateSchedule(poolContext,r.days,r.unplaced,graph,options).valid)return {result:null,error:"CONFLICT_REQUIRES_REVIEW"};
+  if(!validateSchedule(poolContext,r.days,r.unplaced,finalGraph,options).valid)return {result:null,error:"CONFLICT_REQUIRES_REVIEW"};
   const warnings:Proposal["warnings"]=[...new Set([...r.warnings,"FIXTURE_ONLY"])].map(code=>({
     code,severity:code==="FIXTURE_ONLY"?"info":r.blockingReview&&(code==="LOCK_CONFLICT"||code==="CONFLICT_REQUIRES_REVIEW")?"blocking":"warning",affectedIds:[],
     message:code==="FIXTURE_ONLY"?"Data sintetis untuk pengujian, bukan estimasi atau jadwal perjalanan nyata.":"Tinjau kondisi dan keterbatasan jadwal sebelum menggunakan hasil.",suggestedAction:"REVIEW_DATA"}));
