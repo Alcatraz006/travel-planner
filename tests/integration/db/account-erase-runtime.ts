@@ -92,7 +92,10 @@ async function main(){
  const trip=tripSchema.parse(await created.json());
  const bCreated=await call(b,"","POST","erase-import-000002",{...input,clientDraftId:"92000000-0000-4000-8000-000000000002",generationId:null});
  assert.equal(bCreated.status,201);const bTrip=tripSchema.parse(await bCreated.json());
- const share=sql("INSERT INTO private.share_links(owner_id,trip_id,revision_id,token_hash,projection_version,projection_policy) VALUES('"+ownerA+"','"+trip.id+"','"+trip.activeRevisionId+"',decode(repeat('ab',32),'hex'),1,'{}') RETURNING id");
+ const shareResponse=await call(a,"/"+trip.id+"/shares","POST","erase-share-000001",{revisionId:trip.activeRevisionId,expiresAt:new Date(Date.now()+86400000).toISOString(),includeTimes:false});
+ assert.equal(shareResponse.status,201);
+ const shareResult=await shareResponse.json() as {share:{id:string};url:string};
+ const share=shareResult.share.id;assert.equal((await fetch(shareResult.url)).status,200);
  const cloud={...request,input:trip.draft.input,cloudContext:{tripId:trip.id,expectedRowVersion:trip.rowVersion,baseRevisionId:trip.activeRevisionId}};
  const pending=await dto(await apiGeneration(a,cloud),202);
  const worker=new PostgresWorkerStore(config),claim=worker.claim();assert.ok(claim);assert.equal(claim.id,pending.id);
@@ -115,6 +118,7 @@ async function main(){
  assert.equal((await call(b,"/"+bTrip.id)).status,200);
  assert.equal((await api(a,"mock-account/erase-status")).status,200);
  assert.equal(sql("SELECT revoked_at IS NOT NULL FROM private.share_links WHERE id='"+share+"'"),"t");
+ assert.equal((await fetch(shareResult.url)).status,404);
  assert.equal(worker.renew(claim),false);assert.equal(worker.finish(claim,null,"WORKER_FAILURE"),false);
  assert.equal((await api(a,"mock-account","POST",{account:"a",code:"123456"})).status,409);
  // Force a real second-transaction rollback; the already committed fence must remain.

@@ -1,0 +1,9 @@
+# ADR-020 — Fixed revision share, mock only
+
+Owner approved WP-08.04 and WP-08.05 implementation/push on 22 December 2026; separately approved 24 hours default, maximum 7 days, no permanent mock links. Production policy remains unapproved.
+
+- Existing four OpenAPI operations, no change to schema or production providers. Local-only disposable database migration 017 adds restricted functions over existing share_links and operation_keys.
+- 256-bit CSPRNG capability; only SHA-256 digest persisted; URL returned once; retry within 24-hour operation-key TTL returns metadata and null URL. Owner-only metadata pagination and idempotent revocation. Owner lock (802) coordinates create/read/revoke with deletion and acceptance; accepted revisions stay immutable.
+- Public projection generated on each request from accepted normalized fixture rows; source must remain the exact pending synthetic fixture, not withdrawn/expired, with matching catalog names. This exception is local synthetic-only and not publication approval. No private input, dates, addresses, provider payload, IDs, owner or private warnings. Title snapshot is user-entered and can reveal private information; explicit warning and preview acknowledgement before UI creates. Include planned times/durations only by opt-in (default off).
+- Script-free same-origin HTML, escaped values, no external loads; no-store/noindex/nofollow/no-referrer including errors, CSP; Next incoming request URL logging disabled. No token in analytics, logs, metadata, operation keys, HTML body or client persistence. Browser history/clipboard and copied content cannot be recalled.
+- Local process public-read limit 240/minute; owner cap 100 total links and 1000 live operation keys, not a production distributed denial-of-service defense. No public network or production availability. Production logging/edge redaction, licensed published content and retention/rate-limit policy remain separate gates.

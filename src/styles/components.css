@@ -87,3 +87,10 @@
 .poster-summary section, .poster-summary li { min-width: 0; overflow-wrap: anywhere; }
 .poster-canvas { display: block; width: 100%; min-width: 0; max-width: 1080px; height: auto; border: 1px solid var(--color-border); border-radius: var(--radius-card); margin-inline: auto; }
 .poster-canvas[hidden] { display: none; }
+
+/* Fixed revision sharing: long user titles and capability URL must not widen the viewport. */
+.share-panel,.share-preview,.share-link{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.share-preview,.share-link{border:1px solid var(--color-border,#d8dfd6);border-radius:12px;padding:16px}
+.share-panel input,.share-panel select{min-width:0;max-width:100%}
+.account-trips,.account-trips .stack{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+.account-trips section,.account-trips li{min-width:0;overflow-wrap:anywhere}

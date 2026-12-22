@@ -1,0 +1,30 @@
+name: Mock fixed revision share UI verification
+# Manual only; check included Actions quota and zero overage budget before dispatch.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-share-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ROUTE_PROVIDER: mock
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: npm install --global pnpm@11.25.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm api:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test:unit
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Fixture share denied in production build
+        run: pnpm test:e2e --grep 'WP-08.05'
+      - name: Verify share and account trip regressions
+        run: pnpm exec playwright test --config playwright.discovery.config.ts --grep 'WP-08.05|WP-08.02' --workers=1

@@ -1,3 +1,5 @@
+import {shareCreatedSchema,sharePageSchema} from "../../shared/contracts/share-fixture";
+import type {ShareCreate} from "../../shared/contracts/generated";
 import {z} from "zod";
 import {tripSchema,tripPageSchema,revisionPageSchema,revisionSchema} from "../../shared/contracts/trip-fixture";
 import {generationSchema} from "../../shared/contracts/generation-fixture";
@@ -45,3 +47,7 @@ export async function getEraseStatus(){
 }
 export const reauthAccount=(code:string)=>json("/api/v1/mock-account/reauth","POST",{code});
 export const eraseAccount=()=>json("/api/v1/account","DELETE",{confirm:true});
+
+export const listShares=async(id:string,cursor?:string)=>sharePageSchema.parse(await json(root+"/"+id+"/shares"+(cursor?"?cursor="+encodeURIComponent(cursor):"")));
+export const createShare=async(id:string,b:ShareCreate,key:string)=>shareCreatedSchema.parse(await json(root+"/"+id+"/shares","POST",b,key));
+export const revokeShare=(id:string,shareId:string,key:string)=>json(root+"/"+id+"/shares/"+shareId,"DELETE",undefined,key);

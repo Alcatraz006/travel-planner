@@ -2,6 +2,7 @@
 import {useCallback,useEffect,useRef,useState} from "react";
 import {ActionLink,Button,Card,StatusLabel} from "../../components/ui/primitives";
 import type {Generation,GenerationRequest,PlanInput,Revision,RevisionSummary,Trip,TripSummary} from "../../shared/contracts/generated";
+import {SharePanel} from "../shares/panel";
 import {MockAccount} from "./account";
 import {acceptRevision,cancelCloud,deleteTrip,generateCloud,getRevision,getTrip,importTrip,listRevisions,listTrips,patchTrip,pollCloud} from "./client";
 import {pending,pollDelay} from "../generation/client";
@@ -21,7 +22,7 @@ export function MyTrips({baseline}:{baseline:PlanInput}){
   async function action(fn:()=>Promise<void>){if(serial.current)return;serial.current=true;setBusy(true);setError("");try{await fn();}catch(e){setError(e instanceof Error?e.message:"Permintaan gagal.");}finally{serial.current=false;setBusy(false);}}
   const onAccount=useCallback((a:"a"|"b"|null)=>{setAccount(a);setItems([]);setCursor(null);setTrip(null);setHistory([]);setView(null);setJob(null);setQ(null);setError("");keys.current.clear();draftId.current=null;},[]);
   const running=!!job&&pending(job);
-  return <section className="stack"><h2>Perjalanan akun fixture</h2><MockAccount account={account} onChange={onAccount} disabled={busy||running}/>
+  return <section className="stack account-trips"><h2>Perjalanan akun fixture</h2><MockAccount account={account} onChange={onAccount} disabled={busy||running}/>
     {account&&<><p>Data tersimpan pada database lokal terisolasi. Tidak ada sinkronisasi perangkat atau layanan akun nyata.</p>{error&&<p role="alert">{error}</p>}
       <div className="button-row"><Button disabled={busy||running} onClick={()=>void action(async()=>{draftId.current??=crypto.randomUUID();const b={clientDraftId:draftId.current,draft:{title:"Bali — draf fixture",input:baseline},generationId:null,partialAcknowledged:false};const t=await importTrip(b,key("create",b));draftId.current=null;await refresh();await load(t.id);})}>Buat draf akun fixture</Button><Button variant="secondary" disabled={busy||running} onClick={()=>void action(refresh)}>Muat ulang perjalanan akun</Button></div>
       {items.length===0&&<p>Belum ada perjalanan akun fixture.</p>}
@@ -40,6 +41,7 @@ export function MyTrips({baseline}:{baseline:PlanInput}){
         <h3>Riwayat revisi</h3>{history.length===0&&<p>Belum ada revisi diterima.</p>}{history.map(r=><Button key={r.id} variant="secondary" disabled={busy||running} onClick={()=>void action(async()=>setView(await getRevision(trip.id,r.id)))}>Buka revisi {r.version}</Button>)}
         {historyCursor&&<Button disabled={busy||running} variant="secondary" onClick={()=>void action(async()=>{const p=await listRevisions(trip.id,historyCursor);setHistory(v=>[...v,...p.items]);setHistoryCursor(p.nextCursor);})}>Muat revisi lainnya</Button>}
         {view&&<Snapshot revision={view}/>}
+        {trip.activeRevision&&view&&<SharePanel key={trip.id+":"+view.id} tripId={trip.id} revision={view} disabled={busy||running}/> }
         {!confirm?<Button variant="secondary" disabled={busy||running} onClick={()=>setConfirm(true)}>Hapus perjalanan akun</Button>:<><StatusLabel tone="warning">Hapus perjalanan dan seluruh revisi fixture? Draf perangkat tetap tersedia.</StatusLabel><Button disabled={busy} onClick={()=>void action(async()=>{await deleteTrip(trip.id,key("delete",trip.id));setTrip(null);setView(null);setHistory([]);await refresh();})}>Ya, hapus perjalanan akun</Button><Button variant="secondary" disabled={busy} onClick={()=>setConfirm(false)}>Batal</Button></>}
       </Card>}
     </>}

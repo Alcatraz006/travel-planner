@@ -44,6 +44,7 @@ async function dto(response:Response,status:number):Promise<Generation>{
 function runProcess(){
   return execFileSync("node_modules/.bin/jiti",["src/worker/local.ts","--once"],{env,encoding:"utf8",timeout:35000,stdio:["ignore","pipe","pipe"]}).trim();
 }
+import {publicShareSchema,shareCreatedSchema,sharePageSchema,previewShare} from "../../../src/shared/contracts/share-fixture";
 import {tripSchema,revisionSchema,tripPageSchema,revisionPageSchema} from "../../../src/shared/contracts/trip-fixture";
 import type {TripCreate,RevisionAccept} from "../../../src/shared/contracts/generated";
 const tripsPath=origin+"/api/v1/trips";
@@ -84,6 +85,33 @@ async function main(){
  const list=tripPageSchema.parse(await (await call(a,"")).json());assert.ok(list.items.some(t=>t.id===trip.id));assert.equal(tripPageSchema.parse(await (await call(b,"")).json()).items.length,0);
  console.log("API-13/14 explicit live guest proof and exact input, ownership and idempotent import passed");
  // Patch must keep old immutable revision; stale CAS and replay.
+ const sharePath="/"+trip.id+"/shares",shareBody={revisionId:first.id,expiresAt:new Date(Date.now()+86400000).toISOString(),includeTimes:false};
+ assert.equal((await fetch(tripsPath+sharePath)).status,401);
+ assert.equal((await call(b,sharePath,"POST","share-foreign-0001",shareBody)).status,404);
+ assert.equal((await call({...a,origin:"https://invalid.example"},sharePath,"POST","share-origin-00001",shareBody)).status,403);
+ assert.equal((await call(a,sharePath,"POST","share-null-000001",{...shareBody,expiresAt:null})).status,422);
+ assert.equal((await call(a,sharePath,"POST","share-too-long-001",{...shareBody,expiresAt:new Date(Date.now()+8*86400000).toISOString()})).status,422);
+ const createdShare=await call(a,sharePath,"POST","share-create-00001",shareBody);assert.equal(createdShare.status,201);
+ const issued=shareCreatedSchema.parse(await createdShare.json());assert.ok(issued.url);const token=new URL(issued.url).pathname.split("/").pop()!;assert.equal(token.length,43);
+ const publicPath=origin+"/api/v1/shares/"+token;
+ const readPublic=async()=>{const r=await fetch(publicPath);assert.equal(r.status,200);assert.equal(r.headers.get("cache-control"),"no-store");assert.equal(r.headers.get("x-robots-tag"),"noindex, nofollow");assert.equal(r.headers.get("referrer-policy"),"no-referrer");return publicShareSchema.parse(await r.json());};
+ const originalShare=await readPublic();assert.deepEqual(originalShare,previewShare(first,false));
+ const html=await fetch(issued.url);assert.equal(html.status,200);assert.equal(html.headers.get("cache-control"),"no-store");assert.equal(html.headers.get("referrer-policy"),"no-referrer");assert.equal((await html.text()).includes(token),false);
+ const shareReplay=await call(a,sharePath,"POST","share-create-00001",shareBody);assert.equal(shareReplay.status,200);assert.equal(shareReplay.headers.get("x-idempotent-replay"),"true");assert.equal(shareCreatedSchema.parse(await shareReplay.json()).url,null);
+ assert.equal((await call(a,sharePath,"POST","share-create-00001",{...shareBody,includeTimes:true})).status,409);
+ assert.equal((await call(b,sharePath)).status,404);
+ const secondShare=await call(a,sharePath,"POST","share-create-00002",{...shareBody,includeTimes:true});assert.equal(secondShare.status,201);
+ const timed=shareCreatedSchema.parse(await secondShare.json());assert.ok(timed.url);
+ const timedApi=origin+"/api/v1/shares/"+new URL(timed.url).pathname.split("/").pop();
+ assert.deepEqual(publicShareSchema.parse(await (await fetch(timedApi)).json()),previewShare(first,true));
+ const page1=sharePageSchema.parse(await (await call(a,sharePath+"?limit=1")).json());assert.equal(page1.items.length,1);assert.ok(page1.nextCursor);const page2=sharePageSchema.parse(await (await call(a,sharePath+"?limit=1&cursor="+page1.nextCursor)).json());assert.equal(page2.items.length,1);assert.ok(page1.items[0].id!==page2.items[0].id);
+ assert.equal(sql("SELECT encode(token_hash,'hex') FROM private.share_links WHERE id='"+issued.share.id+"'"),createHash("sha256").update(token).digest("hex"));
+ assert.equal(sql("SELECT has_table_privilege('travel_planner_api','private.share_links','SELECT')"),"f");
+ assert.equal(sql("SELECT has_function_privilege('anon','private.fixture_share_read(bytea)','EXECUTE')"),"f");
+ sql("UPDATE private.share_links SET created_at=clock_timestamp()-interval '2 days',expires_at=clock_timestamp()-interval '1 day' WHERE id='"+timed.share.id+"'");
+ assert.equal((await fetch(timedApi)).status,404);
+ assert.equal((await call(b,sharePath+"/"+issued.share.id,"DELETE","share-revoke-foreign")).status,404);
+ console.log("DB-16/API-21/22 share digest, metadata-only replay, expiry, owner isolation and whitelist passed");
  const patch={expectedRowVersion:trip.rowVersion,title:"Bali revisi",input:{...trip.draft.input,days:4}};
  const patchedResponse=await call(a,"/"+trip.id,"PATCH","patch-trip-000001",patch);assert.equal(patchedResponse.status,200);const patched=tripSchema.parse(await patchedResponse.json());
  assert.equal(patched.rowVersion,3);assert.equal(patched.activeRevisionId,first.id);
@@ -105,6 +133,15 @@ async function main(){
  assert.equal(accepted.version,2);assert.equal(accepted.baseRevisionId,first.id);
  const current=tripSchema.parse(await (await call(a,"/"+trip.id)).json());assert.equal(current.rowVersion,4);assert.equal(current.activeRevisionId,accepted.id);
  const persisted=await call(a,"/"+trip.id+"/revisions","POST",win===0?"accept-race-000001":"accept-race-000002",accep(win===0?one.id:two.id));assert.equal(persisted.status,200);assert.deepEqual(revisionSchema.parse(await persisted.json()),accepted);
+ assert.deepEqual(await readPublic(),originalShare);
+ // Current source withdrawal disables all further recipient reads; restore only synthetic test source.
+ sql("UPDATE private.data_sources SET review_status='withdrawn' WHERE id='10000000-0000-4000-8000-000000000001'");
+ assert.equal((await fetch(publicPath)).status,404);
+ sql("UPDATE private.data_sources SET review_status='pending' WHERE id='10000000-0000-4000-8000-000000000001'");
+ assert.deepEqual(await readPublic(),originalShare);
+ assert.equal((await call(a,sharePath+"/"+issued.share.id,"DELETE","share-revoke-00001")).status,204);
+ assert.equal((await call(a,sharePath+"/"+issued.share.id,"DELETE","share-revoke-00001")).status,204);
+ assert.equal((await fetch(publicPath)).status,404);assert.equal((await fetch(issued.url)).status,404);
  assert.equal(revisionPageSchema.parse(await (await call(a,"/"+trip.id+"/revisions?limit=1")).json()).items.length,1);
  assert.deepEqual(revisionSchema.parse(await (await call(a,"/"+trip.id+"/revisions/"+first.id)).json()),first);
  assert.equal(sql("SELECT count(*) FROM public.itinerary_revisions WHERE trip_id='"+trip.id+"'"),"2");
@@ -147,8 +184,11 @@ async function main(){
  const partial=await call(a,"","POST","partial-import-0004",{...partialInput,partialAcknowledged:true},guest);assert.equal(partial.status,201);
  assert.equal(tripSchema.parse(await partial.json()).activeRevision?.partialAcknowledged,true);
  console.log("API-18 DB-06 partial acknowledgement, duplicate accounting and blocking warnings passed");
+ const activeLink=await call(a,sharePath,"POST","share-create-00003",{...shareBody,revisionId:accepted.id});assert.equal(activeLink.status,201);const activeUrl=shareCreatedSchema.parse(await activeLink.json()).url!;
+ assert.equal((await fetch(activeUrl)).status,200);
  // Deletion cascades revisions/jobs and removes replay snapshots, keeps minimal tombstone.
  assert.equal((await call(a,"/"+trip.id,"DELETE","delete-trip-000001")).status,204);
+ assert.equal((await fetch(activeUrl)).status,404);
  const deleted=await call(a,"/"+trip.id,"DELETE","delete-trip-000001");assert.equal(deleted.status,204);assert.equal(deleted.headers.get("x-idempotent-replay"),"true");
  assert.equal((await call(a,"/"+trip.id)).status,404);
  assert.equal((await call(a,"","POST","import-trip-000001",input,guest)).status,404);

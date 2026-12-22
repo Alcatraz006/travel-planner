@@ -69,6 +69,11 @@ export class PostgresApiStore implements LocalApiStore{
     const uid=(v:string|null)=>v===null?"NULL::uuid":cast(uuid.parse(v),"uuid");
     return this.client.query("SELECT private.fixture_trip_command("+[uid(owner),uid(guest),txt(z.enum(["list","read","create","patch","delete","revisions","revision","accept"]).parse(op)),uid(trip),uid(revision),key===null?"NULL::text":txt(key),hash===null?"NULL::bytea":bytes(hash),cast(JSON.stringify(body),"jsonb"),uid(cursor),z.number().int().min(1).max(50).parse(limit)].join(",")+")");
   }
+  shareCommand(owner:string,op:"list"|"create"|"revoke",trip:string,share:string|null,key:string|null,hash:string|null,tokenHash:string|null,body:unknown,cursor:string|null,limit:number){
+    const uid=(v:string|null)=>v===null?"NULL::uuid":cast(uuid.parse(v),"uuid");
+    return this.client.query("SELECT private.fixture_share_command("+[uid(owner),txt(op),uid(trip),uid(share),key===null?"NULL::text":txt(key),hash===null?"NULL::bytea":bytes(hash),tokenHash===null?"NULL::bytea":bytes(tokenHash),cast(JSON.stringify(body),"jsonb"),uid(cursor),z.number().int().min(1).max(50).parse(limit)].join(",")+")");
+  }
+  readShare(hash:string){return this.client.query("SELECT private.fixture_share_read("+bytes(hash)+")");}
   cancel(actor:Actor,id:string):Lookup{return lookupSchema.parse(this.client.query("SELECT private.cancel_fixture_generation("+actorArgs(actor)+","+cast(uuid.parse(id),"uuid")+")"));}
 }
 export class PostgresWorkerStore implements WorkerStore{

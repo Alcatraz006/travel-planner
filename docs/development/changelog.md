@@ -193,3 +193,9 @@
 
 ## 2026-12-22 — WP-08.04 verified; owner review pending
 - Foundation #28 initial 3 long-text HTML summary overflow failures (75/78 discovery passed; 219 unit, 30 production E2E and other checks passed). Corrected scoped visual grid/wrapping; targeted visual UI #1 12/12 passed all three viewports including screenshot/PNG parity, active revision update and revoked access. Final local checks passed, combined 78 unique discovery tests pass. No DB/API change. GitHub billable $0; no paid/live services, billing activation or deployment.
+
+## WP-08.05 — mock fixed revision sharing
+
+- Added owner-only fixed accepted revision create/list/revoke and public capability read with SHA-256 digest storage, one-time URL, metadata-only replay, explicit expiry and source/delete checks.
+- Added owner whitelist preview/consent, optional times, link history/revocation, script-free recipient HTML and token-path privacy headers/logging guard.
+- Added disposable DB/API integration, projection/HTML unit, responsive UI and production deny tests. ADR-020 records approved mock TTL and residual production gates; verification pending.

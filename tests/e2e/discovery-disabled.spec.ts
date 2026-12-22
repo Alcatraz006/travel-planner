@@ -19,3 +19,12 @@ test("WP-08.02 fixture account and trip storage fail closed in production",async
     const r=await request.get(path);expect(r.status()).toBe(503);expect(r.headers()["cache-control"]).toBe("no-store");
   }
 });
+test("WP-08.05 fixture share fails closed in production, even with a well-formed token",async({request})=>{
+  const token="A".repeat(43);
+  for(const path of ["/share/"+token,"/api/v1/shares/"+token]){
+    const r=await request.get(path);expect(r.status()).toBe(404);
+    expect(r.headers()["cache-control"]).toBe("no-store");expect(r.headers()["x-robots-tag"]).toBe("noindex, nofollow");expect(r.headers()["referrer-policy"]).toBe("no-referrer");
+    expect(await r.text()).not.toContain(token);
+  }
+  const r=await request.get("/api/v1/trips/91000000-0000-4000-8000-000000000001/shares");expect(r.status()).toBe(503);
+});
