@@ -46,7 +46,7 @@ def privileges():
         FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname IN ('public','private','auth')
       UNION ALL SELECT 'type:'||n.nspname||'.'||t.typname,t.typowner,t.typacl,'T'::"char"
         FROM pg_type t JOIN pg_namespace n ON n.oid=t.typnamespace WHERE n.nspname IN ('public','private','auth')
-      UNION ALL SELECT 'default:'||pg_get_userbyid(d.defaclrole)||':'||coalesce(n.nspname,'global')||':'||d.defaclobjtype,d.defaclrole,d.defaclacl,d.defaclobjtype
+      UNION ALL SELECT 'default:'||pg_get_userbyid(d.defaclrole)||':'||coalesce(n.nspname,'global')||':'||d.defaclobjtype::text,d.defaclrole,d.defaclacl,d.defaclobjtype
         FROM pg_default_acl d LEFT JOIN pg_namespace n ON n.oid=d.defaclnamespace WHERE d.defaclnamespace=0 OR n.nspname IN ('public','private','auth')
     ) SELECT jsonb_object_agg(name,jsonb_build_object('owner',pg_get_userbyid(owner),'acl',coalesce((SELECT jsonb_agg(jsonb_build_array(pg_get_userbyid(g.grantor),CASE WHEN g.grantee=0 THEN 'PUBLIC' ELSE pg_get_userbyid(g.grantee) END,g.privilege_type,g.is_grantable) ORDER BY g.grantor,g.grantee,g.privilege_type,g.is_grantable) FROM aclexplode(coalesce(acl,acldefault(kind,owner))) g),'[]'::jsonb))) FROM objects
     """)
