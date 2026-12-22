@@ -16,3 +16,24 @@ OpenAPI check 24 operations/52 schemas/6 examples; ESLint zero warnings; Next ty
 Verified matrix IDs programmatically: 79 rows, 79 unique, zero missing or duplicate IDs. A separate loopback Next development smoke captured stdout/stderr to a temporary file. A synthetic marker in invalid Bearer, capability-shaped share path and region query was not reflected in HTTP responses or captured application log; 401/404/200 respectively and share no-store verified. Temporary log removed after count-only assertion. This is a targeted local logging check, not a hosting/proxy audit.
 
 Implementation pushed to main at 82fc1e52aabcb66dcab6236e8d42c94816247150 (11 changed paths verified against local blob hashes). Manually dispatched [Database #21](https://github.com/Alcatraz006/travel-planner/actions/runs/51177821389) and [Foundation #30](https://github.com/Alcatraz006/travel-planner/actions/runs/51177895723) on that commit after quota and zero budget checks. Both in progress; final conclusions pending. No extra automatic runs or deployment.
+
+## Threat review disposition
+Severity here is a qualitative mock-scope review, not CVSS or production certification.
+
+| Threat | Evidence / mitigation | Disposition |
+|---|---|---|
+| Mixed credential fallback | Reject any Authorization on fixture cookie paths; valid session remains after rejected mixed logout | Defect fixed; targeted DB #21 passed with six new assertions |
+| Cross-owner access / stale write | SQL roles, distinct guest/account scopes, ownership and immutable revision CAS | DB #21 passed |
+| CSRF / cookie theft | Exact origin, guest-bound CSRF, fixture custom header, HttpOnly Secure SameSite, expiry | Existing unit + DB #21 passed; real auth integration blocked |
+| XSS / share leaks | Escaped reader strings; strict projections, no-store, no-referrer and CSP | Unit and isolated DB passed; browser regression pending |
+| SSRF / SQL injection | No user-directed fetch; blocked live adapter; scoped IDs + local socket only and SQL fixed templates | Unit and DB #21 passed; production transport not tested |
+| Quota exhaustion / lost worker | Atomic reservation, retry limit, conservative settlement, independent fence during races | DB #21 passed |
+| Deletion / resurrection | Reauth, revoke, bounded tombstone, independent erase race, resume and expiry | DB #21 passed; actual staging backup/restore still open |
+| Log/bundle secret disclosure | Synthetic response/log and client bundle checks; no credential values in output | Targeted checks passed, hosting/proxy logging and exhaustive scanning not verified |
+| Dependency/advisory risk | Pinned lockfile, no new deps, frozen install; no external vulnerability registry scan | OPEN before release, no claim of known-vulnerability clearance |
+| Device accessibility | WP-09.02 automated snapshot, keyboard and contrast | Manual audit OPEN (owner-approved mock checkpoint only) |
+
+No critical/high issue was identified as unresolved within the exercised mock assertions, but this cannot establish absence of undiscovered vulnerabilities. Full release is blocked by outstanding security review, dependency advisory check, manual accessibility, restore, live provider and production gates.
+
+## Database verification complete
+[Database #21 job](https://github.com/Alcatraz006/travel-planner/actions/runs/51177821389/job/158064187552) SUCCESS at implementation 82fc1e52aabcb66dcab6236e8d42c94816247150; all steps completed. Actual isolated PostgreSQL, socket adapter and separate processes: DB-01–05/default deny, independent lease/stale fence and atomic quota, catalog rights gate, durable admission replay/conflict and 100 read-only polls, manual/auto, route preview, edit lock/cancel, quota settlement, explicit import, share digest/replay/revoke/expiry, concurrent acceptance/CAS, partial acceptance protections, trip delete and account deletion/rollback/resume, recovery sweep and tombstone expiry all passed. The mixed-credential assertions in trip-runtime.ts executed before import and passed; zero mock account fallback on supplied invalid Bearer. No production database or remote SQL was used.
