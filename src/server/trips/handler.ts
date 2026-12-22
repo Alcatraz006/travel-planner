@@ -15,7 +15,7 @@ const id=z.uuid(),mutation=(op:Op)=>["create","patch","delete","accept"].include
 async function payload(request:Request){
   if(!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(request.headers.get("content-type")??"")||!request.body)throw new Fault(400,"MALFORMED_REQUEST");
   const reader=request.body.getReader(),chunks:Uint8Array[]=[];let size=0;
-  for(;;){const {value,done}=await reader.read();if(done)break;size+=value.length;if(size>32768){void reader.cancel();throw new Fault(413,"PAYLOAD_TOO_LARGE");}chunks.push(value);}
+  for(;;){const {value,done}=await reader.read();if(done)break;size+=value.length;if(size>32768){void reader.cancel().catch(()=>{});throw new Fault(413,"PAYLOAD_TOO_LARGE");}chunks.push(value);}
   try{return JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(Buffer.concat(chunks)));}catch{throw new Fault(400,"MALFORMED_REQUEST");}
 }
 function normalized(input:PlanInput){
@@ -48,7 +48,7 @@ export async function trips(request:Request,op:Op,tripId:string|null=null,revisi
         body={...parsed.data,...(parsed.data.input?{input:normalized(parsed.data.input)}:{})};
       }else if(op==="accept"){
         const parsed=acceptSchema.safeParse(await payload(request));if(!parsed.success)throw new Fault(422,"VALIDATION_FAILED");body=parsed.data;
-      }else if(request.body!==null){const reader=request.body.getReader();if(!(await reader.read()).done){void reader.cancel();throw new Fault(400,"MALFORMED_REQUEST");}}
+      }else if(request.body!==null){const reader=request.body.getReader();if(!(await reader.read()).done){void reader.cancel().catch(()=>{});throw new Fault(400,"MALFORMED_REQUEST");}}
       // Canonical semantic hash, bound to actor, operation and target. Reuse stable generation fingerprint helper.
       hash=createHash("sha256").update(JSON.stringify({owner,op,tripId,body})).digest("hex");
     }

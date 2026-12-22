@@ -65,6 +65,14 @@ async function main(){
  await start();
  const a=await login("a"),b=await login("b"),guest=await bootstrap(),other=await bootstrap();
  assert.equal((await fetch(tripsPath)).status,401);
+ const mixed={...a,authorization:"Bearer invalid"};
+ assert.equal((await call(mixed,"")).status,401);
+ assert.equal((await call(mixed,"","POST","mixed-auth-key-0001",{})).status,401);
+ assert.equal((await fetch(origin+"/api/v1/mock-account",{headers:mixed})).status,401);
+ assert.equal((await fetch(origin+"/api/v1/mock-account",{method:"DELETE",headers:mixed})).status,401);
+ assert.equal((await fetch(origin+"/api/v1/generations/50000000-0000-4000-8000-000000000001",{headers:mixed})).status,401);
+ // Invalid mixed credentials must not revoke the legitimate cookie.
+ assert.equal((await fetch(origin+"/api/v1/mock-account",{headers:a})).status,200);
  assert.equal((await call({...a,"x-mock-account":"0"},"","POST","missing-csrf-000001",{})).status,403);
  const g=await dto(await post(guest,"trip-guest-job-00001"),202);assert.equal(runProcess(),"finished");const ready=await dto(await read(guest,g.id),200);assert.ok(ready.result);
  const input:TripCreate={clientDraftId:"91000000-0000-4000-8000-000000000001",draft:{title:"Bali fixture",input:ready.result.input},generationId:g.id,partialAcknowledged:false};

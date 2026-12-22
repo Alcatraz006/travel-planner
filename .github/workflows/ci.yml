@@ -26,7 +26,8 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test:unit
-      - run: pnpm build
+      - name: Build and audit production client bundle
+        run: bash scripts/run-security-bundle-check.sh
       - name: Verify discovery HTTP contracts locally
         run: bash scripts/run-discovery-smoke.sh development
       - name: Verify discovery production fail closed

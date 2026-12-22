@@ -18,7 +18,9 @@ function mutation(request:Request,c:Config){
   requireOrigin(request.headers,c.origin);
   if(request.headers.get("x-mock-account")!=="1")throw new IdentityError(403,"CSRF_INVALID","Permintaan akun tidak dapat diverifikasi.");
 }
+function rejectBearer(request:Request){if(request.headers.has("authorization"))throw unauthorized();}
 function credential(request:Request,c:Config){
+  rejectBearer(request);
   const matches=(request.headers.get("cookie")??"").split(";").map(v=>v.trim()).filter(v=>v.startsWith("tp_mock_account="));
   const token=matches.length===1?matches[0].slice("tp_mock_account=".length):"";
   const m=/^([ab])\.(\d{10})\.([A-Za-z0-9_-]{22})\.([A-Za-z0-9_-]{43})$/.exec(token);
@@ -46,7 +48,7 @@ async function body(request:Request):Promise<unknown>{
 const fail=(e:unknown)=>e instanceof IdentityError?errorResponse(e.status,e.code,e.message):errorResponse(503,"SERVICE_UNAVAILABLE","Akun fixture sementara tidak tersedia. Silakan coba lagi.");
 export async function mockAccount(request:Request){
   try{
-    const c=settings();
+    const c=settings();rejectBearer(request);
     if(request.method==="GET"){const a=credential(request,c);if(!c.store.accountSession(a.ownerId,a.hash,"verify"))throw unauthorized();return Response.json({account:a.account},{headers:headers()});}
     mutation(request,c);
     let prior:ReturnType<typeof credential>|undefined;

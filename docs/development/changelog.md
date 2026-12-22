@@ -218,3 +218,6 @@
 ## 2026-12-23 — WP-09.02 automated mock verification
 - Foundation #29 passed API/lint/types/226 unit/build/HTTP/36 production E2E, 81/90 discovery; nine harness failures reproduced in focused #1. Corrected test expiry format, sRGB contrast conversion and heading wait only. Focused #2 passed 9/9; combined 352 unique passing tests, no new application changes in retest or database/API changes. Full Foundation rerun not performed.
 - Manual physical keyboard, real screen reader and non-Chromium checks remain open; owner mock checkpoint review pending. Included GitHub Actions usage USD 1.33/12, fully discounted; no paid service, billing activation, live API or deployment.
+
+## WP-09.03 — mock security and canonical regression
+- Owner accepted WP-09.02 with manual accessibility gate retained. Added 79-case traceability, cross-cutting security tests, and synthetic-only production bundle audit. Fixed mixed credential ambiguity on fixture account routes and caught stream cancellation failures. Actual DB/security regression pending; restore and live gates open. No billing, live API, paid services or deployment.
