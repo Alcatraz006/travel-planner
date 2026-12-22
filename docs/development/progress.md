@@ -1,11 +1,11 @@
 # Travel Planner — Progress
 
 - Baseline: Phase 00/01 approved by user; PRD v0.2, technical docs v0.1, backlog v0.1, AGENTS v0.1. Operational decisions remain gated.
-- Implementation: 16/36 WP done (44.4%); WP-05.05 approved by owner. WP-05.06 implementation; verification pending.
+- Implementation: 16/36 WP done (44.4%); WP-05.05 approved by owner. WP-05.06 verified; owner review pending.
 - Repository: Alcatraz006/travel-planner, private, verified read/push permissions, verified empty remote before initial publication. Owner explicitly approved initial commit and push to main; GitHub tree/commit is the authoritative synchronization evidence.
 - Environment: local/mock; no paid services or deploy; no cloud credentials.
 - Last verified: 22 Dec 2026 (Asia/Jakarta).
-- Current WP: WP-05.06 — Generating, overview, timeline and insight (mock; verification pending). Owner approved WP-05.05 and authorized WP-05.06 implementation, tests, commit and push; no paid services or deployment.
+- Current WP: WP-05.06 — Generating, overview, timeline and insight (mock; review pending). Owner approved WP-05.05 and authorized WP-05.06 implementation, tests, commit and push; no paid services or deployment.
 
 ## WP-02.01 — Foundation & Repository Setup
 
@@ -190,10 +190,12 @@ Status: done (required local/CI checks passed; WP-05.05 approved by owner on 22 
 
 ## WP-05.06 — Generating, overview, timeline and insight (mock)
 
-Status: implementation (verification pending).
+Status: review (required local/CI checks passed; owner review pending).
 
 - Development-only fixture demo from manual draft setup; explicit separate Bali three-day baseline or unresolved origin partial. No remapping catalog IDs, no private draft input upload or write. Production route unavailable.
 - Scoped API client uses guest bootstrap, CSRF, same-key admission recovery, read-only bounded polling, server stage and cancel confirmation, retry only by user; sessionStorage retains only opaque job/key/scenario for tab reload. No fake progress or live ETA.
 - IA-09–11 fixture review in one route, tabs summary/timeline; exact candidate accounting, visit minutes separate from unknown journey time, flexible days, warnings/reasons and partial/failed/cancelled/expiry. No revision acceptance or real map.
-- Four additional unit cases, 12 development and 3 production browser cases; actual isolated DB HTTP API-05 ready and partial client accounting assertions. Local chromium and PostgreSQL binaries unavailable; manual CI required. See evidence/WP-05.06/verification.md.
-- Phase 05 exit pending local/CI verification and owner review; next WP-06.01 after exit approval.
+- Four additional unit cases, 12 development and 3 production browser cases; actual isolated DB HTTP API-05 ready and partial client accounting assertions. Local Chromium and PostgreSQL binaries unavailable; required manual CI completed. See evidence/WP-05.06/verification.md.
+- Phase 05 exit criteria verified for mock scope: deterministic solver, durable queue/worker and transparent result; owner WP-05.06 and Phase 05 exit approval pending. Next WP-06.01 after approval. 16/36 approved (44.4%); 17/36 (47.2%) after approval.
+
+- Database #8 passed at 877876cb793819bc95ee25d4c066fccc99888ea2, actual PostgreSQL 18.7 HTTP/worker API-05 ready and partial exact client accounting plus lifecycle/security regressions: https://github.com/Alcatraz006/travel-planner/actions/runs/50995006901. Foundation #19 initially passed 36/45 development E2E; nine test locator ambiguity failures corrected in test-only aeed6f5e6fb155fe4983ddfa64c50b4a437ddb60 (no runtime change). Foundation #20 succeeded on corrected SHA: frozen install, OpenAPI, lint/types, 154 unit + 21 production + 45 development E2E = 220/220, build, both HTTP smoke suites, no skips: https://github.com/Alcatraz006/travel-planner/actions/runs/50996208103. Existing nonblocking Node 20/punycode deprecation. Before retry GitHub Free $0 billable, $0.46/$12 compute, 0/0.5 GB storage, $0 Actions Usage blocked, no settings change, no paid service/deploy.
