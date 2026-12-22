@@ -43,3 +43,13 @@ if [[ "${TRAVEL_PLANNER_TEST_CATALOG:-0}" == 1 ]]; then
   psql -X -v ON_ERROR_STOP=1 -d travel_planner_test -c "SET travel_planner.catalog_mode='local_review'" -f "$WORK/catalog-review.sql"
   psql -X -v ON_ERROR_STOP=1 -d travel_planner_test -f "$ROOT/tests/integration/db/catalog.sql"
 fi
+
+if [[ "${TRAVEL_PLANNER_TEST_GENERATION:-0}" == 1 ]]; then
+  [[ "${TRAVEL_PLANNER_TEST_CATALOG:-0}" == 1 ]] || { echo 'Generation requires existing catalog/security foundation' >&2; exit 2; }
+  psql -X -v ON_ERROR_STOP=1 -d travel_planner_test -f "$ROOT/supabase/migrations/20261221000900_generation_runtime.sql"
+  cd "$ROOT"
+  psql -X -v ON_ERROR_STOP=1 -d travel_planner_test -f "$ROOT/tests/integration/db/generation-grants.sql"
+  python3 "$ROOT/tests/integration/db/generation-race.py"
+  pnpm exec jiti tests/integration/db/generation-runtime.ts
+  echo "WP-05.05 durable fixture generation integration passed"
+fi

@@ -1,0 +1,70 @@
+import {execFileSync} from "node:child_process";
+import {statSync,realpathSync} from "node:fs";
+import {userInfo} from "node:os";
+import {join,basename} from "node:path";
+import {z} from "zod";
+import type {Actor,GuestRecord} from "../security/identity";
+import type {Generation,GenerationRequest,Proposal} from "../../shared/contracts/generated";
+import {generationRequestSchema,generationSchema,stageSchema,uuid} from "./contracts";
+import type {Admission,Claim,LocalApiStore,Lookup,WorkerStore} from "./store";
+import type {SolverOutcome} from "./solver";
+const hex=(v:string)=>Buffer.from(v,"utf8").toString("hex");
+// SQL templates are constant; values are encoded as hex then decoded server-side.
+// No shell, no arbitrary SQL supplied by callers, no inherited PG* environment.
+const txt=(v:string)=>"convert_from(decode('"+hex(v)+"','hex'),'UTF8')";
+const cast=(v:string,type:"uuid"|"bigint"|"timestamptz"|"jsonb")=>txt(v)+"::"+type;
+const bytes=(v:string)=>{if(!/^[a-f0-9]{64}$/.test(v))throw Error("Invalid digest");return "decode('"+v+"','hex')";};
+const actorArgs=(a:Actor)=>a.scope==="guest"?"NULL::uuid,"+cast(uuid.parse(a.guestId),"uuid"):cast(uuid.parse(a.ownerId),"uuid")+",NULL::uuid";
+const claimArgs=(c:Claim)=>cast(uuid.parse(c.id),"uuid")+","+cast(z.string().regex(/^\d{1,19}$/).parse(c.fence),"bigint");
+const lookupSchema=z.union([z.strictObject({kind:z.enum(["missing","expired"])}),z.strictObject({kind:z.literal("found"),generation:generationSchema})]);
+const admissionSchema=z.union([z.strictObject({kind:z.enum(["missing","expired","conflict","limited"])}),z.strictObject({kind:z.enum(["created","replay"]),generation:generationSchema})]);
+export type SocketConfig={socket:string;port:number};
+/** Only a user-owned, private disposable cluster, no network or production database URL. */
+export function localSocket(socket:string,port:number):SocketConfig{
+  if(!socket.startsWith("/")||!/^travel-planner-db\.[A-Za-z0-9]+$/.test(basename(socket))||realpathSync(socket)!==socket||!Number.isInteger(port)||port<1024||port>65535)throw Error("Local database disabled");
+  const dir=statSync(socket),sock=statSync(join(socket,".s.PGSQL."+port));
+  if(!dir.isDirectory()||!sock.isSocket()||dir.uid!==process.getuid?.()||(dir.mode&0o077)!==0||sock.uid!==dir.uid)throw Error("Local database disabled");
+  return {socket,port};
+}
+class Client{
+  constructor(private config:SocketConfig,private role:"travel_planner_api"|"travel_planner_worker"){}
+  query(sql:string):unknown{
+    try{
+      const c=localSocket(this.config.socket,this.config.port);
+      const out=execFileSync("psql",["-X","-qAt","-w","-v","ON_ERROR_STOP=1","--host",c.socket,"--port",String(c.port),"--username",userInfo().username,"--dbname","travel_planner_test"],
+        {encoding:"utf8",input:"SET statement_timeout='4s'; SET lock_timeout='3s'; SET ROLE "+this.role+"; "+sql+";\n",timeout:6000,maxBuffer:262144,
+        env:{PATH:process.env.PATH??"/usr/bin:/bin",LC_ALL:"C",PGCONNECT_TIMEOUT:"2",NODE_ENV:"development"},stdio:["pipe","pipe","pipe"]});
+      const value=out.trim();return value?JSON.parse(value):null;
+    }catch{throw Error("Local generation store unavailable");}
+  }
+}
+export class PostgresApiStore implements LocalApiStore{
+  private client:Client;
+  constructor(config:SocketConfig){this.client=new Client(config,"travel_planner_api");}
+  find(digest:string):GuestRecord|undefined{
+    const row=this.client.query("SELECT private.fixture_guest_find("+bytes(digest)+")");
+    return row===null?undefined:z.strictObject({id:uuid,digest:z.string().regex(/^[a-f0-9]{64}$/),expiresAt:z.number().int(),revoked:z.boolean()}).parse(row);
+  }
+  create(record:GuestRecord):boolean{
+    return z.boolean().parse(this.client.query("SELECT to_jsonb(private.fixture_guest_create("+cast(record.id,"uuid")+","+bytes(record.digest)+","+cast(new Date(record.expiresAt).toISOString(),"timestamptz")+"))"));
+  }
+  admit(actor:Actor,key:string,hash:string,request:GenerationRequest):Admission{
+    return admissionSchema.parse(this.client.query("SELECT private.admit_fixture_generation("+actorArgs(actor)+","+txt(key)+","+bytes(hash)+","+cast(JSON.stringify(request),"jsonb")+")"));
+  }
+  read(actor:Actor,id:string):Lookup{return lookupSchema.parse(this.client.query("SELECT private.read_fixture_generation("+actorArgs(actor)+","+cast(uuid.parse(id),"uuid")+")"));}
+  cancel(actor:Actor,id:string):Lookup{return lookupSchema.parse(this.client.query("SELECT private.cancel_fixture_generation("+actorArgs(actor)+","+cast(uuid.parse(id),"uuid")+")"));}
+}
+export class PostgresWorkerStore implements WorkerStore{
+  private client:Client;
+  constructor(config:SocketConfig){this.client=new Client(config,"travel_planner_worker");}
+  claim():Claim|null{
+    const row=this.client.query("SELECT jsonb_build_object('id',id,'fence',fencing_token::text,'request',input_snapshot) FROM private.claim_job(1::smallint,'fixture-v0.1',2,interval '20 seconds')");
+    return row===null?null:z.strictObject({id:uuid,fence:z.string().regex(/^\d{1,19}$/),request:generationRequestSchema}).parse(row);
+  }
+  reap(){return z.number().int().parse(this.client.query("SELECT to_jsonb(private.reap_fixture_jobs(2,100,interval '1 second'))"));}
+  purge(){return z.number().int().parse(this.client.query("SELECT to_jsonb(private.purge_fixture_generations())"));}
+  renew(c:Claim){return z.boolean().parse(this.client.query("SELECT to_jsonb(private.renew_job("+claimArgs(c)+",interval '20 seconds'))"));}
+  stage(c:Claim,stage:NonNullable<Generation["stage"]>){return z.boolean().parse(this.client.query("SELECT to_jsonb(private.fixture_job_stage("+claimArgs(c)+","+txt(stageSchema.parse(stage))+"))"));}
+  finish(c:Claim,result:Proposal|null,error:SolverOutcome["error"]){return z.boolean().parse(this.client.query("SELECT to_jsonb(private.finish_fixture_generation("+claimArgs(c)+","+(result?cast(JSON.stringify(result),"jsonb"):"NULL::jsonb")+","+(error?txt(error):"NULL::text")+"))"));}
+  retry(c:Claim){return z.boolean().parse(this.client.query("SELECT to_jsonb(private.retry_fixture_generation("+claimArgs(c)+"))"));}
+}

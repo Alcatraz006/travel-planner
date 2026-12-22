@@ -3,6 +3,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 export NEXT_TELEMETRY_DISABLED=1 CATALOG_MODE=local-review AUTH_MODE=local-mock
+export GENERATION_MODE=disabled
 port=4317
 mode="${1:-development}"
 if [[ "$mode" == production ]]; then
@@ -17,3 +18,4 @@ pid=$!
 trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; rm -f "$log"' EXIT
 if ! timeout 150s node scripts/discovery-smoke.mjs "${args[@]}"; then tail -40 "$log"; exit 1; fi
 if ! timeout 150s node scripts/point-smoke.mjs "${args[@]}"; then tail -40 "$log"; exit 1; fi
+if ! timeout 150s node scripts/generation-disabled-smoke.mjs; then tail -40 "$log"; exit 1; fi

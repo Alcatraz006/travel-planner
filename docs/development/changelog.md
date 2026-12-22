@@ -109,3 +109,7 @@
 - Shared lexicographic objective, bounded improvement/verification repair and independent final replay. Strict exact or reschedule edit preview, verified base and injected permission gates. No dependency, API contract, UI, migration, live provider or persistence. Initial 141 unit tests passed.
 
 - Foundation verification #16 at bbc0901 passed clean install, contract/lint/type/build, both HTTP suites, 141 unit, 18 production E2E and 33 development E2E. Review pending; no new paid services or deployment.
+
+## 2026-12-22 — WP-05.04 accepted and WP-05.05 durable fixture queue
+- Owner accepted WP-05.04 and approved WP-05.05 with tests, commit and push; no paid services/deployment.
+- Migration 009 scoped lifecycle, persistent local guest, canonical replay, three API endpoints, independent mock worker, fenced completion/retry/reaper. Nine new unit tests, independent PostgreSQL race and real HTTP restart tests authored. No new dependencies, UI/contract changes or live provider. Database and regression CI pending.
