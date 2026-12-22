@@ -11,3 +11,8 @@ Owner accepted WP-09.02 automated mock checkpoint with manual accessibility gate
 
 ## Local execution — 23 Dec 2026 WIB
 OpenAPI check 24 operations/52 schemas/6 examples; ESLint zero warnings; Next typegen/TypeScript; 231/231 unit tests across 34 files (five new security cases); production build and 26 client assets / 982,479 bytes with zero synthetic secret/private marker matches; production loopback HTTP discovery 5/5, point resolve denial and generation 3/3 fail-closed passed. First overlapping baseline build observed temporary test typing issue (countryCode literal); corrected and entire local suite rerun as above. No local PostgreSQL executable or Chromium executable; disposable CI regression pending.
+
+## Local redaction and workflow checkpoint
+Verified matrix IDs programmatically: 79 rows, 79 unique, zero missing or duplicate IDs. A separate loopback Next development smoke captured stdout/stderr to a temporary file. A synthetic marker in invalid Bearer, capability-shaped share path and region query was not reflected in HTTP responses or captured application log; 401/404/200 respectively and share no-store verified. Temporary log removed after count-only assertion. This is a targeted local logging check, not a hosting/proxy audit.
+
+Implementation pushed to main at 82fc1e52aabcb66dcab6236e8d42c94816247150 (11 changed paths verified against local blob hashes). Manually dispatched [Database #21](https://github.com/Alcatraz006/travel-planner/actions/runs/51177821389) and [Foundation #30](https://github.com/Alcatraz006/travel-planner/actions/runs/51177895723) on that commit after quota and zero budget checks. Both in progress; final conclusions pending. No extra automatic runs or deployment.
