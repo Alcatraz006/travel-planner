@@ -25,15 +25,36 @@ Severity here is a qualitative mock-scope review, not CVSS or production certifi
 | Mixed credential fallback | Reject any Authorization on fixture cookie paths; valid session remains after rejected mixed logout | Defect fixed; targeted DB #21 passed with six new assertions |
 | Cross-owner access / stale write | SQL roles, distinct guest/account scopes, ownership and immutable revision CAS | DB #21 passed |
 | CSRF / cookie theft | Exact origin, guest-bound CSRF, fixture custom header, HttpOnly Secure SameSite, expiry | Existing unit + DB #21 passed; real auth integration blocked |
-| XSS / share leaks | Escaped reader strings; strict projections, no-store, no-referrer and CSP | Unit and isolated DB passed; browser regression pending |
+| XSS / share leaks | Escaped reader strings; strict projections, no-store, no-referrer and CSP | Unit, isolated DB and Foundation #30 browser regression passed |
 | SSRF / SQL injection | No user-directed fetch; blocked live adapter; scoped IDs + local socket only and SQL fixed templates | Unit and DB #21 passed; production transport not tested |
 | Quota exhaustion / lost worker | Atomic reservation, retry limit, conservative settlement, independent fence during races | DB #21 passed |
 | Deletion / resurrection | Reauth, revoke, bounded tombstone, independent erase race, resume and expiry | DB #21 passed; actual staging backup/restore still open |
 | Log/bundle secret disclosure | Synthetic response/log and client bundle checks; no credential values in output | Targeted checks passed, hosting/proxy logging and exhaustive scanning not verified |
 | Dependency/advisory risk | Pinned lockfile, no new deps, frozen install; no external vulnerability registry scan | OPEN before release, no claim of known-vulnerability clearance |
-| Device accessibility | WP-09.02 automated snapshot, keyboard and contrast | Manual audit OPEN (owner-approved mock checkpoint only) |
+| Device accessibility | WP-09.02 automated snapshot, keyboard and contrast | Automated regression passed; manual audit OPEN (owner-approved mock checkpoint only) |
 
 No critical/high issue was identified as unresolved within the exercised mock assertions, but this cannot establish absence of undiscovered vulnerabilities. Full release is blocked by outstanding security review, dependency advisory check, manual accessibility, restore, live provider and production gates.
 
 ## Database verification complete
 [Database #21 job](https://github.com/Alcatraz006/travel-planner/actions/runs/51177821389/job/158064187552) SUCCESS at implementation 82fc1e52aabcb66dcab6236e8d42c94816247150; all steps completed. Actual isolated PostgreSQL, socket adapter and separate processes: DB-01–05/default deny, independent lease/stale fence and atomic quota, catalog rights gate, durable admission replay/conflict and 100 read-only polls, manual/auto, route preview, edit lock/cancel, quota settlement, explicit import, share digest/replay/revoke/expiry, concurrent acceptance/CAS, partial acceptance protections, trip delete and account deletion/rollback/resume, recovery sweep and tombstone expiry all passed. The mixed-credential assertions in trip-runtime.ts executed before import and passed; zero mock account fallback on supplied invalid Bearer. No production database or remote SQL was used.
+
+## Final automated mock verification — 23 December 2026 WIB
+**Automated mock verification passed; owner checkpoint review pending.** Foundation #30 and Database #21 both succeeded on implementation 82fc1e52aabcb66dcab6236e8d42c94816247150. The intermediate pending statuses above are historical.
+
+| Check | Result |
+|---|---|
+| [Foundation #30 job](https://github.com/Alcatraz006/travel-planner/actions/runs/51177895723/job/158064439253) | SUCCESS, all steps passed, duration 10m 58s |
+| Frozen install / API check | Passed; 24 operations, 52 schemas, 6 embedded examples |
+| Lint / TypeScript | Passed |
+| Unit | 231/231 across 34 files |
+| Production build / client asset review | Passed; 26 assets, 982,479 bytes; zero designated synthetic secret or private server marker matches |
+| Review and production loopback HTTP | Passed, production fails closed |
+| Production E2E | 36/36, 17.1s |
+| Discovery E2E | 90/90, 9.0m; Chromium at mobile/tablet/desktop |
+| [Database #21 job](https://github.com/Alcatraz006/travel-planner/actions/runs/51177821389/job/158064187552) | SUCCESS, isolated PostgreSQL and all steps passed |
+
+Single successful Foundation run includes 357 distinct passing test instances (231 unit + 36 production E2E + 90 discovery E2E); additionally Database #21 integration suite passed. Counts are not added to canonical case count. All 79 canonical IDs accounted for: 78 mapped to direct assertions or composed equivalence in the executed suites, DB-22 remains open (disposable restore drill in WP-09.04). No new application changes after tested commit; subsequent commits documentation only. PWA-specific prior verification not rerun. Existing non-blocking deprecation warnings for punycode and Node 20 action versions noted; no dependency upgrade bundled.
+
+Observed after both workflows: GitHub Actions billable USD 0.00; included USD 1.42 / 12.00 compute, 0 / 0.5 GB storage, full discounts. Account budget previously confirmed USD 0 / 0 Usage blocked. No billing settings changed, paid services, live APIs, or deployment.
+
+Mock checkpoint owner approval required; 31/36 accepted until approval, 32/36 (88.9%) thereafter. No known unresolved critical/high finding in exercised mock assertions, not proof of production security or absence of vulnerability. Advisory scan, real hosting/proxy redaction/security, manual assistive technology/non-Chromium, DB-22 restore and production/live authorization remain separate open gates. WP-09.04 not started; load profile, cost thresholds, and RPO/RTO require approval as defined in backlog. Phase 09 not closed.

@@ -84,3 +84,6 @@ All 79 baseline IDs tracked without renumbering. Evidence types: U = unit/domain
 | ENG-30 | itinerary/input.test.ts production fixture rejection; generation-disabled-smoke.mjs | U/H |
 
 78 rows mapped to test assertions or composed equivalence; DB-22 explicitly open, not passed. Mapping by scenario is not a count of individual test functions. No production claims or live-provider testing. DB/API references under tests/integration/db or tests/unit; browser specs under tests/discovery-e2e and tests/e2e.
+
+## Verification outcome — 23 December 2026 WIB
+Foundation #30 SUCCESS (231 unit, 36 production E2E, 90 discovery E2E) and Database #21 SUCCESS (actual disposable PostgreSQL and HTTP/worker suite) at 82fc1e52aabcb66dcab6236e8d42c94816247150. The 78 mapped rows have direct or composed mock regression evidence across these suites; not 78 separate individually counted test functions and not live equivalence. DB-22 restore remains explicitly open for WP-09.04. See [verification](verification.md) for exact runs, limitations and owner checkpoint status.
