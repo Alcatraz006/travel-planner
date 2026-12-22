@@ -10,6 +10,7 @@ def sql(q, role=None):
     return subprocess.check_output(BASE + ["-c", ("SET ROLE "+role+"; " if role else "")+q], text=True, timeout=20).strip()
 worker="travel_planner_worker"
 metric="mock_matrix_v1"
+bound=os.environ.get("TRAVEL_PLANNER_TEST_BOUND_QUOTA")=="1"
 actor="a1000000-0000-4000-8000-000000000001"
 other="a1000000-0000-4000-8000-000000000002"
 third="a1000000-0000-4000-8000-000000000003"
@@ -25,6 +26,8 @@ for i,j in enumerate(jobs):
     sql(f"""INSERT INTO private.generation_jobs(id,guest_session_id,idempotency_key,input_fingerprint,schema_version,engine_version,input_snapshot,status,lease_until,fencing_token,deadline_at,expires_at)
     VALUES('{j}','{a}','quota-{i}',decode(repeat('a3',32),'hex'),1,'fixture-v0.1','{{}}','running',now()+interval '4 min',1,now()+interval '5 min',now()+interval '10 min')""")
 def reserve_q(j,b,retry=0,o=1,d=1,fence=1):
+    if bound:
+        return f"SELECT private.mock_quota_reserve_bound('{j}',{fence},{b},{retry},{o},{d},decode(repeat('ab',32),'hex'))"
     return f"SELECT private.mock_quota_reserve('{j}',{fence},{b},{retry},{o},{d})"
 def reserve(*a,**kw):
     return json.loads(sql(reserve_q(*a,**kw),worker))
@@ -36,6 +39,8 @@ assert sql("""SELECT NOT has_function_privilege('anon','private.mock_quota_reser
 AND NOT has_function_privilege('travel_planner_api','private.mock_quota_reserve(uuid,bigint,integer,integer,integer,integer)','EXECUTE')
 AND NOT has_function_privilege('travel_planner_worker','private.reserve_job_units(uuid,bigint,text,text,text,bigint,uuid[],timestamptz)','EXECUTE')
 AND NOT has_table_privilege('travel_planner_worker','private.quota_buckets','UPDATE')""")=="t"
+if bound:
+    assert sql("SELECT NOT has_function_privilege('travel_planner_worker','private.mock_quota_reserve(uuid,bigint,integer,integer,integer,integer)','EXECUTE') AND has_function_privilege('travel_planner_worker','private.mock_quota_reserve_bound(uuid,bigint,integer,integer,integer,integer,bytea)','EXECUTE')")=="t"
 assert reserve(jobs[0],0,1)["kind"]=="denied"
 assert reserve(jobs[0],0,o=9,d=8)["kind"]=="limited"
 r=reserve(jobs[0],0,o=4,d=8)["id"]

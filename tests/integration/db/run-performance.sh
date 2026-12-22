@@ -26,4 +26,4 @@ for n in 009 010 013 014 011 012 015 016 017; do
 done
 pnpm exec jiti tests/integration/db/performance-runtime.ts
 # Run actual synthetic quota admission after recovery so artificial running jobs cannot be claimed by the benchmark.
-python3 tests/integration/db/mock-quota.py
+TRAVEL_PLANNER_TEST_BOUND_QUOTA=1 python3 tests/integration/db/mock-quota.py
