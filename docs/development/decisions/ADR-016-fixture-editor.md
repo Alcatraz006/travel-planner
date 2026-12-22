@@ -1,0 +1,8 @@
+# ADR-016 — Fixture-only itinerary edit preview
+Date: 2026-12-22 | Status: implemented, owner review pending
+
+Use the existing generation contract (intent edit, baseGenerationId, desiredItems, removeIds, allowReschedule), not a second public mutation API. An edit creates an independent mock job. Migration 014 admits only a terminal, unexpired, same-actor fixture base and provides a narrow fenced worker lookup; no cloud context or accepted revision allowed. Previous jobs are immutable. The isolated child receives the authorized base envelope; it never reads the database or external services.
+
+An automatic proposal is converted explicitly to manual editing of its reviewed candidates only; no automatic reranking/additions. Retained requirements and locks remain unless explicitly released, removal of required/locked items needs confirmation. Existing fixture attraction durations are user estimates (15–240 minutes); events retain catalog slot duration. Exact scheduling is the default; invalid time or constraints fail closed. Explicit opt-in permits bounded rescheduling subject to engine validation and locks. Before/after, changes, unplaced and blocking warnings are shown. Explicit acknowledgement is required for partial results. Keyboard-accessible controls are the alternative to dragging. Acceptance is session-local only, and reload restores the original. Durable acceptance/transaction, revisions, real availability, live routing, deployment and billing are not enabled; WP-08.02 is separate.
+
+Use additive migration 014 against disposable isolated local PostgreSQL; the fixture regression applies 013 and 014 without live-provider migrations 011/012 (those have their independent suites). No new dependency or public API schema.

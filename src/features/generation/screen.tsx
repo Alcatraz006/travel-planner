@@ -5,21 +5,24 @@ import {WizardShell} from "@/components/layout/wizard-shell";
 import {readDraft} from "@/features/drafts/repository";
 import type {Generation,GenerationRequest} from "@/shared/contracts/generated";
 import {cancel,canStartAgain,generationMessage,parseTracking,pending,poll,pollDelay,requestFor,submit,isAutoScenario,type Scenario,type Tracking} from "./client";
+import {EditorPanel} from "../editor/panel";
+import type {EditorChoice} from "@/shared/contracts/edit-fixture";
 import {Result} from "./result";
 const stages={validate:"Memvalidasi input",candidates:"Meninjau kandidat",routing:"Memeriksa rute fixture",schedule:"Menyusun jadwal",validate_result:"Memvalidasi hasil"} as const;
-export function GenerationScreen({draftId,baseline}:{draftId:string;baseline:GenerationRequest}){
+export function GenerationScreen({draftId,baseline,editorCatalog}:{draftId:string;baseline:GenerationRequest;editorCatalog:EditorChoice[]}){
   const [mode,setMode]=useState<"manual"|"auto"|"missing"|null>(null);
   useEffect(()=>{let active=true;void readDraft(draftId).then(d=>{if(active)setMode(d?.mode??"missing");},()=>{if(active)setMode("missing");});return()=>{active=false;};},[draftId]);
   if(mode===null)return <p role="status">Memuat draf…</p>;
   if(mode==="missing")return <Card><h1>Demo tidak tersedia</h1><ActionLink href={"/trips/"+draftId+"/method"}>Kembali ke metode</ActionLink></Card>;
-  return <FixtureScreen key={mode} draftId={draftId} baseline={baseline} mode={mode}/>;
+  return <FixtureScreen key={mode} draftId={draftId} baseline={baseline} mode={mode} editorCatalog={editorCatalog}/>;
 }
-function FixtureScreen({draftId,baseline,mode}:{draftId:string;baseline:GenerationRequest;mode:"manual"|"auto"}){
+function FixtureScreen({draftId,baseline,mode,editorCatalog}:{draftId:string;baseline:GenerationRequest;mode:"manual"|"auto";editorCatalog:EditorChoice[]}){
   const back="/trips/"+draftId+"/setup",key="tp-fixture-job:"+draftId+(mode==="auto"?":auto":"");
   const [access,setAccess]=useState<"loading"|"ready"|"unavailable">("loading");
   const [scenario,setScenario]=useState<Scenario>(mode==="auto"?"auto-interest":"bali");
   const [tracking,setTracking]=useState<Tracking|null>(null);
   const [job,setJob]=useState<Generation|null>(null);
+  const [activeEdit,setActiveEdit]=useState<Generation|null>(null),[editorOpen,setEditorOpen]=useState(false);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   const [restart,setRestart]=useState(false);
@@ -64,7 +67,7 @@ function FixtureScreen({draftId,baseline,mode}:{draftId:string;baseline:Generati
       let t=tracking;
       if(kind==="start"||kind==="new"){
         const excludedIds=mode==="auto"?[...new Set([...(tracking?.excludedIds??[]),...(removeId?[removeId]:[])])].sort():undefined;
-        t={key:crypto.randomUUID(),id:null,scenario,...(excludedIds?{excludedIds}:{})};save(t);setJob(null);
+        t={key:crypto.randomUUID(),id:null,scenario,...(excludedIds?{excludedIds}:{})};save(t);setJob(null);setActiveEdit(null);setEditorOpen(false);
       }
       if(!t)throw Error("UNKNOWN_TRACKING");
       const request=requestFor(baseline,t.scenario,t.excludedIds);
@@ -75,13 +78,13 @@ function FixtureScreen({draftId,baseline,mode}:{draftId:string;baseline:Generati
     finally{if(!c.signal.aborted){busyRef.current=false;setBusy(false);}}
   }
   // Deliberately never auto-submit on mount, reload or retry of an unknown admission.
-  const isPending=job&&pending(job);
+  const isPending=job&&pending(job),active=activeEdit??job;
   return <WizardShell step={4} total={4} backHref={back} actions={<ActionLink href={back} variant="secondary">Kembali ke draf</ActionLink>}>
     <div className="stack">
       <StatusLabel>Mode pengujian lokal — fixture Bali terpisah, bukan pilihan atau lokasi pribadi dari draf Anda.</StatusLabel>
       {access==="loading"?<p role="status">Memuat draf…</p>:access==="unavailable"?<Card><h1>Demo tidak tersedia</h1><p>Lengkapi draf terlebih dahulu.</p></Card>:<>
         {storageError?<Card><h1>Demo tidak dapat dilanjutkan</h1><p role="alert">Penyimpanan sesi browser tidak dapat dibaca. Draf tidak diubah; tidak ada permintaan baru.</p></Card>:<>
-          {job?.result?<Result key={job.id} generationId={job.id} proposal={job.result} onRemove={mode==="auto"&&!busy?(id)=>void act("new",id):undefined}/>:<h1 ref={heading} tabIndex={-1}>{mode==="auto"?"Plan for Me — demo Bali":"Generasi itinerary Bali"}</h1>}
+          {active?.result?<><Result key={active.id} generationId={active.id} proposal={active.result} onRemove={mode==="auto"&&!busy&&!activeEdit&&!editorOpen?(id)=>void act("new",id):undefined}/>{editorOpen?<EditorPanel key={active.id} baseId={active.id} proposal={active.result} catalog={editorCatalog} onClose={()=>setEditorOpen(false)} onAccept={g=>{if(g.result){setActiveEdit(g);setEditorOpen(false);}}}/>:<Button variant="secondary" onClick={()=>setEditorOpen(true)}>Edit itinerary</Button>}{activeEdit&&<StatusLabel>Pratinjau digunakan pada sesi demo ini saja. Muat ulang mengembalikan proposal awal.</StatusLabel>}</>:<h1 ref={heading} tabIndex={-1}>{mode==="auto"?"Plan for Me — demo Bali":"Generasi itinerary Bali"}</h1>}
           {!tracking&&<Card><h2>Pilih skenario pengujian</h2><p>Tanah Lot, Pura Uluwatu dan Tari Kecak Uluwatu. Tiga hari, tanpa tanggal, jadwal sintetis.</p>
             {mode==="auto"&&<p>Pilih preferensi fixture, bukan data pribadi dari draf.</p>}
             <fieldset className="stack" disabled={busy}><legend>Skenario</legend>
@@ -97,7 +100,7 @@ function FixtureScreen({draftId,baseline,mode}:{draftId:string;baseline:Generati
           {job?.status==="failed"&&<Card><StatusLabel tone="error">Generasi gagal</StatusLabel><p role="alert">{job.errorCode==="CONFLICT_REQUIRES_REVIEW"?"Konflik jadwal perlu ditinjau.":"Worker tidak dapat menghasilkan itinerary fixture."}</p></Card>}
           {job?.status==="cancelled"&&<Card><p role="status">Generasi dibatalkan. Draf tetap tersimpan.</p></Card>}
           {error&&<Card><p role="alert">{error}</p>{tracking&&!restart&&<Button disabled={busy} onClick={()=>void act("resume")}>{tracking.id?"Periksa status lagi":"Coba lagi permintaan yang sama"}</Button>}</Card>}
-          {(restart||job&&!pending(job))&&<Card><p>Demo baru menggunakan skenario dan pengecualian fixture yang sama, kunci baru, tanpa mengubah draf.</p><Button variant="secondary" disabled={busy} onClick={()=>void act("new")}>Jalankan ulang demo</Button>{mode==="auto"&&<Button variant="secondary" disabled={busy} onClick={()=>{try{sessionStorage.removeItem(key);setTracking(null);setJob(null);setError("");setRestart(false);}catch{setStorageError(true);}}}>Pilih skenario baru</Button>}</Card>}
+          {(restart||job&&!pending(job))&&<Card><p>Demo baru menggunakan skenario dan pengecualian fixture yang sama, kunci baru, tanpa mengubah draf.</p><Button variant="secondary" disabled={busy||editorOpen} onClick={()=>void act("new")}>Jalankan ulang demo</Button>{mode==="auto"&&<Button variant="secondary" disabled={busy||editorOpen} onClick={()=>{try{sessionStorage.removeItem(key);setTracking(null);setJob(null);setActiveEdit(null);setError("");setRestart(false);}catch{setStorageError(true);}}}>Pilih skenario baru</Button>}</Card>}
         </>}
       </>}
     </div>

@@ -65,7 +65,9 @@ export class PostgresWorkerStore implements WorkerStore{
   constructor(config:SocketConfig){this.client=new Client(config,"travel_planner_worker");}
   claim():Claim|null{
     const row=this.client.query("SELECT jsonb_build_object('id',id,'fence',fencing_token::text,'request',input_snapshot) FROM private.claim_job(1::smallint,'fixture-v0.1',2,interval '20 seconds')");
-    return row===null?null:z.strictObject({id:uuid,fence:z.string().regex(/^\d{1,19}$/),request:generationRequestSchema}).parse(row);
+    if(row===null)return null;
+    const claim=z.strictObject({id:uuid,fence:z.string().regex(/^\d{1,19}$/),request:generationRequestSchema}).parse(row);
+    return claim.request.intent==="edit"?{...claim,base:proposalSchema.nullable().parse(this.client.query("SELECT private.fixture_edit_base("+claimArgs(claim)+")"))}:claim;
   }
   reap(){return z.number().int().parse(this.client.query("SELECT to_jsonb(private.reap_fixture_jobs(2,100,interval '1 second'))"));}
   purge(){return z.number().int().parse(this.client.query("SELECT to_jsonb(private.purge_fixture_generations())"));}

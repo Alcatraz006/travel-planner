@@ -3,7 +3,7 @@ import type {Generation,GenerationRequest,Proposal} from "../../shared/contracts
 import type {SolverOutcome} from "./solver";
 export type Lookup={kind:"missing"|"expired"}|{kind:"found";generation:Generation};
 export type Admission={kind:"missing"|"expired"|"conflict"|"limited"}|{kind:"created"|"replay";generation:Generation};
-export type Claim={id:string;fence:string;request:GenerationRequest};
+export type Claim={id:string;fence:string;request:GenerationRequest;base?:Proposal|null};
 export interface GenerationStore{
   admit(actor:Actor,key:string,hash:string,request:GenerationRequest):Admission;
   read(actor:Actor,id:string):Lookup;

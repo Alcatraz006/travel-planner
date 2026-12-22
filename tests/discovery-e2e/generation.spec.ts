@@ -1,8 +1,9 @@
 import {test,expect,type Page} from "@playwright/test";
 import {fixture} from "../../src/server/jobs/fixture";
 import {projectPreview} from "../../src/server/routes/preview";
-import {solveFixture} from "../../src/server/jobs/solver";
+import {solveFixture,solveFixtureEdit} from "../../src/server/jobs/solver";
 import type {Generation,GenerationRequest} from "../../src/shared/contracts/generated";
+import {requestFor} from "../../src/features/generation/client";
 const region="/regions/4109bd10-491f-5206-bfd4-2cedc440d7dd";
 const id="50000000-0000-4000-8000-000000000001";
 const base:Generation={id,status:"queued",stage:null,createdAt:"2026-12-22T00:00:00Z",expiresAt:"2026-12-22T01:00:00Z",pollAfterMs:1000,cancelRequested:false,errorCode:null,result:null,cloudContext:null};
@@ -205,4 +206,80 @@ test("WP-07.05 schematic order, explicit refresh, flexible day, offline and no p
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await page.reload();await expect(page.getByRole("heading",{name:"Itinerary Bali · 3 hari"})).toBeVisible();expect(requests).toHaveLength(3);
   expect(external).toEqual([]);
+});
+
+async function editMock(page:Page,source:NonNullable<Generation["result"]>,hold=false){
+  const editId="50000000-0000-4000-8000-000000000099",requests:GenerationRequest[]=[];
+  let response:Generation={...base,id:editId},cancellations=0;
+  await page.route("**/api/v1/generations",async r=>{
+    const q=r.request().postDataJSON() as GenerationRequest;
+    if(q.intent!=="edit"){await r.fallback();return;}
+    requests.push(q);expect(q.edit?.baseGenerationId).toBe(id);
+    const solved=solveFixtureEdit(q,source);
+    if(!hold)response={...base,id:editId,status:solved.result?.status??"failed",pollAfterMs:null,result:solved.result,errorCode:solved.error};
+    await r.fulfill({status:202,json:{...base,id:editId}});
+  });
+  await page.route("**/api/v1/generations/"+editId,r=>r.fulfill({json:response}));
+  await page.route("**/api/v1/generations/"+editId+"/cancel",r=>{
+    cancellations++;response={...base,id:editId,status:"cancelled",pollAfterMs:null};return r.fulfill({json:response});
+  });
+  return {requests,cancellations:()=>cancellations};
+}
+const baselineRequest:GenerationRequest={intent:"generate",input:fixture().input,cloudContext:null,edit:null};
+test("WP-08.01 exact duration and lock review, session acceptance and reload",async({page})=>{
+  await open(page);await mocked(page,"ready");const api=await editMock(page,solveFixture(baselineRequest).result!);
+  await page.getByRole("button",{name:"Jalankan demo fixture"}).click();
+  await expect(page.getByRole("heading",{name:"Itinerary Bali · 3 hari"})).toBeVisible();
+  await page.getByRole("button",{name:"Edit itinerary"}).press("Enter");
+  const panel=page.locator(".editor-panel");
+  await panel.getByLabel("Durasi Tanah Lot (menit)",{exact:true}).fill("15");
+  await panel.getByRole("checkbox",{name:"Kunci Tanah Lot",exact:true}).check();
+  await expect(panel.getByLabel("Mulai Tanah Lot",{exact:true})).toBeDisabled();
+  await panel.getByRole("button",{name:"Buat pratinjau perubahan"}).click();
+  await expect(panel.getByRole("heading",{name:"Review perubahan"})).toBeVisible();
+  await expect(panel.getByText(/Tanah Lot: Durasi 120 → 15 menit/)).toBeVisible();
+  await expect(page.getByText("270 menit",{exact:true})).toBeVisible();
+  expect(api.requests).toHaveLength(1);
+  await panel.getByRole("button",{name:"Gunakan pratinjau"}).click();
+  await expect(page.getByText("165 menit",{exact:true})).toBeVisible();
+  await expect(page.getByText(/Pratinjau digunakan pada sesi demo/)).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.reload();
+  await expect(page.getByText("270 menit",{exact:true})).toBeVisible();
+  expect(api.requests).toHaveLength(1);
+});
+test("WP-08.01 explicit required removal, auto candidate conversion and cancellation",async({page})=>{
+  await openAuto(page);await autoMock(page);const api=await editMock(page,solveFixture(requestFor(baselineRequest,"auto-required")).result!,true);
+  await page.getByRole("radio",{name:/Tanah Lot wajib/}).click();
+  await page.getByRole("button",{name:"Jalankan demo fixture"}).click();
+  await page.getByRole("button",{name:"Edit itinerary"}).click();
+  const panel=page.locator(".editor-panel");
+  await panel.getByRole("button",{name:"Hapus Tanah Lot",exact:true}).press("Enter");
+  await panel.getByRole("button",{name:"Pertahankan"}).click();
+  await expect(panel.getByRole("heading",{name:"Tanah Lot · Wajib"})).toBeVisible();
+  await panel.getByRole("button",{name:"Hapus Tanah Lot",exact:true}).click();
+  await panel.getByRole("button",{name:"Konfirmasi hapus Tanah Lot"}).click();
+  await panel.getByRole("checkbox",{name:/Izinkan pengaturan ulang/}).check();
+  await panel.getByRole("button",{name:"Buat pratinjau perubahan"}).click();
+  await expect(panel.getByRole("button",{name:"Batalkan proses edit"})).toBeVisible();
+  expect(api.requests[0].input.mode).toBe("manual");
+  expect(api.requests[0].edit?.removeIds).toEqual([fixture().input.selections[0].destinationId]);
+  await panel.getByRole("button",{name:"Batalkan proses edit"}).click();
+  await expect(panel.getByText("Pratinjau dibatalkan. Jadwal awal tetap.")).toBeVisible();
+  expect(api.cancellations()).toBe(1);
+  await panel.getByRole("button",{name:"Batalkan edit",exact:true}).click();
+  await expect(page.getByRole("heading",{name:"Review rekomendasi"})).toBeVisible();
+  await expect(page.getByText("Tanah Lot · Wajib",{exact:true})).toBeVisible();
+});
+test("WP-08.01 incompatible exact time cannot be accepted",async({page})=>{
+  await open(page);await mocked(page,"ready");await editMock(page,solveFixture(baselineRequest).result!);
+  await page.getByRole("button",{name:"Jalankan demo fixture"}).click();
+  await page.getByRole("button",{name:"Edit itinerary"}).click();
+  const panel=page.locator(".editor-panel");
+  await panel.getByLabel("Mulai Tanah Lot",{exact:true}).fill("09:00");
+  await panel.getByRole("button",{name:"Buat pratinjau perubahan"}).click();
+  await expect(panel.getByText(/Pratinjau ditolak — Konflik waktu atau kunci/)).toBeVisible();
+  await expect(panel.getByRole("button",{name:"Gunakan pratinjau"})).toHaveCount(0);
+  await panel.getByRole("button",{name:"Batalkan edit",exact:true}).click();
+  await expect(page.getByText("270 menit",{exact:true})).toBeVisible();
 });

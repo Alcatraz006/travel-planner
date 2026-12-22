@@ -53,6 +53,7 @@ if [[ "${TRAVEL_PLANNER_TEST_GENERATION:-0}" == 1 ]]; then
   python3 "$ROOT/tests/integration/db/generation-race.py"
   # Preview admissions depend on generation runtime only; run before synthetic quota fixtures contaminate worker assertions.
   psql -X -v ON_ERROR_STOP=1 -d travel_planner_test -f "$ROOT/supabase/migrations/20261222001300_mock_route_preview.sql"
+  psql -X -v ON_ERROR_STOP=1 -d travel_planner_test -f "$ROOT/supabase/migrations/20261222001400_fixture_edit_admission.sql"
   pnpm exec jiti tests/integration/db/generation-runtime.ts
   echo "WP-05.05 durable fixture generation integration passed"
   psql -X -v ON_ERROR_STOP=1 -d travel_planner_test -f "$ROOT/supabase/migrations/20261222001100_mock_quota.sql"

@@ -74,3 +74,9 @@
 .route-node p { margin: 0; font-size: var(--size-label); }
 .route-pin { flex: 0 0 36px; height: 36px; display: grid; place-items: center; border: 2px solid currentColor; border-radius: 50%; font-weight: 700; color: var(--color-primary); }
 .route-leg { margin: 0 0 0 17px; padding: var(--space-4) var(--space-4); border-inline-start: 2px dashed var(--color-muted); font-size: var(--size-label); color: var(--color-muted); }
+
+.editor-row { padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-card); min-width: 0; }
+.editor-fields, .editor-compare { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,200px),1fr)); gap: var(--space-4); }
+.editor-compare > section { padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-card); min-width: 0; overflow-wrap: anywhere; }
+.editor-panel fieldset { min-inline-size: 0; }
+.editor-panel select, .editor-panel input { max-width: 100%; }
