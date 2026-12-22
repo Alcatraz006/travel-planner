@@ -1,11 +1,11 @@
 # Travel Planner — Progress
 
 - Baseline: Phase 00/01 approved by user; PRD v0.2, technical docs v0.1, backlog v0.1, AGENTS v0.1. Operational decisions remain gated.
-- Implementation: 13/36 WP done (36.1%); WP-05.02 approved by owner. WP-05.03 local verification passed; CI and owner review pending.
+- Implementation: 13/36 WP done (36.1%); WP-05.02 approved by owner. WP-05.03 verified; owner review pending.
 - Repository: Alcatraz006/travel-planner, private, verified read/push permissions, verified empty remote before initial publication. Owner explicitly approved initial commit and push to main; GitHub tree/commit is the authoritative synchronization evidence.
 - Environment: local/mock; no paid services or deploy; no cloud credentials.
 - Last verified: 22 Dec 2026 (Asia/Jakarta).
-- Current WP: WP-05.03 — Manual candidate strategy, grouping and constrained insertion (verification in progress). Owner approved WP-05.02 and authorized WP-05.03 implementation, tests, commit and push; no paid services or deployment.
+- Current WP: WP-05.03 — Manual candidate strategy, grouping and constrained insertion (review pending). Owner approved WP-05.02 and authorized WP-05.03 implementation, tests, commit and push; no paid services or deployment.
 
 ## WP-02.01 — Foundation & Repository Setup
 
@@ -158,10 +158,12 @@ Status: done (all required local/CI checks passed; owner approved WP-05.02 on 22
 
 ## WP-05.03 — Manual candidate strategy, grouping and constrained insertion
 
-Status: local verification passed (CI and owner review pending).
+Status: review (all required local/CI checks passed; owner review pending).
 
 - Manual-only exact explicit pool ranking, independent rights-scoped affinity hints, complete-link grouping, bounded day/position insertion with WP-05.02 simulator; strict locks, directed graph, explicit all-unplaced and safe ready/partial/failed; independent final replay. No auto-add or live service.
 - Configured insertion ceiling 8,000, cap and missing route diagnostics bounded, no fabricated proof of infeasibility. ENG-01/05/09/10/25/29 tests plus seeded variable cost/pace/cap, exact accounting, lock, directed graph and corrupted replay tests.
 - Local improvement, exact edit and repair remain WP-05.04; auto recommendation, API mapping, persistence, provider and UI deferred. 
 
 - Local OpenAPI, lint, typecheck, 129/129 unit (17 added), build and both HTTP suites passed. See evidence/WP-05.03/verification.md. Next eligible WP-05.04 after final review.
+
+- Manual Foundation verification #15 at 5c59ee54ad105351ae502d85e414b38df55bb398 succeeded: frozen install, OpenAPI, lint, typecheck, 129/129 unit, build, both HTTP suites, 18/18 production E2E and 33/33 development E2E: https://github.com/Alcatraz006/travel-planner/actions/runs/50945669364. All 180 unit/browser cases passed; no skips. Before dispatch: GitHub Free billable $0, $0.31/$12 included compute, 0/0.5 GB storage, Actions $0 budget Usage blocked; unchanged settings, no paid service/deploy. Existing Node 20 action deprecation (forced Node 24). 14/36 done (38.9%) after owner approval.
