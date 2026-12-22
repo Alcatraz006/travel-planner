@@ -32,12 +32,28 @@ setup() {
 apply() { psql -X -q -v ON_ERROR_STOP=1 -d travel_planner_test -f "$1" >/dev/null; }
 setup "$A" 55434
 apply tests/integration/db/security-fixtures.sql
-python3 tests/integration/db/release-migration.py
+migration_result=0
+python3 tests/integration/db/release-migration.py || migration_result=$?
+if [[ "$migration_result" != 0 ]]; then
+  # Never use a failed restore for runtime evidence. Build a clean A database
+  # inside its private cluster; leave failed migration verdict unchanged.
+  # Fresh socket cluster C avoids cross-database role conflicts.
+  C="$(mktemp -d -t travel-planner-db.XXXXXXXX)"
+  trap 'pg_ctl -D "$A/data" -w stop >/dev/null 2>&1 || true; pg_ctl -D "$B/data" -w stop >/dev/null 2>&1 || true; pg_ctl -D "$C/data" -w stop >/dev/null 2>&1 || true; rm -rf -- "$A" "$B" "$C"' EXIT
+  pg_ctl -D "$A/data" -w stop >/dev/null
+  setup "$C" 55434
+  apply supabase/migrations/20261222001600_fixture_account_erase.sql
+  apply supabase/migrations/20261222001700_fixture_shares.sql
+  SOURCE="$C"
+else
+  SOURCE="$A"
+fi
 setup "$B" 55435
 apply supabase/migrations/20261222001600_fixture_account_erase.sql
 apply supabase/migrations/20261222001700_fixture_shares.sql
 # A and B have independent synthetic data/roles/socket dirs. No common external credential.
-export RELEASE_SOCKET_A="$A" RELEASE_SOCKET_B="$B"
+export RELEASE_SOCKET_A="$SOURCE" RELEASE_SOCKET_B="$B"
 # Generate disposable self-signed test TLS identity (never used outside this drill).
-openssl req -x509 -newkey rsa:2048 -sha256 -nodes -days 1 -subj '/CN=127.0.0.1' -addext 'subjectAltName=IP:127.0.0.1' -keyout "$A/tls.key" -out "$A/tls.crt" >/dev/null 2>&1
+openssl req -x509 -newkey rsa:2048 -sha256 -nodes -days 1 -subj '/CN=127.0.0.1' -addext 'subjectAltName=IP:127.0.0.1' -keyout "$SOURCE/tls.key" -out "$SOURCE/tls.crt" >/dev/null 2>&1
 pnpm exec jiti tests/integration/db/release-runtime.ts
+exit "$migration_result"

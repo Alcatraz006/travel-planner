@@ -1,6 +1,7 @@
 """WP-10.01: quiesced synthetic forward/rollback/reapply drill only."""
 import os
 import re
+import json
 from pathlib import Path
 import subprocess
 import time
@@ -76,6 +77,20 @@ def exact(expected_rows,expected_schema,expected_acl):
     actual_rows=inventory()
     assert actual_rows==expected_rows, "Row inventory mismatch: "+str(sorted(t for t in set(actual_rows)|set(expected_rows) if actual_rows.get(t)!=expected_rows.get(t)))
     actual_schema=schema()
+    if actual_schema.get("table metadata and constraints")!=expected_schema.get("table metadata and constraints"):
+        previous=json.loads(expected_schema["table metadata and constraints"])
+        present=json.loads(actual_schema["table metadata and constraints"])
+        for table in sorted(set(previous)|set(present)):
+            old,new=previous.get(table,{}),present.get(table,{})
+            for field in sorted(set(old)|set(new)):
+                if old.get(field)!=new.get(field):
+                    print("Synthetic metadata difference",table,field,flush=True)
+                    if field=="constraints":
+                        prior={c["name"]:c for c in old[field]}
+                        later={c["name"]:c for c in new[field]}
+                        for name in sorted(set(prior)|set(later)):
+                            if prior.get(name)!=later.get(name): print("Constraint metadata",name,prior.get(name),later.get(name),flush=True)
+                    else: print("Before",old.get(field),"After",new.get(field),flush=True)
     assert actual_schema==expected_schema, "DDL object mismatch: "+str(sorted(t for t in set(actual_schema)|set(expected_schema) if actual_schema.get(t)!=expected_schema.get(t)))
     assert privileges()==expected_acl, "Ownership or effective grant mismatch"
 def owner_read():
