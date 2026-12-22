@@ -42,7 +42,7 @@ def schema():
 def catalog_tables():
     # Exact logical column order, types, defaults, identity/generated flags, table
     # options, RLS state, and every named constraint definition/validation state.
-    return sql("""
+    raw = sql("""
     SELECT jsonb_object_agg(n.nspname||'.'||c.relname,jsonb_build_object(
       'kind',c.relkind,'persistence',c.relpersistence,'rowSecurity',c.relrowsecurity,'forceRls',c.relforcerowsecurity,
       'replicaIdentity',c.relreplident,'options',c.reloptions,
@@ -57,6 +57,26 @@ def catalog_tables():
         ORDER BY k.conname,k.contype) FROM pg_constraint k WHERE k.conrelid=c.oid),'[]'::jsonb)))
     FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('public','private','auth') AND c.relkind IN ('r','p')
     """)
+    # A logical restore creates new per-attribute version IDs. Ignore only that
+    # internal option, not storage/compression or any other attribute option.
+    tables = json.loads(raw)
+    for table in tables.values():
+        for column in table["columns"] or []:
+            options = column["options"] or []
+            column["options"] = sorted(opt for opt in options if not opt.startswith("pg_attver="))
+    # Two known CHECKs deparse left-associated AND as flat AND after restore.
+    # Accept exactly these two serializations, preserving all predicates,
+    # order, names, columns, and flags. Unexpected definitions still fail.
+    for table, name, end, start in (
+        ("public.itinerary_days", "itinerary_days_check", "end_minute", "start_minute"),
+        ("public.trip_preferences", "trip_preferences_check", "daily_end_minute", "daily_start_minute"),
+    ):
+        nested = f"CHECK (((({end} >= 1) AND ({end} <= 1440)) AND ({end} > {start})))"
+        flat = f"CHECK ((({end} >= 1) AND ({end} <= 1440) AND ({end} > {start})))"
+        check = next(c for c in tables[table]["constraints"] if c["name"] == name)
+        assert check["definition"] in (nested, flat), f"Unexpected CHECK definition: {name}"
+        check["definition"] = flat
+    return json.dumps(tables, sort_keys=True)
 def privileges():
     # Effective ACL semantics, independently of grant statement ordering or NULL/default serialization.
     # Every app/auth schema, relation, function and type; default ACL rows as well.
@@ -99,6 +119,12 @@ def owner_read():
         trip = f"70000000-0000-4000-8000-{index:012d}"
         assert sql(f"SET ROLE authenticated; SET request.jwt.claim.sub='{owner}'; SELECT id FROM public.trips ORDER BY id")==trip
     assert sql("SELECT NOT has_table_privilege('anon','private.fixture_trip_drafts','SELECT') AND NOT has_table_privilege('authenticated','private.fixture_trip_drafts','SELECT')")=="t"
+def constraint_behavior():
+    # INSERT avoids the accepted-revision immutability UPDATE trigger. Each
+    # invalid insert must fail at the intended CHECK, not at another guard.
+    for minute in (0, 480, 1441):
+        must_fail(base+["-c", f"INSERT INTO public.itinerary_days(revision_id,day_index,start_minute,end_minute,day_status) VALUES ('80000000-0000-4000-8000-000000000001',2,480,{minute},'planned')"], "itinerary_days_check")
+        must_fail(base+["-c", f"INSERT INTO public.trip_preferences(trip_id,mode,days,time_zone,transport,pace,daily_start_minute,daily_end_minute) VALUES ('70000000-0000-4000-8000-000000000001','manual',3,'Asia/Makassar','car','balanced',480,{minute})"], "trip_preferences_check")
 def upgrade():
     for n in (16, 17):
         files = list(Path("supabase/migrations").glob(f"*{n:03d}00_*.sql"))
@@ -109,12 +135,14 @@ def upgraded_checks(before):
     assert all(current.get(t)==v for t,v in before.items())
     assert len(current)==len(before)+2
     owner_read()
+    constraint_behavior()
     assert sql("SELECT has_function_privilege('travel_planner_api','private.fixture_share_read(bytea)','EXECUTE') AND NOT has_function_privilege('anon','private.fixture_share_read(bytea)','EXECUTE')")=="t"
     assert sql("SET ROLE travel_planner_api; SELECT private.fixture_share_read(decode(repeat('ff',32),'hex')) IS NULL")=="t"
     return current
 assert sql("SELECT inet_server_addr() IS NULL AND current_database()='travel_planner_test'")=="t"
 assert sql("SELECT count(*) FROM pg_stat_activity WHERE datname=current_database() AND pid<>pg_backend_pid()")=="0"
 owner_read()
+constraint_behavior()
 before=inventory()
 before_schema=schema()
 before_acl=privileges()
@@ -139,10 +167,11 @@ run(["createdb", db])
 run(["pg_restore","--exit-on-error","--dbname",db,str(backup)])
 exact(before,before_schema,before_acl)
 owner_read()
+constraint_behavior()
 assert sql("SELECT to_regclass('private.fixture_account_erase') IS NULL")=="t"
 ms=round((time.monotonic()-t)*1000)
 assert ms <= 600000
 upgrade()
 assert upgraded_checks(before)==after
 exact(after,after_schema,after_acl)
-print(f"Mock migration 015→017: {len(before)} prior tables preserved; {len(after)} final tables; wrong DB and injected failure denied; rollback {ms} ms; exact schema/data restored; reapply passed.")
+print(f"Mock migration 015→017: {len(before)} prior tables preserved; {len(after)} final tables; wrong DB, injected failure and time bounds denied; rollback {ms} ms; exact schema/data restored; reapply passed.")
