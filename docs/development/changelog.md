@@ -97,3 +97,7 @@
 - Added fixture-based arithmetic, adversarial replay and seeded property checks; no new dependencies, API contract, UI, migration, production provider or deployment.
 
 - Foundation verification #14 at a5b173d passed clean install, contract, lint/typecheck/build, HTTP contracts, 112 unit, 18 production E2E and 33 development E2E. Review pending; no paid services or deployment.
+
+## 2026-12-22 — WP-05.02 owner acceptance and WP-05.03 manual constrained insertion
+- Owner accepted WP-05.02 and authorized WP-05.03 with tests, commit and push; no paid services/deployment.
+- Added exact explicit candidate ranking, rights-scoped affinity, complete-link grouping and bounded ordered-day insertion. Independent final replay, ready/partial/failed, explicit unplaced, bounded missing pair diagnostics. No auto-add, UI, contract, dependency, migration or provider change.

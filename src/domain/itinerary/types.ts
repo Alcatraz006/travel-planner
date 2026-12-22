@@ -6,7 +6,9 @@ export type DataMode="fixture"|"independent"|"authorized_provider_assisted";
 export type IndonesianTimeZone="Asia/Jakarta"|"Asia/Makassar"|"Asia/Jayapura";
 export type Interval=Readonly<{start:number;end:number}>;
 export type DayContext=Readonly<{dayIndex:number;localDate:string|null;weekday:number|null;timeZone:IndonesianTimeZone;window:Interval}>;
-export type Venue=Readonly<{id:string;regionId:string;permitted:boolean}>;
+/** Optional fields from a rights-reviewed independent catalog projection, never PlanInput/provider data. */
+export type AffinityEvidence=Readonly<{approvedAreaId?:string;independentCoordinates?:Readonly<{latitude:number;longitude:number}>}>;
+export type Venue=Readonly<{id:string;regionId:string;permitted:boolean;affinity?:AffinityEvidence}>;
 export type CatalogDestination=Readonly<{
   destinationId:string;regionId:string;name:string;kind:"attraction"|"event"|"experience";
   disposition:"published"|"archived"|"rights_blocked";categoryIds:readonly string[];
@@ -23,7 +25,7 @@ export type ResolvedVenue=Readonly<{kind:"venue";id:string}>;
 export type Candidate=Readonly<{
   destinationId:string;name:string;origin:"explicit"|"recommended";kind:CatalogDestination["kind"];
   required:boolean;priority:number;originalIndex:number;categoryIds:readonly string[];
-  venue:ResolvedVenue|null;visitMinutes:number|null;durationStatus:CatalogDestination["durationStatus"];
+  venue:ResolvedVenue|null;affinity?:AffinityEvidence;visitMinutes:number|null;durationStatus:CatalogDestination["durationStatus"];
   windows:readonly ScheduleWindow[];checkInMinutes:number|null;lock:Readonly<Lock>|null;
   reasons:readonly ReasonCode[];blockingReasons:readonly ReasonCode[];
 }>;

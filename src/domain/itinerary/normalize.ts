@@ -2,10 +2,19 @@ import type {Point} from "../../shared/contracts/generated";
 import {validateInput,type InputIssue} from "./input";
 import type {ReasonCode} from "./reasons";
 import {dayContexts} from "./windows";
-import type {AuthorizedCatalogSnapshot,Candidate,Environment,NormalizedContext,ResolvedVenue,VerifiedPriorContext} from "./types";
+import type {AffinityEvidence,AuthorizedCatalogSnapshot,Candidate,Environment,NormalizedContext,ResolvedVenue,VerifiedPriorContext} from "./types";
 /** A venue is resolved only by exact scoped, permitted reference; identical user labels are not proof of location. */
 export function resolveVenue(id:string|null,catalog:AuthorizedCatalogSnapshot):ResolvedVenue|null{
   return id!==null&&catalog.venues.some(v=>v.id===id&&v.regionId===catalog.region.id&&v.permitted)?{kind:"venue",id}:null;
+}
+function safeAffinity(id:string,catalog:AuthorizedCatalogSnapshot):AffinityEvidence|undefined{
+  const row=catalog.venues.find(v=>v.id===id&&v.regionId===catalog.region.id&&v.permitted);
+  const evidence=row?.affinity;
+  if(!evidence)return undefined;
+  const area=typeof evidence.approvedAreaId==="string"&&evidence.approvedAreaId.trim()!==""&&evidence.approvedAreaId.length<=160?evidence.approvedAreaId:undefined;
+  const coords=evidence.independentCoordinates;
+  const valid=coords&&Number.isFinite(coords.latitude)&&Math.abs(coords.latitude)<=90&&Number.isFinite(coords.longitude)&&Math.abs(coords.longitude)<=180;
+  return {...(area?{approvedAreaId:area}:{}),...(valid?{independentCoordinates:{latitude:coords.latitude,longitude:coords.longitude}}:{})};
 }
 export function resolvePoint(point:Point|null,catalog:AuthorizedCatalogSnapshot):ResolvedVenue|null{
   return point?.kind==="venue"?resolveVenue(point.venueId,catalog):null;
@@ -36,7 +45,7 @@ export function normalizeContext(raw:unknown,catalog:AuthorizedCatalogSnapshot,e
     const checkInMinutes=permitted&&typeof row.checkInMinutes==="number"&&Number.isInteger(row.checkInMinutes)&&row.checkInMinutes>=0&&row.checkInMinutes<=1440?row.checkInMinutes:null;
     return {destinationId:id,name:permitted?row.name:"Destinasi tidak tersedia",kind:permitted?row.kind:"attraction",origin:"explicit",required,
       priority:selection?.priority??0,originalIndex:index,categoryIds:permitted?[...new Set(row.categoryIds.filter(c=>catalog.categoryIds.includes(c)))].sort():[],
-      venue,visitMinutes,durationStatus:visitMinutes===null?"unknown":row.durationStatus,windows:permitted?row.windows.map(w=>({...w})):[],checkInMinutes,lock,reasons,blockingReasons};
+      venue,...(venue?{affinity:safeAffinity(venue.id,catalog)}:{}),visitMinutes,durationStatus:visitMinutes===null?"unknown":row.durationStatus,windows:permitted?row.windows.map(w=>({...w})):[],checkInMinutes,lock,reasons,blockingReasons};
   });
   const start=resolvePoint(input.startPoint,catalog),end=resolvePoint(input.endPoint,catalog);
   const reasons:ReasonCode[]=[];
