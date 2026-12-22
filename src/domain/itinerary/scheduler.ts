@@ -1,6 +1,7 @@
 import {buildAffinity,type AffinityGroups} from "./affinity";
 import {allowedMode} from "./input";
 import type {RoutePairRequest,TravelGraph} from "./graph";
+import {compareObjective,objective} from "./objective";
 import {manualCandidates} from "./manual-candidate";
 import {toUnplacedReason,UNPLACED_REASONS,type ReasonCode,type UnplacedReason} from "./reasons";
 import {simulateDay,validOptions,type DaySimulation,type SimulationOptions,type Unplaced} from "./schedule";
@@ -10,45 +11,15 @@ import {validateSchedule,type ValidationIssue} from "./validator";
 export const MAX_INSERTION_EVALUATIONS=8000;
 const MAX_DIAGNOSTIC_PAIRS=64;
 export type ManualOptions=SimulationOptions&Readonly<{maxInsertionEvaluations?:number}>;
-type Diagnostics=Readonly<{insertionEvaluations:number;searchLimitReached:boolean;missingPairs:readonly RoutePairRequest[];missingPairsTruncated:boolean}>;
+export type Diagnostics=Readonly<{insertionEvaluations:number;searchLimitReached:boolean;missingPairs:readonly RoutePairRequest[];missingPairsTruncated:boolean}>;
 type Allocation=Readonly<{destinationId:string;dayIndex:number;reasons:readonly ReasonCode[]}>;
 export type ManualResult=
   |Readonly<{status:"ready"|"partial";days:readonly DaySimulation[];unplaced:readonly Unplaced[];allocations:readonly Allocation[];
     dataMode:NormalizedContext["dataMode"];routeValidation:"fixture_only"|"verified_estimate"|"partial"|"unknown";warnings:readonly ReasonCode[];blockingReview:boolean;diagnostics:Diagnostics}>
   |Readonly<{status:"failed";reason:"VALIDATION_FAILED"|"DATA_RIGHTS_BLOCKED"|"CONFLICT_REQUIRES_REVIEW";issues:readonly ValidationIssue[];diagnostics:Diagnostics}>;
 const unique=<T>(xs:readonly T[])=>[...new Set(xs)];
-const cmp=(a:string,b:string)=>a<b?-1:a>b?1:0;
 function sortedReasons(reasons:readonly UnplacedReason[]):UnplacedReason[]{
   return unique(reasons).sort((a,b)=>UNPLACED_REASONS.indexOf(a)-UNPLACED_REASONS.indexOf(b));
-}
-function score(days:readonly DaySimulation[],affinity:AffinityGroups,target:number,fixture:boolean):readonly number[]{
-  let uncertain=0,travel=0,idle=0,overflow=0,split=0,early=0;
-  const positions=new Map<string,number>();
-  for(const d of days){
-    if(d.visits.length)early+=d.dayIndex;
-    for(const v of d.visits){positions.set(v.destinationId,d.dayIndex);if(v.availability==="unknown_availability"||v.availability==="date_conditional"&&!fixture)uncertain++;}
-    for(const s of d.segments){
-      const length=s.endMinute-s.startMinute;
-      if(s.kind==="road"||s.kind==="road_buffer"||s.kind==="venue_transfer")travel+=length;
-      if(s.kind==="wait")idle+=length;
-    }
-    overflow+=Math.max(0,d.visits.length-target);
-  }
-  for(const g of affinity.groups)split+=Math.max(0,new Set(g.flatMap(id=>positions.has(id)?[positions.get(id)]:[])).size-1);
-  return [uncertain,travel,idle,overflow,split,early];
-}
-function tie(days:readonly DaySimulation[]){
-  return days.flatMap(d=>d.visits.map(v=>[d.dayIndex,v.destinationId,v.startMinute] as const));
-}
-function better(a:readonly DaySimulation[],b:readonly DaySimulation[],affinity:AffinityGroups,target:number,fixture:boolean){
-  const sa=score(a,affinity,target,fixture),sb=score(b,affinity,target,fixture);
-  for(let i=0;i<sa.length;i++)if(sa[i]!==sb[i])return sa[i]<sb[i];
-  const x=tie(a),y=tie(b);
-  for(let i=0;i<Math.min(x.length,y.length);i++){
-    const diff=x[i][0]-y[i][0]||cmp(x[i][1],y[i][1])||x[i][2]-y[i][2];
-    if(diff)return diff<0;
-  }
-  return x.length<y.length;
 }
 function allocationReasons(days:readonly DaySimulation[],context:NormalizedContext,affinity:AffinityGroups):Allocation[]{
   return days.flatMap(d=>d.visits.map(v=>{
@@ -104,7 +75,7 @@ export function solveManual(context:NormalizedContext,graph:TravelGraph,o:Manual
           continue;
         }
         const alternate=days.map(x=>x.dayIndex===d.dayIndex?result:x);
-        if(!best||better(alternate,best,affinity,o.pace.softVisitTarget,context.dataMode==="fixture"))best=alternate;
+        if(!best||compareObjective(objective(context,alternate,o.pace.softVisitTarget,[],affinity),objective(context,best,o.pace.softVisitTarget,[],affinity))<0)best=alternate;
       }
     }
     if(best){days=best;rejected.delete(c.destinationId);return true;}
@@ -127,11 +98,15 @@ export function solveManual(context:NormalizedContext,graph:TravelGraph,o:Manual
     if(!progress)break;
   }
   const unplaced=ids.flatMap(id=>{const row=rejected.get(id);return row?[row]:[];});
+  return finalizeManual(context,days,unplaced,graph,o,diagnostics());
+}
+/** Independently replay the final state; do not expose a stale or invalid proposal. */
+export function finalizeManual(context:NormalizedContext,days:readonly DaySimulation[],unplaced:readonly Unplaced[],graph:TravelGraph,o:SimulationOptions,diagnostics:Diagnostics,extraWarnings:readonly ReasonCode[]=[]):ManualResult{
   const validation=validateSchedule(context,days,unplaced,graph,o);
-  if(!validation.valid)return fail("CONFLICT_REQUIRES_REVIEW",validation.issues);
-  const anyPlaced=days.some(d=>d.visits.length>0),partial=unplaced.length>0||days.some(d=>d.status==="tentative")||searchLimitReached;
+  if(!validation.valid)return {status:"failed",reason:"CONFLICT_REQUIRES_REVIEW",issues:validation.issues,diagnostics};
+  const anyPlaced=days.some(d=>d.visits.length>0),partial=unplaced.length>0||days.some(d=>d.status==="tentative")||diagnostics.searchLimitReached||extraWarnings.includes("SEARCH_LIMIT");
   const blockingReview=unplaced.some(u=>context.explicit.some(c=>c.destinationId===u.destinationId&&c.lock!==null));
-  const warnings=unique<ReasonCode>([...context.reasons,...days.flatMap(d=>d.reasons),...(anyPlaced?[]:["NO_FEASIBLE_ACTIVITIES" as const]),...(searchLimitReached?["SEARCH_LIMIT" as const]:[]),...(blockingReview?["CONFLICT_REQUIRES_REVIEW" as const]:[])]);
-  return {status:partial?"partial":"ready",days,unplaced,allocations:allocationReasons(days,context,affinity),dataMode:context.dataMode,
-    routeValidation:context.dataMode==="fixture"?"fixture_only":!anyPlaced?"unknown":unplaced.length?"partial":"verified_estimate",warnings,blockingReview,diagnostics:diagnostics()};
+  const warnings=unique<ReasonCode>([...context.reasons,...days.flatMap(d=>d.reasons),...(anyPlaced?[]:["NO_FEASIBLE_ACTIVITIES" as const]),...(diagnostics.searchLimitReached?["SEARCH_LIMIT" as const]:[]),...(blockingReview?["CONFLICT_REQUIRES_REVIEW" as const]:[]),...extraWarnings]);
+  return {status:partial?"partial":"ready",days,unplaced,allocations:allocationReasons(days,context,buildAffinity(context.explicit)),dataMode:context.dataMode,
+    routeValidation:context.dataMode==="fixture"?"fixture_only":!anyPlaced?"unknown":unplaced.length?"partial":"verified_estimate",warnings,blockingReview,diagnostics};
 }

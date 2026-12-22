@@ -103,3 +103,7 @@
 - Added exact explicit candidate ranking, rights-scoped affinity, complete-link grouping and bounded ordered-day insertion. Independent final replay, ready/partial/failed, explicit unplaced, bounded missing pair diagnostics. No auto-add, UI, contract, dependency, migration or provider change.
 
 - Foundation verification #15 at 5c59ee5 passed clean install, contract, lint/typecheck/build, HTTP contracts, 129 unit, 18 production E2E and 33 development E2E. Review pending; no paid service or deployment.
+
+## 2026-12-22 — WP-05.03 owner acceptance and WP-05.04 bounded optimization and edit
+- Owner accepted WP-05.03 and authorized WP-05.04 with tests, commit and push; no paid services/deployment.
+- Shared lexicographic objective, bounded improvement/verification repair and independent final replay. Strict exact or reschedule edit preview, verified base and injected permission gates. No dependency, API contract, UI, migration, live provider or persistence. Initial 141 unit tests passed; full verification pending.
