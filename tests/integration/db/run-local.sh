@@ -55,4 +55,7 @@ if [[ "${TRAVEL_PLANNER_TEST_GENERATION:-0}" == 1 ]]; then
   echo "WP-05.05 durable fixture generation integration passed"
   psql -X -v ON_ERROR_STOP=1 -d travel_planner_test -f "$ROOT/supabase/migrations/20261222001100_mock_quota.sql"
   python3 "$ROOT/tests/integration/db/mock-quota.py"
+  psql -X -v ON_ERROR_STOP=1 -d travel_planner_test -f "$ROOT/supabase/migrations/20261222001200_mock_route_binding.sql"
+  psql -X -v ON_ERROR_STOP=1 -d travel_planner_test -f "$ROOT/tests/integration/db/mock-route-binding.sql"
+  pnpm exec jiti tests/integration/db/mock-route-provider.ts
 fi

@@ -72,14 +72,15 @@ export class PostgresWorkerStore implements WorkerStore{
 
 export class PostgresMockQuotaLedger implements MockQuotaLedger{
   private client:Client;
-  constructor(config:SocketConfig){this.client=new Client(config,"travel_planner_worker");}
+  constructor(config:SocketConfig,private readonly requestDigest?:string){this.client=new Client(config,"travel_planner_worker");}
   private scope(batch:MockBatch){
     const b=mockBatchSchema.parse(batch);
     return cast(b.jobId,"uuid")+","+cast(b.fence,"bigint");
   }
   reserve(batch:MockBatch,retry:0|1){
     const b=mockBatchSchema.parse(batch),r=z.union([z.literal(0),z.literal(1)]).parse(retry);
-    return reservationSchema.parse(this.client.query("SELECT private.mock_quota_reserve("+this.scope(b)+","+b.batch+","+r+","+b.origins+","+b.destinations+")"));
+    const args=this.scope(b)+","+b.batch+","+r+","+b.origins+","+b.destinations;
+    return reservationSchema.parse(this.client.query(this.requestDigest===undefined?"SELECT private.mock_quota_reserve("+args+")":"SELECT private.mock_quota_reserve_bound("+args+","+bytes(this.requestDigest)+")"));
   }
   dispatch(batch:MockBatch,id:string){
     return z.boolean().parse(this.client.query("SELECT to_jsonb(private.mock_quota_dispatch("+this.scope(batch)+","+cast(uuid.parse(id),"uuid")+"))"));

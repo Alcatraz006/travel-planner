@@ -1,0 +1,16 @@
+import assert from "node:assert/strict";
+import {PostgresMockQuotaLedger,localSocket} from "../../../src/server/jobs/postgres";
+import {MockRouteProvider} from "../../../src/server/providers/routes";
+import {fixture,fixtureIds} from "../../../src/server/jobs/fixture";
+const cfg=localSocket(process.env.PGHOST??"",Number(process.env.PGPORT));
+const factory=(digest:string)=>new PostgresMockQuotaLedger(cfg,digest);
+const jobId="b2000000-0000-4000-8000-000000000001",regionId=fixture().catalog.region.id;
+const input={jobId,fence:"1",batch:0,regionId,origins:[fixtureIds.TANAH],destinations:[fixtureIds.ULU],transport:"car",environment:"local"};
+const provider=new MockRouteProvider(factory,["timeout","ok"]);
+const r=provider.acquire(input);
+assert.equal(r.kind,"ok");assert.equal(r.attempts,2);
+if(r.kind!=="ok")throw Error("missing matrix");
+assert.equal(r.snapshot.dataMode,"fixture");assert.equal(r.snapshot.edges.length,1);
+assert.equal(provider.acquire(input).kind,"denied");
+assert.equal(new MockRouteProvider(factory).acquire({...input,batch:1,origins:[fixtureIds.ULU],destinations:[fixtureIds.TANAH]}).kind,"ok");
+console.log("WP-07.03 actual bound mock route provider and fixture directed projection passed");
