@@ -113,3 +113,7 @@
 ## 2026-12-22 — WP-05.04 accepted and WP-05.05 durable fixture queue
 - Owner accepted WP-05.04 and approved WP-05.05 with tests, commit and push; no paid services/deployment.
 - Migration 009 scoped lifecycle, persistent local guest, canonical replay, three API endpoints, independent mock worker, fenced completion/retry/reaper. Nine new unit tests, independent PostgreSQL race and real HTTP restart tests authored. No dependency version upgrades (already locked jiti 2.7.0 made an exact direct dev dependency for the worker child); no UI/contract changes or live provider. Disposable PostgreSQL test cluster and client use UTF-8. Database verification #7 and Foundation #18 passed at 40474bd; review pending. See evidence/WP-05.05/verification.md.
+
+## 2026-12-22 — WP-05.05 accepted and WP-05.06 fixture result UI
+- Owner accepted WP-05.05; approved WP-05.06 tests, commit and push, no paid services/deployment.
+- Development-only separate Bali fixture UI, real scoped generation client, session-scoped recovery, exact accounting, timeline and warnings. Shared fixture response schema extracted unchanged; no contract/schema migration/dependency change. Verification pending.

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {spawn,execFileSync,type ChildProcess} from "node:child_process";
 import {randomBytes} from "node:crypto";
 import {setTimeout as delay} from "node:timers/promises";
+import {accountable,requestFor} from "../../../src/features/generation/client";
 import {fixture} from "../../../src/server/jobs/fixture";
 import {canonicalRequest,fingerprint,generationSchema} from "../../../src/server/jobs/contracts";
 import {PostgresApiStore,PostgresWorkerStore,localSocket} from "../../../src/server/jobs/postgres";
@@ -66,11 +67,16 @@ async function main(){
  // Worker runs in an independent OS process while no API process/browser is running.
  await stop();assert.equal(runProcess(),"finished");
  await start();const ready=await dto(await read(a,id),200);assert.ok(ready.result);assert.equal(ready.result.dataMode,"fixture");
- assert.equal(ready.result.days.length,3);
+ assert.equal(ready.result.days.length,3);assert.equal(ready.status,"ready");assert.ok(accountable(ready.result,request));
  assert.equal(ready.result.days.flatMap(d=>d.items).length+ready.result.unplaced.length,3);
  assert.deepEqual(await dto(await cancel(a,id),200),ready);
  assert.equal((await dto(await post(a,key),200)).id,id);
  console.log("HTTP 202/replay/conflict/100 read-only polls/guest IDOR/CSRF/process restart/worker/result/terminal cancel passed");
+ const partialRequest=requestFor(request,"unresolved");
+ const partialJob=await dto(await post(a,"http-partial-key-0001",partialRequest),202);
+ assert.equal(runProcess(),"finished");const partial=await dto(await read(a,partialJob.id),200);
+ assert.equal(partial.status,"partial");assert.ok(partial.result);assert.equal(partial.result.unplaced.length,3);assert.ok(accountable(partial.result,partialRequest));
+ console.log("API-05 exact client accounting and actual partial fixture worker passed");
  const q=await dto(await post(a,"http-cancel-key-00001"),202);
  assert.equal((await dto(await cancel(a,q.id),200)).status,"cancelled");assert.equal(worker.claim(),null);
  const pending=await dto(await post(a,"http-running-key-0001"),202),claim=worker.claim();assert.ok(claim);assert.equal(claim.id,pending.id);assert.equal(worker.stage(claim,"schedule"),true);

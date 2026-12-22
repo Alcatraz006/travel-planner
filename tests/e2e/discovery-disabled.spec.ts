@@ -7,3 +7,8 @@ test("production discovery shows unavailable state and no reviewed catalog leak"
   await expect(page.getByRole("main").getByRole("alert")).toContainText("Katalog belum tersedia pada mode ini");
   await expect(page.getByRole("heading",{name:"Tanah Lot"})).toHaveCount(0);
 });
+test("fixture generation screen is not served in production",async({page})=>{
+  const r=await page.goto("/trips/50000000-0000-4000-8000-000000000001/generating");
+  expect(r?.status()).toBe(404);
+  await expect(page.getByRole("button",{name:"Jalankan demo fixture"})).toHaveCount(0);
+});
