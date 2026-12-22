@@ -78,9 +78,18 @@ test("WP-09.01 worker update waits for old clients, preserves unrelated cache an
     expect(await page.evaluate(()=>navigator.serviceWorker.controller?.scriptURL)).toBe(control);
     expect((await cachePaths(page)).shell.sort()).toEqual(["travel-planner-shell-v1","travel-planner-shell-v2-test"]);
     // Old client closes naturally, no skipWaiting or forced page reload.
+    await page.close();
+    // Activation is asynchronous. A probe that encounters the old worker must close,
+    // otherwise it becomes another old controlled client and prevents activation.
+    // Static shell avoids app registration of v1 again; no skipWaiting or reload.
+    await expect.poll(async()=>{
+      const probe=await context.newPage();
+      try{
+        await probe.goto("/pwa/offline-v1.html");
+        return await probe.evaluate(()=>navigator.serviceWorker.controller?.scriptURL?.includes("sw-update-test-")??false);
+      }finally{await probe.close();}
+    },{timeout:20000,intervals:[500,1000,2000]}).toBe(true);
     const blank=await context.newPage();
-    await blank.goto("about:blank");await page.close();
-    // A new navigation after old tabs close uses the new worker; avoid app registration of v1 again by using static recovery shell.
     await blank.goto("/pwa/offline-v1.html");
     await expect.poll(()=>blank.evaluate(()=>navigator.serviceWorker.controller?.scriptURL?.includes("sw-update-test-")??false)).toBe(true);
     expect(await blank.evaluate(async()=>await caches.keys())).toEqual(expect.arrayContaining(["travel-planner-shell-v2-test","unrelated-test-cache"]));

@@ -2,6 +2,11 @@ name: Mock PWA offline verification
 # Manual only; check included Actions quota and zero overage budget before dispatch.
 on:
   workflow_dispatch:
+    inputs:
+      pwa_retest_only:
+        description: "Retest PWA and targeted regressions after successful baseline"
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -18,13 +23,18 @@ jobs:
           node-version-file: .node-version
       - run: npm install --global pnpm@11.25.0
       - run: pnpm install --frozen-lockfile
-      - run: pnpm api:check
-      - run: pnpm lint
-      - run: pnpm typecheck
-      - run: pnpm test:unit
+      - if: ${{ !inputs.pwa_retest_only }}
+        run: pnpm api:check
+      - if: ${{ !inputs.pwa_retest_only }}
+        run: pnpm lint
+      - if: ${{ !inputs.pwa_retest_only }}
+        run: pnpm typecheck
+      - if: ${{ !inputs.pwa_retest_only }}
+        run: pnpm test:unit
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - name: Production shell and mock fail-closed regression
+        if: ${{ !inputs.pwa_retest_only }}
         run: pnpm test:e2e --workers=2
       - name: PWA installability, offline recovery, cache isolation and update
         run: pnpm exec playwright test --config playwright.pwa.config.ts --workers=1
