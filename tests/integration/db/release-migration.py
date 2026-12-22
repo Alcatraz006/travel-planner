@@ -1,5 +1,6 @@
 """WP-10.01: quiesced synthetic forward/rollback/reapply drill only."""
 import os
+import re
 from pathlib import Path
 import subprocess
 import time
@@ -20,8 +21,41 @@ def inventory():
     tables = sql("SELECT format('%I.%I',schemaname,tablename) FROM pg_tables WHERE schemaname IN ('public','private','auth') ORDER BY 1").splitlines()
     return {t: sql("SELECT count(*)::text||':'||coalesce(md5(string_agg(md5(row_to_json(x)::text),'' ORDER BY md5(row_to_json(x)::text))),md5('')) FROM "+t+" x") for t in tables}
 def schema():
-    dump = run(["pg_dump", "--schema-only", "--dbname", db])
-    return "\n".join(x for x in dump.splitlines() if not x.startswith(("\\restrict ", "\\unrestrict ")))
+    # Logical DDL object blocks, not pg_dump's dependency traversal order. Ownership/ACLs
+    # are checked independently below; keep all definition text within each object intact.
+    dump = run(["pg_dump", "--schema-only", "--no-owner", "--no-privileges", "--dbname", db])
+    dump = "\n".join(x for x in dump.splitlines() if not x.startswith(("\\restrict ", "\\unrestrict ")))
+    dump = dump.split("-- PostgreSQL database dump complete")[0]
+    blocks = re.split(r"(?m)^-- Name: ", dump)[1:]
+    assert blocks
+    result = {}
+    for block in blocks:
+        name, definition = block.split("\n", 1)
+        assert name not in result
+        result[name] = definition.strip().removesuffix("--").strip()
+    return result
+def privileges():
+    # Effective ACL semantics, independently of grant statement ordering or NULL/default serialization.
+    # Every app/auth schema, relation, function and type; default ACL rows as well.
+    return sql("""
+    WITH objects AS (
+      SELECT 'schema:'||nspname AS name,nspowner AS owner,nspacl AS acl,'n'::"char" AS kind FROM pg_namespace WHERE nspname IN ('public','private','auth')
+      UNION ALL SELECT 'relation:'||n.nspname||'.'||c.relname,c.relowner,c.relacl,CASE WHEN c.relkind='S' THEN 's' ELSE 'r' END::"char"
+        FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('public','private','auth') AND c.relkind IN ('r','p','v','m','S','f')
+      UNION ALL SELECT 'function:'||n.nspname||'.'||p.proname||'('||pg_get_function_identity_arguments(p.oid)||')',p.proowner,p.proacl,'f'::"char"
+        FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname IN ('public','private','auth')
+      UNION ALL SELECT 'type:'||n.nspname||'.'||t.typname,t.typowner,t.typacl,'T'::"char"
+        FROM pg_type t JOIN pg_namespace n ON n.oid=t.typnamespace WHERE n.nspname IN ('public','private','auth')
+      UNION ALL SELECT 'default:'||pg_get_userbyid(d.defaclrole)||':'||coalesce(n.nspname,'global')||':'||d.defaclobjtype,d.defaclrole,d.defaclacl,d.defaclobjtype
+        FROM pg_default_acl d LEFT JOIN pg_namespace n ON n.oid=d.defaclnamespace WHERE d.defaclnamespace=0 OR n.nspname IN ('public','private','auth')
+    ) SELECT jsonb_object_agg(name,jsonb_build_object('owner',pg_get_userbyid(owner),'acl',coalesce((SELECT jsonb_agg(jsonb_build_array(pg_get_userbyid(g.grantor),CASE WHEN g.grantee=0 THEN 'PUBLIC' ELSE pg_get_userbyid(g.grantee) END,g.privilege_type,g.is_grantable) ORDER BY g.grantor,g.grantee,g.privilege_type,g.is_grantable) FROM aclexplode(coalesce(acl,acldefault(kind,owner))) g),'[]'::jsonb))) FROM objects
+    """)
+def exact(expected_rows,expected_schema,expected_acl):
+    actual_rows=inventory()
+    assert actual_rows==expected_rows, "Row inventory mismatch: "+str(sorted(t for t in set(actual_rows)|set(expected_rows) if actual_rows.get(t)!=expected_rows.get(t)))
+    actual_schema=schema()
+    assert actual_schema==expected_schema, "DDL object mismatch: "+str(sorted(t for t in set(actual_schema)|set(expected_schema) if actual_schema.get(t)!=expected_schema.get(t)))
+    assert privileges()==expected_acl, "Ownership or effective grant mismatch"
 def owner_read():
     for index in (1, 2):
         owner = f"60000000-0000-4000-8000-{index:012d}"
@@ -46,6 +80,7 @@ assert sql("SELECT count(*) FROM pg_stat_activity WHERE datname=current_database
 owner_read()
 before=inventory()
 before_schema=schema()
+before_acl=privileges()
 assert sql("SELECT to_regclass('private.fixture_account_erase') IS NULL")=="t"
 backup=socket/"pre-upgrade.dump"
 run(["pg_dump", "--format=custom", "--file", str(backup), "--dbname", db])
@@ -55,20 +90,22 @@ migration=list(Path("supabase/migrations").glob("*01600_*.sql"))[0]
 must_fail(["psql","-X","-v","ON_ERROR_STOP=1","-d","travel_planner_wrong_target","-f",str(migration)], "Fixture erase requires disposable local database")
 # Inject a failed SQL release in a transaction; it must not leave its schema or data changed.
 must_fail(base+["-c","BEGIN; CREATE TABLE private.release_fault(id integer); SELECT 1/0; COMMIT"], "division by zero")
-assert inventory()==before and schema()==before_schema
+exact(before,before_schema,before_acl)
 upgrade()
 after=upgraded_checks(before)
 after_schema=schema()
+after_acl=privileges()
 # Simulate failed pre-promotion verification, with no app/workers or post-snapshot writes.
 t=time.monotonic()
 sql("ALTER DATABASE travel_planner_test RENAME TO travel_planner_rehearsal_failed", "postgres")
 run(["createdb", db])
 run(["pg_restore","--exit-on-error","--dbname",db,str(backup)])
-assert inventory()==before and schema()==before_schema
+exact(before,before_schema,before_acl)
 owner_read()
 assert sql("SELECT to_regclass('private.fixture_account_erase') IS NULL")=="t"
 ms=round((time.monotonic()-t)*1000)
 assert ms <= 600000
 upgrade()
-assert upgraded_checks(before)==after and schema()==after_schema
+assert upgraded_checks(before)==after
+exact(after,after_schema,after_acl)
 print(f"Mock migration 015→017: {len(before)} prior tables preserved; {len(after)} final tables; wrong DB and injected failure denied; rollback {ms} ms; exact schema/data restored; reapply passed.")
