@@ -38,7 +38,8 @@ function score(e:Eligible,context:NormalizedContext,anchors:readonly Anchor[],re
   if(geo.reason)reasons.push(geo.reason);
   if(diversity)reasons.push("CATEGORY_DIVERSITY");
   if(e.confidencePoints===cfg.weights.confidence)reasons.push("VERIFIED_CATALOG");
-  return {candidate:{...c,originalIndex:context.explicit.length+rank-1,reasons},score:Object.values(factors).reduce((sum,x)=>sum+x,0),factors,feasibleDays:e.feasibleDays,rank};
+  const total=Object.values(factors).reduce((sum,x)=>sum+x,0);
+  return {candidate:{...c,originalIndex:context.explicit.length+rank-1,reasons,recommendationScore:total},score:total,factors,feasibleDays:e.feasibleDays,rank};
 }
 /** Pure Plan-for-Me candidate strategy. Never schedules, persists, or calls a provider.
  * Only fresh generate is ranked; callers with prior edits must use the approved edit workflow.

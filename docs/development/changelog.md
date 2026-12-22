@@ -128,3 +128,8 @@
 
 - Code 842632ff84451659a400e0613c1815eeda7014e2; Foundation #21 passed 235/235 unit/browser cases, all install/contract/lint/types/build/HTTP checks, Database #9 passed isolated real PostgreSQL regression. No new runtime/contract changes after code commit; documentation only.
 - No paid service/deployment; 17/36 approved; WP-06.01 review pending and WP-06.02 gated.
+
+## 2026-12-22 — WP-06.01 accepted; WP-06.02 Plan for Me
+
+- Owner accepted WP-06.01; 18/36 approved (50%). Shared worker strategy, optional precedence, mode admission 010 in disposable fixture only, auto review/reason/exclusion/switch. Initial 175 unit passed; final verification pending.
+- No real catalog itinerary, provider call, contract/dependency change, acceptance/save, paid service or deployment.

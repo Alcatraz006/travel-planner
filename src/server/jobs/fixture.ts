@@ -3,7 +3,7 @@ import {planSchema} from "../../domain/itinerary/input";
 import type {AuthorizedCatalogSnapshot,CatalogDestination,ScheduleWindow} from "../../domain/itinerary/types";
 import type {DirectedCost,RouteCostSnapshotPort} from "../../domain/itinerary/graph";
 const baseline=source.baseline;
-const categoryId="40000000-0000-4000-8000-000000000001";
+import {FIXTURE_INTEREST as categoryId,FIXTURE_NO_MATCH} from "../../shared/contracts/fixture-categories";
 export const fixtureIds={START:baseline.originVenueId,TANAH:"30000000-0000-4000-8000-000000000002",ULU:"30000000-0000-4000-8000-000000000003"};
 export const destinationIds=baseline.catalog.map(x=>x.destinationId);
 function venueId(code:string){
@@ -23,7 +23,7 @@ export function fixture(){
   });
   if(baseline.timeZone!=="Asia/Makassar")throw Error("Invalid fixture zone");
   const catalog:AuthorizedCatalogSnapshot={dataMode:"fixture",region:{id:input.regionId,timeZone:baseline.timeZone,supported:true,published:true},
-    venues:Object.values(fixtureIds).map(id=>({id,regionId:input.regionId,permitted:true})),categoryIds:[categoryId],destinations};
+    venues:Object.values(fixtureIds).map(id=>({id,regionId:input.regionId,permitted:true})),categoryIds:[categoryId,FIXTURE_NO_MATCH],destinations};
   const edges:DirectedCost[]=Object.entries(baseline.directedRoadMinutes).flatMap(([from,row])=>Object.entries(row).filter(([to])=>to!==from).map(([to,minutes])=>({
     from:venueId(from),to:venueId(to),transport:"car",value:{kind:"known",durationSeconds:minutes*60,quality:"fixture",permittedForScheduling:true,validUntilEpochMs:null,scope:{kind:"static"}},
   })));

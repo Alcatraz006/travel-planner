@@ -77,6 +77,23 @@ async function main(){
  assert.equal(runProcess(),"finished");const partial=await dto(await read(a,partialJob.id),200);
  assert.equal(partial.status,"partial");assert.ok(partial.result);assert.equal(partial.result.unplaced.length,3);assert.ok(accountable(partial.result,partialRequest));
  console.log("API-05 exact client accounting and actual partial fixture worker passed");
+ for(const scenario of ["auto-interest","auto-required","auto-no-match"] as const){
+   const body=requestFor(request,scenario),k="http-auto-"+scenario+"-0001",created=await dto(await post(a,k,body),202);
+   assert.equal((await dto(await post(a,k,body),200)).id,created.id);
+   assert.equal((await post(a,k,request)).status,409);
+   assert.equal((await read(b,created.id)).status,404);
+   assert.equal(runProcess(),"finished");
+   const auto=await dto(await read(a,created.id),200);assert.ok(auto.result);assert.ok(accountable(auto.result,body));
+   assert.equal(auto.result.input.mode,"auto");
+   if(scenario==="auto-no-match"){assert.equal(auto.status,"partial");assert.equal(auto.result.candidates.length,0);}
+   else {assert.equal(auto.result.candidates.length,3);assert.ok(auto.result.candidates.some(c=>c.origin==="recommended"&&c.reasonCodes.includes("INTEREST_MATCH")));}
+   if(scenario==="auto-required"){assert.equal(auto.result.candidates.filter(c=>c.required&&c.origin==="explicit").length,1);
+     const excluded=auto.result.candidates.find(c=>c.origin==="recommended")!.destinationId,regen=requestFor(request,scenario,[excluded]);
+     const next=await dto(await post(a,"http-auto-exclusion-0001",regen),202);assert.notEqual(next.id,created.id);
+     assert.equal(runProcess(),"finished");const revised=await dto(await read(a,next.id),200);assert.ok(revised.result);assert.ok(accountable(revised.result,regen));assert.ok(!revised.result.candidates.some(c=>c.destinationId===excluded));assert.deepEqual(await dto(await read(a,created.id),200),auto);
+   }
+ }
+ console.log("API-06 auto interest/no-match/required/review-exclusion real worker passed");
  const q=await dto(await post(a,"http-cancel-key-00001"),202);
  assert.equal((await dto(await cancel(a,q.id),200)).status,"cancelled");assert.equal(worker.claim(),null);
  const pending=await dto(await post(a,"http-running-key-0001"),202),claim=worker.claim();assert.ok(claim);assert.equal(claim.id,pending.id);assert.equal(worker.stage(claim,"schedule"),true);

@@ -47,6 +47,7 @@ fi
 if [[ "${TRAVEL_PLANNER_TEST_GENERATION:-0}" == 1 ]]; then
   [[ "${TRAVEL_PLANNER_TEST_CATALOG:-0}" == 1 ]] || { echo 'Generation requires existing catalog/security foundation' >&2; exit 2; }
   psql -X -v ON_ERROR_STOP=1 -d travel_planner_test -f "$ROOT/supabase/migrations/20261221000900_generation_runtime.sql"
+  psql -X -v ON_ERROR_STOP=1 -d travel_planner_test -f "$ROOT/supabase/migrations/20261222001000_fixture_auto_admission.sql"
   cd "$ROOT"
   psql -X -v ON_ERROR_STOP=1 -d travel_planner_test -f "$ROOT/tests/integration/db/generation-grants.sql"
   python3 "$ROOT/tests/integration/db/generation-race.py"

@@ -26,7 +26,7 @@ export type VerifiedPriorContext=Readonly<{previousSelectionIds:readonly string[
 export type ResolvedVenue=Readonly<{kind:"venue";id:string}>;
 export type Candidate=Readonly<{
   destinationId:string;name:string;origin:"explicit"|"recommended";kind:CatalogDestination["kind"];
-  required:boolean;priority:number;originalIndex:number;categoryIds:readonly string[];
+  required:boolean;priority:number;originalIndex:number;recommendationScore?:number;categoryIds:readonly string[];
   venue:ResolvedVenue|null;affinity?:AffinityEvidence;visitMinutes:number|null;durationStatus:CatalogDestination["durationStatus"];
   windows:readonly ScheduleWindow[];checkInMinutes:number|null;lock:Readonly<Lock>|null;
   reasons:readonly ReasonCode[];blockingReasons:readonly ReasonCode[];

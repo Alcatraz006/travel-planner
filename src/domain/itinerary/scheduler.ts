@@ -32,6 +32,13 @@ function allocationReasons(days:readonly DaySimulation[],context:NormalizedConte
 }
 /** One bounded insertion pass, plus strict sequence-lock retries. No local improvement or auto-add. */
 export function solveManual(context:NormalizedContext,graph:TravelGraph,o:ManualOptions):ManualResult{
+  return solvePool(context,graph,o,"manual");
+}
+/** Auto accepts only the trusted recommendation strategy pool; no request candidate injection. */
+export function solveAutoPool(context:NormalizedContext,graph:TravelGraph,o:ManualOptions):ManualResult{
+  return solvePool(context,graph,o,"auto");
+}
+function solvePool(context:NormalizedContext,graph:TravelGraph,o:ManualOptions,mode:"manual"|"auto"):ManualResult{
   const max=o.maxInsertionEvaluations??MAX_INSERTION_EVALUATIONS;
   let evaluations=0,searchLimitReached=false,missingPairsTruncated=false;
   const missing=new Map<string,RoutePairRequest>();
@@ -39,8 +46,11 @@ export function solveManual(context:NormalizedContext,graph:TravelGraph,o:Manual
   const fail=(reason:Extract<ManualResult,{status:"failed"}>["reason"],issues:readonly ValidationIssue[]=[]):ManualResult=>({status:"failed",reason,issues,diagnostics:diagnostics()});
   if(!allowedMode(o.environment,context.dataMode))return fail("DATA_RIGHTS_BLOCKED");
   const ids=context.explicit.map(c=>c.destinationId),requested=unique([...context.input.selections.map(s=>s.destinationId),...context.input.locks.map(l=>l.destinationId)]);
-  if(context.input.mode!=="manual"||!validOptions(o)||!Number.isInteger(max)||max<0||max>MAX_INSERTION_EVALUATIONS||
-    ids.length<1||ids.length>20||ids.length!==requested.length||new Set(ids).size!==ids.length||ids.some(id=>!requested.includes(id))||context.explicit.some(c=>c.origin!=="explicit"))return fail("VALIDATION_FAILED");
+  const explicit=context.explicit.filter(c=>c.origin==="explicit"),optional=context.explicit.filter(c=>c.origin==="recommended");
+  if(context.input.mode!==mode||!validOptions(o)||!Number.isInteger(max)||max<0||max>MAX_INSERTION_EVALUATIONS||
+    (mode==="manual"&&(ids.length<1||optional.length>0))||ids.length>20||new Set(ids).size!==ids.length||
+    explicit.length!==requested.length||explicit.some(c=>!requested.includes(c.destinationId))||
+    optional.some(c=>requested.includes(c.destinationId)||context.input.excludedIds.includes(c.destinationId)||c.required||c.lock||c.priority!==0||c.blockingReasons.length>0||typeof c.recommendationScore!=="number"||!Number.isInteger(c.recommendationScore)||c.recommendationScore<0||c.recommendationScore>100))return fail("VALIDATION_FAILED");
   // Record bounded diagnostic missing pairs only. No route acquisition, no rights bypass.
   const observed:TravelGraph={cost(from,to,travel,pace){
     const r=graph.cost(from,to,travel,pace);
@@ -104,7 +114,7 @@ export function solveManual(context:NormalizedContext,graph:TravelGraph,o:Manual
 export function finalizeManual(context:NormalizedContext,days:readonly DaySimulation[],unplaced:readonly Unplaced[],graph:TravelGraph,o:SimulationOptions,diagnostics:Diagnostics,extraWarnings:readonly ReasonCode[]=[]):ManualResult{
   const validation=validateSchedule(context,days,unplaced,graph,o);
   if(!validation.valid)return {status:"failed",reason:"CONFLICT_REQUIRES_REVIEW",issues:validation.issues,diagnostics};
-  const anyPlaced=days.some(d=>d.visits.length>0),partial=unplaced.length>0||days.some(d=>d.status==="tentative")||diagnostics.searchLimitReached||extraWarnings.includes("SEARCH_LIMIT");
+  const anyPlaced=days.some(d=>d.visits.length>0),partial=!anyPlaced||unplaced.length>0||days.some(d=>d.status==="tentative")||diagnostics.searchLimitReached||extraWarnings.includes("SEARCH_LIMIT");
   const blockingReview=unplaced.some(u=>context.explicit.some(c=>c.destinationId===u.destinationId&&c.lock!==null));
   const warnings=unique<ReasonCode>([...context.reasons,...days.flatMap(d=>d.reasons),...(anyPlaced?[]:["NO_FEASIBLE_ACTIVITIES" as const]),...(diagnostics.searchLimitReached?["SEARCH_LIMIT" as const]:[]),...(blockingReview?["CONFLICT_REQUIRES_REVIEW" as const]:[]),...extraWarnings]);
   return {status:partial?"partial":"ready",days,unplaced,allocations:allocationReasons(days,context,buildAffinity(context.explicit)),dataMode:context.dataMode,

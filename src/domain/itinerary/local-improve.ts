@@ -4,7 +4,7 @@ import {manualCandidates} from "./manual-candidate";
 import {compareObjective,objective,type LayoutAnchor} from "./objective";
 import {UNPLACED_REASONS,type UnplacedReason} from "./reasons";
 import {simulateDay,type DaySimulation,type Unplaced} from "./schedule";
-import {finalizeManual,solveManual,MAX_INSERTION_EVALUATIONS,type ManualOptions,type ManualResult,type Diagnostics} from "./scheduler";
+import {finalizeManual,solveManual,solveAutoPool,MAX_INSERTION_EVALUATIONS,type ManualOptions,type ManualResult,type Diagnostics} from "./scheduler";
 import type {NormalizedContext} from "./types";
 import {validateSchedule} from "./validator";
 
@@ -151,4 +151,9 @@ export function optimizeFrom(context:NormalizedContext,initial:ManualResult,grap
 export function solveOptimizedManual(context:NormalizedContext,graph:TravelGraph,o:OptimizationOptions,anchors:readonly LayoutAnchor[]=[],verificationGraphs:readonly TravelGraph[]=[]):OptimizedResult{
   if(!limits(o,verificationGraphs.length)||o.maxInsertionEvaluations!==undefined&&(!Number.isSafeInteger(o.maxInsertionEvaluations)||o.maxInsertionEvaluations<0||o.maxInsertionEvaluations>MAX_INSERTION_EVALUATIONS))return {result:failure("VALIDATION_FAILED"),optimization:metrics(null)};
   return optimizeFrom(context,solveManual(context,graph,o),graph,o,anchors,verificationGraphs);
+}
+
+/** Auto uses the same insertion, replay and improvement after the server has ranked the authorized pool. */
+export function solveOptimizedAuto(context:NormalizedContext,graph:TravelGraph,o:OptimizationOptions):OptimizedResult{
+  return optimizeFrom(context,solveAutoPool(context,graph,o),graph,o);
 }

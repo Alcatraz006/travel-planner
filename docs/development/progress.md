@@ -1,11 +1,11 @@
 # Travel Planner — Progress
 
 - Baseline: Phase 00/01 approved by user; PRD v0.2, technical docs v0.1, backlog v0.1, AGENTS v0.1. Operational decisions remain gated.
-- Implementation: 17/36 WP done (47.2%); WP-05.06 accepted and Phase 05 closed by owner. WP-06.01 all required checks passed; owner review pending.
+- Implementation: 18/36 WP done (50%); WP-06.01 accepted by owner. WP-06.02 implementation and local checks ongoing; CI pending.
 - Repository: Alcatraz006/travel-planner, private, verified read/push permissions, verified empty remote before initial publication. Owner explicitly approved initial commit and push to main; GitHub tree/commit is the authoritative synchronization evidence.
 - Environment: local/mock; no paid services or deploy; no cloud credentials.
 - Last verified: 22 Dec 2026 (Asia/Jakarta).
-- Current WP: WP-06.01 — Recommendation candidate strategy. Owner approved WP-05.06 and Phase 05 closure, authorized WP-06.01 implementation, tests, commit and push; no paid services or deployment.
+- Current WP: WP-06.02 — Plan for Me integration and review. Owner approved WP-06.01 and authorized WP-06.02 implementation, tests, commit and push; no paid services or deployment.
 
 ## WP-02.01 — Foundation & Repository Setup
 
@@ -202,11 +202,20 @@ Status: done (required local/CI checks passed; owner approved WP-05.06 and Phase
 
 ## WP-06.01 — Recommendation candidate strategy
 
-Status: review (all required local and CI checks passed; owner review pending).
+Status: done (all required local and CI checks passed; owner approved WP-06.01 on 22 Dec 2026).
 
 - Deterministic eligible-catalog filter, explicit/required/priority/locked preservation, exclusions, seasonal/local window fit, known minimum duration, rights and region boundaries.
 - Explainable draft weights 30/25/20/15/10 (interest/window/affinity/diversity/confidence), iterative geographic/category ranking, stable tie-breaks, 200 optional pre-rank and 20 final candidates, explicit shortages. No route costs or opening claims fabricated.
 - Internal local catalog adapter rechecks publication/scheduling/display/derived-storage rights; six reviewed Bali rows currently have no authorized duration and cannot be recommended. Synthetic tests are not real catalog availability evidence.
-- Fifteen new unit tests including ENG-02/26. OpenAPI, lint, types, 169/169 unit, production build passed locally. See ADR-009 and evidence/WP-06.01/verification.md. No worker/API/DB/UI integration, upgrade, paid service or deployment. WP-06.02 remains gated on owner review.
+- Fifteen new unit tests including ENG-02/26. OpenAPI, lint, types, 169/169 unit, production build passed locally. See ADR-009 and evidence/WP-06.01/verification.md. No worker/API/DB/UI integration, upgrade, paid service or deployment. Owner approved WP-06.01 and authorized WP-06.02.
 
 - Foundation #21 succeeded on 842632ff84451659a400e0613c1815eeda7014e2: https://github.com/Alcatraz006/travel-planner/actions/runs/51001046256. Frozen install, OpenAPI, lint/types, 169 unit, build, both HTTP smoke suites, 21 production and 45 development E2E; total 235/235, no skips. Database #9 succeeded on the same SHA: https://github.com/Alcatraz006/travel-planner/actions/runs/51001150402; actual PostgreSQL 18.7 isolated DB, security/catalog/worker/HTTP lifecycle and exact client accounting. Before dispatch GitHub Free billable $0, $0.49/$12 included compute, 0/0.5 GB storage; Actions $0 budget Usage blocked. No changes to billing settings, paid service or deployment. Existing nonblocking Node 20 and punycode warnings. 17/36 approved (47.2%); 18/36 (50%) upon owner approval. WP-06.02 next.
+
+
+## WP-06.02 — Plan for Me integration and review
+
+Status: implementation complete; local/CI verification and owner review pending.
+
+- Both modes use shared insertion, simulator, objective, optimization and independent final replay; optional auto recommendation scored after explicit precedence. Empty match partial; no fabricated destinations. API-06 via fixture-only worker, original request unchanged, special local admission gate migration 010, no external resource/production changes.
+- Development-only auto fixture review, candidate reasons/required/unplaced, explicit exclusion + regenerate new key without modifying original job, separate mode-specific tracking, back/switch preserves private draft. No auto accept. Actual catalog generation still gated due to missing authorized durations.
+- Six new unit tests (175/175 local initial suite), two browser cases across three viewports, integrated HTTP worker test. See ADR-010 and evidence/WP-06.02/verification.md. No dependency/API contract changes or paid service/deployment. Phase 06 exit review pending after verification; WP-07.01 remains gated.

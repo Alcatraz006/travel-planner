@@ -90,7 +90,7 @@ function SetupForm({initial}:{initial:LocalDraft}){
       </Card>}
       <Card><h2>Ringkasan pilihan</h2><p>{draft.selectedIds.length} destinasi · {draft.requiredIds.length} wajib dikunjungi</p><ActionLink href={review(draft.draftId)} variant="secondary">Ubah pilihan dan tempat wajib</ActionLink>
         <p>Pilihan wajib adalah preferensi, bukan jaminan jadwal. Generasi dari katalog belum tersedia.</p>
-        {process.env.NODE_ENV==="development"&&draft.mode==="manual"&&<><p>Uji demo Bali tiga hari dengan fixture terpisah. Draf Anda tidak digunakan atau diubah.</p><ActionLink href={"/trips/"+draft.draftId+"/generating"} variant="secondary">Buka demo itinerary Bali</ActionLink></>}
+        {process.env.NODE_ENV==="development"&&draft.mode!==null&&<><p>Uji demo Bali tiga hari dengan fixture terpisah. Draf Anda tidak digunakan atau diubah.</p><ActionLink href={"/trips/"+draft.draftId+"/generating"} variant="secondary">{draft.mode==="auto"?"Buka demo Plan for Me":"Buka demo itinerary Bali"}</ActionLink></>}
       </Card>
       {error&&<p role="alert">{error}</p>}{status&&<p role="status">{status}</p>}
     </form>

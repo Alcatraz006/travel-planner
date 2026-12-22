@@ -39,10 +39,10 @@ describe("WP-05.05 local generation runtime",()=>{
     expect(p.warnings.some(w=>w.code==="FIXTURE_ONLY")).toBe(true);
     expect(generationSchema.safeParse({...job,status:p.status,pollAfterMs:null,result:p}).success).toBe(true);
   });
-  it("returns partial for unresolved start, and fails closed on auto/cloud/edit/provider coordinates",()=>{
+  it("returns partial for unresolved start, and fails closed on cloud/edit/provider coordinates",()=>{
     const r=solveFixture({...request,input:{...f.input,startPoint:null}});expect(r.result?.status).toBe("partial");
     expect(r.result?.unplaced).toHaveLength(3);
-    expect(solveFixture({...request,input:{...f.input,mode:"auto"}}).result).toBeNull();
+    expect(solveFixture({...request,input:{...f.input,mode:"auto"}}).result?.input.mode).toBe("auto");
     expect(solveFixture({...request,cloudContext:{tripId:id,baseRevisionId:null,expectedRowVersion:1}}).result).toBeNull();
     expect(solveFixture({...request,intent:"edit",edit:{baseGenerationId:id,desiredItems:[],removeIds:[],allowReschedule:false}}).result).toBeNull();
     expect(solveFixture({...request,input:{...f.input,startPoint:{kind:"provider_place",placeId:"raw",label:"test"}}}).error).toBe("DATA_RIGHTS_BLOCKED");

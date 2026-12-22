@@ -11,14 +11,14 @@ const cmp=(a:string,b:string)=>a<b?-1:a>b?1:0;
 export function objective(context:NormalizedContext,days:readonly DaySimulation[],target:number,anchors:readonly LayoutAnchor[]=[],affinity:AffinityGroups=buildAffinity(context.explicit)):Objective{
   const layout=layoutOf(days),positions=new Map(layout.map(v=>[v.destinationId,v]));
   const priority=Array<number>(21).fill(0);
-  let protectedPlaced=0,explicitPlaced=0,uncertain=0,movedDay=0,displacement=0,ordinal=0,travel=0,idle=0,overflow=0,split=0,early=0;
+  let protectedPlaced=0,explicitPlaced=0,optionalPlaced=0,optionalScore=0,uncertain=0,movedDay=0,displacement=0,ordinal=0,travel=0,idle=0,overflow=0,split=0,early=0;
   for(const c of context.explicit){
     if(!positions.has(c.destinationId))continue;
     if(c.origin==="explicit"){
       explicitPlaced++;
       if(c.required||c.lock)protectedPlaced++;
       priority[c.priority===0?20:c.priority-1]++;
-    }
+    }else{optionalPlaced++;optionalScore+=c.recommendationScore??0;}
   }
   for(const a of anchors){
     const p=positions.get(a.destinationId);
@@ -36,7 +36,7 @@ export function objective(context:NormalizedContext,days:readonly DaySimulation[
     overflow+=Math.max(0,d.visits.length-target);
   }
   for(const g of affinity.groups)split+=Math.max(0,new Set(g.flatMap(id=>{const p=positions.get(id);return p?[p.dayIndex]:[];})).size-1);
-  return {vector:[-protectedPlaced,-explicitPlaced,...priority.map(n=>-n),uncertain,movedDay,displacement,ordinal,travel,idle,overflow,split,early],
+  return {vector:[-protectedPlaced,-explicitPlaced,...priority.map(n=>-n),...(context.input.mode==="auto"?[-optionalPlaced,-optionalScore]:[]),uncertain,movedDay,displacement,ordinal,travel,idle,overflow,split,early],
     tie:layout.map(v=>[v.dayIndex,v.destinationId,v.startMinute])};
 }
 export function compareObjective(a:Objective,b:Objective):number{

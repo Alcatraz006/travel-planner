@@ -94,3 +94,66 @@ test("failed and expired jobs do not auto-submit",async({page})=>{
   await expect(page.getByRole("main").getByRole("alert")).toContainText("kedaluwarsa");
   expect(count).toBe(1);
 });
+
+async function openAuto(page:Page){
+  await page.goto(region);
+  await page.getByRole("button",{name:"Mulai atau lanjutkan draf"}).click();
+  await page.getByRole("radio",{name:/Buatkan untuk saya/}).click();
+  await page.getByRole("link",{name:"Pilih destinasi"}).click();
+  await page.getByRole("link",{name:"Tinjau pilihan"}).click();
+  await page.getByRole("link",{name:"Lanjut ke preferensi"}).click();
+  await page.getByLabel("Jumlah hari (1–7)").fill("2");
+  await page.getByRole("checkbox",{name:"Budaya"}).check();
+  await page.getByRole("button",{name:"Simpan preferensi"}).click();
+  await expect(page.getByText("Preferensi tersimpan di perangkat.")).toBeVisible();
+  await page.getByRole("link",{name:"Buka demo Plan for Me"}).click();
+  await expect(page.getByRole("heading",{name:"Pilih skenario pengujian"})).toBeVisible();
+}
+async function autoMock(page:Page){
+  const jobs=new Map<string,Generation>(),requests:GenerationRequest[]=[],keys:string[]=[];
+  await page.route("**/api/v1/guest-sessions",r=>r.fulfill({json:{scope:"guest",expiresAt:"2026-12-22T12:00:00.000Z",csrfToken:"test-token"}}));
+  await page.route("**/api/v1/generations",async r=>{
+    const q=r.request().postDataJSON() as GenerationRequest;requests.push(q);keys.push(r.request().headers()["idempotency-key"]);
+    const p=solveFixture(q).result!;const jobId="50000000-0000-4000-8000-"+String(requests.length).padStart(12,"0");
+    jobs.set(jobId,{...base,id:jobId,status:p.status,result:p,pollAfterMs:null});
+    await r.fulfill({status:202,json:{...base,id:jobId}});
+  });
+  await page.route(/\/api\/v1\/generations\/[0-9a-f-]+$/,async r=>{
+    expect(r.request().method()).toBe("GET");const job=jobs.get(r.request().url().split("/").at(-1)!);expect(job).toBeDefined();await r.fulfill({json:job});
+  });
+  return {requests,keys};
+}
+test("Plan for Me independent review, optional removal/regeneration, reload and method switch",async({page})=>{
+  await openAuto(page);const api=await autoMock(page);
+  await page.getByRole("radio",{name:/Tanah Lot wajib/}).click();
+  await page.getByRole("button",{name:"Jalankan demo fixture"}).click();
+  const review=page.locator("section.card").filter({has:page.getByRole("heading",{name:"Review rekomendasi"})});
+  await expect(review.getByText("Tanah Lot · Wajib",{exact:true})).toBeVisible();
+  await expect(review.getByText(/Sesuai minat fixture/)).toHaveCount(2);
+  await expect(review.getByRole("button",{name:/Hapus Tanah Lot/})).toHaveCount(0);
+  await review.getByRole("button",{name:"Hapus Pura Uluwatu dan buat ulang",exact:true}).click();
+  await expect(review).toBeVisible();
+  await expect(review.getByRole("button",{name:"Hapus Pura Uluwatu dan buat ulang",exact:true})).toHaveCount(0);
+  await expect(review.getByText("Tanah Lot · Wajib",{exact:true})).toBeVisible();
+  expect(api.requests).toHaveLength(2);expect(api.requests[0].input.mode).toBe("auto");
+  expect(api.requests[0].input.selections).toHaveLength(1);expect(api.requests[1].input.excludedIds).toEqual([fixture().input.selections[1].destinationId]);expect(api.keys[0]).not.toBe(api.keys[1]);
+  await page.reload();await expect(review).toBeVisible();expect(api.requests).toHaveLength(2);
+  await page.getByRole("link",{name:"Kembali ke draf"}).click();
+  await expect(page.getByLabel("Jumlah hari (1–7)")).toHaveValue("2");await expect(page.getByRole("checkbox",{name:"Budaya"})).toBeChecked();
+  const method=page.url().replace(/\/setup$/,"/method");await page.goto(method);
+  await page.getByRole("radio",{name:/Pilih sendiri/}).click();await expect(page.getByRole("radio",{name:/Pilih sendiri/})).toBeChecked();
+  await page.goto(method.replace(/\/method$/,"/generating"));await expect(page.getByRole("radio",{name:"Bali tiga hari"})).toBeVisible();
+  await page.goto(method);await page.getByRole("radio",{name:/Buatkan untuk saya/}).click();await expect(page.getByRole("radio",{name:/Buatkan untuk saya/})).toBeChecked();
+  await page.goto(method.replace(/\/method$/,"/generating"));await expect(review).toBeVisible();expect(api.requests).toHaveLength(2);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+test("Plan for Me no match shows honest partial without selection or auto retry",async({page})=>{
+  await openAuto(page);const api=await autoMock(page);
+  await page.getByRole("radio",{name:"Minat tanpa destinasi cocok"}).click();
+  await page.getByRole("button",{name:"Jalankan demo fixture"}).click();
+  await expect(page.getByText("Tidak ada kandidat yang sesuai.")).toBeVisible();
+  await expect(page.getByText("Kandidat sesuai belum mencukupi",{exact:true})).toBeVisible();
+  await expect(page.getByText(/Hasil demo sebagian/)).toBeVisible();
+  expect(api.requests[0].input.selections).toEqual([]);
+  expect(api.requests).toHaveLength(1);
+});

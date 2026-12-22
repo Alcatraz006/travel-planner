@@ -4,6 +4,7 @@ import {Button,Card,StatusLabel} from "@/components/ui/primitives";
 import type {Proposal} from "@/shared/contracts/generated";
 
 const labels:Record<string,string>={
+  INTEREST_MATCH:"Sesuai minat fixture",GENERAL_DEFAULT:"Rekomendasi umum",CATEGORY_DIVERSITY:"Menambah keragaman kategori",VERIFIED_CATALOG:"Data fixture terverifikasi untuk pengujian",SAME_AREA:"Area fixture sama",NEARBY_AFFINITY:"Kedekatan fixture",INSUFFICIENT_CANDIDATES:"Kandidat sesuai belum mencukupi",NO_FEASIBLE_ACTIVITIES:"Belum ada aktivitas layak",USER_LOCKED:"Jadwal terkunci",
   FIXTURE_ONLY:"Data sintetis, bukan jadwal nyata",USER_SELECTED:"Pilihan eksplisit",USER_REQUIRED:"Destinasi wajib",
   WINDOW_MATCH:"Sesuai jendela waktu fixture",SAME_VENUE:"Venue sama",GROUPED_NEARBY:"Dikelompokkan berdasarkan fixture",
   FLEXIBLE_DAY:"Hari fleksibel",DATE_UNSPECIFIED:"Tanggal belum ditetapkan",ORIGIN_UNRESOLVED:"Titik awal belum terverifikasi",
@@ -15,7 +16,7 @@ const labels:Record<string,string>={
 };
 const reason=(s:string)=>labels[s]??"Perlu ditinjau ("+s+")";
 const time=(m:number)=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
-export function Result({proposal:p}:{proposal:Proposal}){
+export function Result({proposal:p,onRemove}:{proposal:Proposal;onRemove?:(id:string)=>void}){
   const title=useRef<HTMLHeadingElement>(null);
   useEffect(()=>{title.current?.focus();},[]);
   const [view,setView]=useState<"overview"|"timeline">("overview");
@@ -31,7 +32,8 @@ export function Result({proposal:p}:{proposal:Proposal}){
       <Card><h2>Destinasi terjadwal</h2>{scheduled.length===0?<p>Belum ada destinasi terjadwal.</p>:<ul className="result-list">{scheduled.map(i=><li key={i.destinationId}>{names.get(i.destinationId)}</li>)}</ul>}<Button onClick={()=>setView("timeline")}>Lihat jadwal harian</Button></Card>
     </>:p.days.map(d=><Card key={d.dayIndex}><h2>Hari {d.dayIndex}{d.localDate?" · "+d.localDate:""}</h2><p className="text-muted">{time(d.startMinute)} – {time(d.endMinute)} · {d.localDate?"Tanggal fixture":"Tanggal fleksibel"}</p>
       {d.items.length===0?<p>Hari fleksibel — tidak ada aktivitas terjadwal.</p>:<ol className="result-timeline">{d.items.map(i=><li key={i.destinationId}><div className="stack"><strong>{time(i.startMinute)} – {time(i.startMinute+i.visitMinutes)} · {names.get(i.destinationId)}</strong><p>Durasi kunjungan: {i.visitMinutes} menit</p><p className="text-muted">{i.scheduleStatus==="confirmed_window"?"Jendela waktu fixture (bukan konfirmasi nyata)":i.scheduleStatus==="unknown_availability"?"Ketersediaan belum diketahui":"Waktu fixture, belum terverifikasi nyata"}{i.locked?" · Terkunci":""}</p><p className="text-muted">Waktu tempuh: belum diketahui</p></div></li>)}</ol>}</Card>)}
-    <Card><h2>Destinasi belum terjadwal ({p.unplaced.length})</h2>{p.unplaced.length===0?<p>Semua pilihan telah masuk jadwal fixture.</p>:<ul className="result-list">{p.unplaced.map(u=><li key={u.destinationId}><strong>{names.get(u.destinationId)}{p.candidates.find(c=>c.destinationId===u.destinationId)?.required?" · Wajib":""}</strong><p>{u.reasonCodes.map(reason).join("; ")||"Alasan belum tersedia"}</p><p>{u.suggestedActions.map(reason).join("; ")}</p></li>)}</ul>}</Card>
+    {p.input.mode==="auto"&&<Card><h2>Review rekomendasi</h2><p>Belum diterima atau disimpan. Hapus rekomendasi opsional untuk meminta jadwal fixture baru; pilihan wajib tetap dipertahankan.</p>{p.candidates.length===0?<p>Tidak ada kandidat yang sesuai.</p>:<ul className="result-list">{p.candidates.map(c=><li key={c.destinationId}><strong>{c.name}{c.required?" · Wajib":""}</strong><p>{c.origin==="recommended"?"Rekomendasi":"Pilihan eksplisit"} · {scheduled.some(i=>i.destinationId===c.destinationId)?"Terjadwal":"Belum terjadwal"}</p><p>{c.reasonCodes.map(reason).join("; ")}</p>{c.origin==="recommended"&&onRemove&&<Button variant="secondary" onClick={()=>onRemove(c.destinationId)}>Hapus {c.name} dan buat ulang</Button>}</li>)}</ul>}</Card>}
+    <Card><h2>Destinasi belum terjadwal ({p.unplaced.length})</h2>{p.unplaced.length===0?<p>{p.candidates.length?(p.input.mode==="auto"?"Semua kandidat telah masuk jadwal fixture.":"Semua pilihan telah masuk jadwal fixture."):"Tidak ada kandidat untuk dijadwalkan."}</p>:<ul className="result-list">{p.unplaced.map(u=><li key={u.destinationId}><strong>{names.get(u.destinationId)}{p.candidates.find(c=>c.destinationId===u.destinationId)?.required?" · Wajib":""}</strong><p>{u.reasonCodes.map(reason).join("; ")||"Alasan belum tersedia"}</p><p>{u.suggestedActions.map(reason).join("; ")}</p></li>)}</ul>}</Card>
     <Card><h2>Insight dan peringatan</h2>{p.days.some(d=>!d.items.length)&&<p>Hari kosong dipertahankan sebagai hari fleksibel, tanpa menambahkan destinasi.</p>}{p.warnings.length===0?<p>Tidak ada peringatan tambahan.</p>:<ul className="result-list">{p.warnings.map((w,n)=><li key={w.code+n}><StatusLabel tone={w.severity==="blocking"?"error":w.severity==="warning"?"warning":"info"}>{reason(w.code)}</StatusLabel><p>{w.message}</p>{w.affectedIds.length>0&&<p>Destinasi: {w.affectedIds.map(id=>names.get(id)??"Tidak diketahui").join(", ")}</p>}{w.suggestedAction&&<p>{reason(w.suggestedAction)}</p>}</li>)}</ul>}</Card>
   </div>;
 }
