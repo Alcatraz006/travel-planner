@@ -51,7 +51,7 @@ test("Bali fixture summary, timeline, reload and original draft remain independe
   await expect(page.getByRole("heading",{name:"Itinerary Bali · 3 hari"})).toBeVisible();
   await expect(page.getByText("3 / 3")).toBeVisible();
   await expect(page.getByText("Belum diketahui",{exact:true})).toBeVisible();
-  await page.getByRole("button",{name:"Jadwal harian"}).click();
+  await page.getByRole("button",{name:"Jadwal harian",exact:true}).click();
   await expect(page.getByRole("heading",{name:"Hari 3"})).toBeVisible();
   await expect(page.getByText("Hari fleksibel — tidak ada aktivitas terjadwal.")).toBeVisible();
   for(const name of ["Tanah Lot","Pura Uluwatu","Tari Kecak Uluwatu"])await expect(page.getByText(new RegExp("· "+name+"$"))).toBeVisible();
@@ -70,7 +70,7 @@ test("partial correctly accounts unplaced and warns without claiming ETA",async(
 test("ambiguous admission retries same key, cancellation confirmed and explicit retry creates new key",async({page})=>{
   await open(page);const api=await mocked(page,"retry");
   await page.getByRole("button",{name:"Jalankan demo fixture"}).click();
-  await expect(page.getByRole("alert")).toContainText("tidak dapat diverifikasi");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("tidak dapat diverifikasi");
   await page.getByRole("button",{name:"Coba lagi permintaan yang sama"}).click();
   await expect(page.getByRole("heading",{name:"Proses generasi"})).toBeVisible();
   expect(api.keys[1]).toBe(api.keys[0]);
@@ -87,10 +87,10 @@ test("failed and expired jobs do not auto-submit",async({page})=>{
   await page.route("**/api/v1/generations",r=>{count++;return r.fulfill({json:base,status:202});});
   await page.route("**/api/v1/generations/"+id,r=>r.fulfill({json:{...base,status:"failed",pollAfterMs:null,errorCode:"WORKER_FAILURE"}}));
   await page.getByRole("button",{name:"Jalankan demo fixture"}).click();
-  await expect(page.getByRole("alert")).toContainText("Worker tidak dapat");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("Worker tidak dapat");
   await page.unroute("**/api/v1/generations/"+id);
   await page.route("**/api/v1/generations/"+id,r=>r.fulfill({status:410,json:{}}));
   await page.reload();
-  await expect(page.getByRole("alert")).toContainText("kedaluwarsa");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("kedaluwarsa");
   expect(count).toBe(1);
 });
