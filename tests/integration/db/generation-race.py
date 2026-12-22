@@ -13,7 +13,9 @@ p=subprocess.Popen(BASE+["-c","BEGIN; SET ROLE travel_planner_api; "+admit+"; SE
 try:
     for _ in range(60):
         if sql("SELECT count(*) FROM pg_stat_activity WHERE application_name='fixture_admission_race' AND wait_event='PgSleep'")=="1":break
-        if p.poll() is not None:raise RuntimeError("first admission exited")
+        if p.poll() is not None:
+            _,err=p.communicate()
+            raise RuntimeError("first admission exited: "+err)
         time.sleep(.05)
     else:raise RuntimeError("first admission lock missing")
     second=json.loads(sql("SET ROLE travel_planner_api; "+admit))
