@@ -147,3 +147,5 @@
 ## 2026-12-22 — WP-07.01 accepted; WP-07.02 mock quota ledger
 
 - Owner accepted WP-07.01 restricted decision and authorized mock-only WP-07.02; 20/36 approved. Added synthetic reservation/dispatch/settle/reap, private caps and rate limit, local adapter, tests and ADR-012. Live and phase exit blocked. No paid service, billing activation or deployment.
+
+- Verification: code 7af48f23e8b70cef4f5adbf54f2f3d1a0f31830f; local 182 unit, contract/lint/type/build and Database #11 SUCCESS (actual isolated PostgreSQL mock quota/socket/race and previous regressions). Review pending; 20/36 approved. Live remains blocked; no paid service, billing change or deployment.
