@@ -184,3 +184,6 @@
 
 ## 2026-12-22 — WP-08.03 fixture account lifecycle
 - Owner approved WP-08.02 and mock-only ADR-018 retention/reauth/backup/erase. Implemented server-side mock session revocation, explicit confirmation, staged resumable account erasure, job and link fences, local recovery, tombstones, and mock account UI. DB/browser tests added; CI verification pending. No live API, paid service or deployment.
+
+## 2026-12-22 — WP-08.03 verified; owner review pending
+- Database #18 and Foundation #27 SUCCESS: 212 unit, 27 production E2E, 72 discovery/mock E2E; actual PostgreSQL concurrent mutation/erase, reauth binding, fence/revoke, fault-injected rollback/retry, isolation, quota and tombstone expiry checks passed. Explicit local sweep verified. Duplicate DB #19 cancelled while queued. GitHub billable $0, within free allocation. No paid/live/billing activation/deployment.
