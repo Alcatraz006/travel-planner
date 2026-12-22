@@ -1,3 +1,4 @@
+import {planSchema} from "../../domain/itinerary/input";
 import {generationSchema} from "../../shared/contracts/generation-fixture";
 import {isSession} from "../../shared/contracts/guards";
 import type {Generation,GenerationRequest,Proposal} from "../../shared/contracts/generated";
@@ -46,7 +47,7 @@ export function accountable(proposal:Proposal,request:GenerationRequest){
   const accounted=[...proposal.days.flatMap(d=>d.items.map(i=>i.destinationId)),...proposal.unplaced.map(u=>u.destinationId)];
   const exact=(ids:string[])=>ids.length===expected.length&&new Set(ids).size===ids.length&&expected.every(id=>ids.includes(id));
   return proposal.dataMode==="fixture"&&proposal.routeValidation==="fixture_only"&&
-    JSON.stringify(proposal.input)===JSON.stringify(request.input)&&
+    JSON.stringify(planSchema.parse(proposal.input))===JSON.stringify(planSchema.parse(request.input))&&
     explicit.every(id=>candidates.includes(id))&&proposal.candidates.every(c=>{
       const s=request.input.selections.find(s=>s.destinationId===c.destinationId);
       if(s)return c.origin==="explicit"&&c.required===(s.required||request.input.requiredIds.includes(c.destinationId));

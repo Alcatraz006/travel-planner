@@ -19,7 +19,7 @@ describe("WP-08.01 scoped fixture edit",()=>{
     row.visitMinutes=15;row.locked=true;
     const q=create(base,d),r=solveFixtureEdit(q,base);expect(r.error).toBeNull();
     const item=r.result!.days.flatMap(day=>day.items).find(i=>i.destinationId===row.destinationId)!;
-    expect(item).toMatchObject({visitMinutes:15,startMinute:row.startMinute,locked:true});expect(r.result!.input.locks).toHaveLength(1);
+    expect(item).toMatchObject({visitMinutes:15,startMinute:row.startMinute,locked:true});expect(r.result!.input.locks).toHaveLength(1);expect(accountable(r.result!,q)).toBe(true);
     const bad={...q,edit:{...q.edit!,desiredItems:q.edit!.desiredItems.map(i=>i.destinationId===row.destinationId?{...i,startMinute:i.startMinute+10}:i)}};
     expect(solveFixtureEdit(bad,base).error).toBe("CONFLICT_REQUIRES_REVIEW");
   });
