@@ -62,5 +62,7 @@ if [[ "${TRAVEL_PLANNER_TEST_GENERATION:-0}" == 1 ]]; then
   psql -X -v ON_ERROR_STOP=1 -d travel_planner_test -f "$ROOT/tests/integration/db/mock-route-binding.sql"
   pnpm exec jiti tests/integration/db/mock-route-provider.ts
   psql -X -v ON_ERROR_STOP=1 -d travel_planner_test -f "$ROOT/supabase/migrations/20261222001500_fixture_trip_transactions.sql"
+  psql -X -v ON_ERROR_STOP=1 -d travel_planner_test -f "$ROOT/supabase/migrations/20261222001600_fixture_account_erase.sql"
   pnpm exec jiti tests/integration/db/trip-runtime.ts
+  pnpm exec jiti tests/integration/db/account-erase-runtime.ts
 fi

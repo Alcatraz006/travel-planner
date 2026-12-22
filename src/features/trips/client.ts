@@ -39,3 +39,9 @@ export async function guestProof(){
   if(!raw.ok)throw new TripError(raw.status);
   return z.strictObject({scope:z.literal("guest"),expiresAt:z.iso.datetime({offset:true}),csrfToken:z.string().min(1)}).parse(await raw.json()).csrfToken;
 }
+export async function getEraseStatus(){
+  try{return z.strictObject({state:z.enum(["pending","done"])}).parse(await json("/api/v1/mock-account/erase-status")).state;}
+  catch(e){if(e instanceof TripError&&(e.status===401||e.status===404))return null;throw e;}
+}
+export const reauthAccount=(code:string)=>json("/api/v1/mock-account/reauth","POST",{code});
+export const eraseAccount=()=>json("/api/v1/account","DELETE",{confirm:true});

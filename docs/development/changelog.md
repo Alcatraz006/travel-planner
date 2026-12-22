@@ -181,3 +181,6 @@
 
 ## 2026-12-22 — WP-08.02 verified; review pending
 - Foundation #26, Database #16/#17 and Mock account trip UI #1 all succeeded. 212 unit, 24 production E2E, 69 unique discovery E2E combined, actual transaction and independent connection CAS race, 410 expiry, owner-only import/list/patch/accept/read/delete and partial safeguards. Test-only extension added explicit guest import/browser return (3 viewports), independent SQL concurrency and expiry check. Free GitHub billable $0. No live provider/auth, billing, paid service or deployment.
+
+## 2026-12-22 — WP-08.03 fixture account lifecycle
+- Owner approved WP-08.02 and mock-only ADR-018 retention/reauth/backup/erase. Implemented server-side mock session revocation, explicit confirmation, staged resumable account erasure, job and link fences, local recovery, tombstones, and mock account UI. DB/browser tests added; CI verification pending. No live API, paid service or deployment.

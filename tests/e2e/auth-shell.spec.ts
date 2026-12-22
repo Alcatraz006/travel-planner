@@ -14,3 +14,16 @@ test("account and auth shell fail closed in production build",async({page,reques
   await page.goto("/auth");
   await expect(page.getByRole("heading",{name:"Masuk",exact:true,level:1})).toBeVisible();
 });
+
+test("WP-08.03 account erasure and reauth remain blocked in production",async({request})=>{
+ const headers={Origin:"http://127.0.0.1:4310","X-Mock-Account":"1"};
+ const responses=await Promise.all([
+  request.delete("/api/v1/account",{headers,data:{confirm:true}}),
+  request.post("/api/v1/mock-account/reauth",{headers,data:{code:"123456"}}),
+  request.get("/api/v1/mock-account/erase-status")
+ ]);
+ for(const response of responses){
+  expect(response.status()).toBe(503);expect(response.headers()["cache-control"]).toBe("no-store");
+  expect(response.headers()["set-cookie"]).toBeUndefined();
+ }
+});

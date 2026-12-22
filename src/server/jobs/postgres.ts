@@ -59,6 +59,12 @@ export class PostgresApiStore implements LocalApiStore{
     const schema=z.union([z.strictObject({kind:z.enum(["missing","expired","invalid_day","replay","limited"])}),z.strictObject({kind:z.literal("admitted"),proposal:proposalSchema})]);
     return schema.parse(this.client.query("SELECT private.admit_fixture_preview("+actorArgs(actor)+","+txt(key)+","+cast(uuid.parse(id),"uuid")+","+z.number().int().min(1).max(7).parse(day)+")"));
   }
+  accountSession(owner:string,hash:string,op:"create"|"verify"|"logout"|"reauth",expiry?:string){
+    return z.boolean().parse(this.client.query("SELECT to_jsonb(private.fixture_account_session("+cast(uuid.parse(owner),"uuid")+","+bytes(hash)+","+txt(op)+","+(expiry?cast(expiry,"timestamptz"):"NULL::timestamptz")+"))"));
+  }
+  eraseAccount(owner:string,hash:string,op:"status"|"begin"|"finish"){
+    return z.enum(["missing","pending","done","reauth"]).parse(this.client.query("SELECT to_jsonb(private.fixture_erase_account("+cast(uuid.parse(owner),"uuid")+","+bytes(hash)+","+txt(op)+"))"));
+  }
   tripCommand(owner:string,guest:string|null,op:string,trip:string|null,revision:string|null,key:string|null,hash:string|null,body:unknown,cursor:string|null,limit:number){
     const uid=(v:string|null)=>v===null?"NULL::uuid":cast(uuid.parse(v),"uuid");
     return this.client.query("SELECT private.fixture_trip_command("+[uid(owner),uid(guest),txt(z.enum(["list","read","create","patch","delete","revisions","revision","accept"]).parse(op)),uid(trip),uid(revision),key===null?"NULL::text":txt(key),hash===null?"NULL::bytea":bytes(hash),cast(JSON.stringify(body),"jsonb"),uid(cursor),z.number().int().min(1).max(50).parse(limit)].join(",")+")");
@@ -68,6 +74,7 @@ export class PostgresApiStore implements LocalApiStore{
 export class PostgresWorkerStore implements WorkerStore{
   private client:Client;
   constructor(config:SocketConfig){this.client=new Client(config,"travel_planner_worker");}
+  sweepErase(){return z.number().int().nonnegative().parse(this.client.query("SELECT to_jsonb(private.fixture_erase_sweep())"));}
   claim():Claim|null{
     const row=this.client.query("SELECT jsonb_build_object('id',id,'fence',fencing_token::text,'request',input_snapshot) FROM private.claim_job(1::smallint,'fixture-v0.1',2,interval '20 seconds')");
     if(row===null)return null;
