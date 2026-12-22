@@ -1,0 +1,16 @@
+{
+  "kind": "synthetic-only",
+  "actualParticipants": 0,
+  "permissions": {"recruit": false, "rollout": false, "deploy": false, "liveApi": false, "billing": false, "maxSpendIdr": 0},
+  "sessions": [
+    {"id":"SYN-01","mode":"manual","regionSelected":true,"attempts":[{"outcome":"ready","integrity":true,"elapsedSec":180}],"saved":true,"shared":true,"satisfaction":5,"recommendations":null,"baselineSec":420},
+    {"id":"SYN-02","mode":"manual","regionSelected":true,"attempts":[{"outcome":"ready","integrity":true,"elapsedSec":260}],"saved":false,"shared":false,"satisfaction":4,"recommendations":null,"baselineSec":350},
+    {"id":"SYN-03","mode":"manual","regionSelected":false,"attempts":[],"saved":false,"shared":false,"satisfaction":null,"recommendations":null,"baselineSec":null},
+    {"id":"SYN-04","mode":"auto","regionSelected":true,"attempts":[{"outcome":"ready","integrity":true,"elapsedSec":150}],"saved":true,"shared":false,"satisfaction":4,"recommendations":{"scheduled":5,"retained":4},"baselineSec":360},
+    {"id":"SYN-05","mode":"auto","regionSelected":true,"attempts":[{"outcome":"failed"},{"outcome":"ready","integrity":true,"elapsedSec":380}],"saved":false,"shared":false,"satisfaction":3,"recommendations":null,"baselineSec":340},
+    {"id":"SYN-06","mode":"auto","regionSelected":true,"attempts":[{"outcome":"ready","integrity":true,"elapsedSec":210}],"saved":true,"shared":true,"satisfaction":4,"recommendations":{"scheduled":4,"retained":3},"baselineSec":300}
+  ],
+  "incidents": [],
+  "simulatedQuotaUsed": 205,
+  "simulatedApiSpendIdr": 0
+}
