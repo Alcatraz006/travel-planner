@@ -1,3 +1,4 @@
+import {navigationLinks} from "./navigation";
 import {z} from "zod";
 import {randomUUID} from "node:crypto";
 import {fixture} from "../jobs/fixture";
@@ -41,7 +42,8 @@ export function projectPreview(raw:Proposal,dayIndex:number,snapshot:RouteCostSn
   });
   const known=legs.filter(l=>l.status==="fixture_only").length;
   if(known!==legs.length)warnings.push({code:"ROUTE_UNKNOWN",severity:"warning",affectedIds:[],message:"Sebagian atau seluruh durasi perjalanan belum diketahui.",suggestedAction:"REVIEW_DATA"});
-  return {...base,status:known===legs.length?"fixture_only":known?"partial":"unavailable",stops:points.map(p=>p.stop),legs};
+  const navigation=navigationLinks(points.map(({stop})=>({sequenceNo:stop.sequenceNo,kind:stop.kind,source:"fixture",publicQuery:null})),"fixture");
+  return {...base,dayNavigationUrl:navigation.dayNavigationUrl,status:known===legs.length?"fixture_only":known?"partial":"unavailable",stops:points.map((p,i)=>({...p.stop,navigationUrl:navigation.stops[i].navigationUrl})),legs};
 }
 export function previewHandler(store:PreviewStore|null,identity:GuestIdentity|null){
   return async(request:Request):Promise<Response>=>{

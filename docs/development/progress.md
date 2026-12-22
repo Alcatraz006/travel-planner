@@ -1,11 +1,11 @@
 # Travel Planner — Progress
 
 - Baseline: Phase 00/01 approved by user; PRD v0.2, technical docs v0.1, backlog v0.1, AGENTS v0.1. Operational decisions remain gated.
-- Implementation: 22/36 WP done (61.1%); WP-07.03 accepted. WP-07.04 mock implementation and database verification passed; owner review pending; live provider gate BLOCKED.
+- Implementation: 23/36 WP done (63.9%); WP-07.04 accepted. WP-07.05 mock route UI local tests passed; E2E CI pending; live provider gate BLOCKED.
 - Repository: Alcatraz006/travel-planner, private, verified read/push permissions, verified empty remote before initial publication. Owner explicitly approved initial commit and push to main; GitHub tree/commit is the authoritative synchronization evidence.
 - Environment: local/mock; no paid services or deploy; no cloud credentials.
 - Last verified: 22 Dec 2026 (Asia/Jakarta).
-- Current WP: WP-07.04 — Final verification/repair and route preview. Owner accepted WP-07.03 and authorized mock implementation, testing, docs, commit and push; no paid service, billing activation, live API or deployment.
+- Current WP: WP-07.05 — Map UI, ETA, keyless Google Maps URLs and fallback. Owner accepted WP-07.04 and authorized mock implementation, testing, docs, commit and push; no paid service, billing activation, live API or deployment.
 
 ## WP-02.01 — Foundation & Repository Setup
 
@@ -251,6 +251,10 @@ Status: done (local and actual isolated PostgreSQL verification passed; owner ac
 
 ## WP-07.04 — Final verification/repair and route preview
 
-Status: review (local and actual isolated database tests passed; owner acceptance pending). Mock final graph for both worker strategies, migration 013 scoped explicit refresh, null unknowns/no navigation, private marker/replay/rate limits. Revision scope fails closed until Phase 08. ADR-014 and [verification](evidence/WP-07.04/verification.md). 22/36 approved; no live API, billing, paid service or deployment.
+Status: done (local and actual isolated database tests passed; owner accepted). Mock final graph for both worker strategies, migration 013 scoped explicit refresh, null unknowns/no navigation, private marker/replay/rate limits. Revision scope fails closed until Phase 08. ADR-014 and [verification](evidence/WP-07.04/verification.md). 23/36 approved; no live API, billing, paid service or deployment.
 
-- Verification: e805f7b7d87415f9d2de04fde2343dd7bcf43a96; OpenAPI, lint/types, 196/196 unit, production build and production POST 503 no-store passed. Database #13 SUCCESS: https://github.com/Alcatraz006/travel-planner/actions/runs/51018864054. Logs confirm scoped preview/concurrent replay/cap/no-store, prior actual generation/worker/security/catalog/quota/provider regressions. No new browser E2E (no UI change; production endpoint smoke tested directly). Owner review pending, 22/36 approved; 23/36 upon approval.
+- Verification: e805f7b7d87415f9d2de04fde2343dd7bcf43a96; OpenAPI, lint/types, 196/196 unit, production build and production POST 503 no-store passed. Database #13 SUCCESS: https://github.com/Alcatraz006/travel-planner/actions/runs/51018864054. Logs confirm scoped preview/concurrent replay/cap/no-store, prior actual generation/worker/security/catalog/quota/provider regressions. No new browser E2E (no UI change; production endpoint smoke tested directly). Owner accepted; 23/36 approved (63.9%).
+
+## WP-07.05 — Mock route schematic, ETA and keyless navigation boundary
+
+Status: review pending (local checks passed, Foundation CI pending). ADR-015 and [verification](evidence/WP-07.05/verification.md). Explicit day preview/refresh only, exact stop ordering, fixture durations/null unknowns, flexible/offline/quota/error fallback, no persistence or provider I/O. Keyless URL helper denies fixture, excludes private anchors, mobile per-stop fallback for future approved public data. 23/36 accepted. Phase 07 live exit BLOCKED; no geographic map, real ETA or nav handoff verification; no paid service, billing or deployment.

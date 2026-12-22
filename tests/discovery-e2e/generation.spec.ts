@@ -1,5 +1,6 @@
 import {test,expect,type Page} from "@playwright/test";
 import {fixture} from "../../src/server/jobs/fixture";
+import {projectPreview} from "../../src/server/routes/preview";
 import {solveFixture} from "../../src/server/jobs/solver";
 import type {Generation,GenerationRequest} from "../../src/shared/contracts/generated";
 const region="/regions/4109bd10-491f-5206-bfd4-2cedc440d7dd";
@@ -156,4 +157,52 @@ test("Plan for Me no match shows honest partial without selection or auto retry"
   await expect(page.getByText(/Hasil demo sebagian/)).toBeVisible();
   expect(api.requests[0].input.selections).toEqual([]);
   expect(api.requests).toHaveLength(1);
+});
+
+test("WP-07.05 schematic order, explicit refresh, flexible day, offline and no provider requests",async({page,context})=>{
+  await open(page);await mocked(page,"ready");
+  const p=solveFixture({intent:"generate",input:fixture().input,cloudContext:null,edit:null}).result!;
+  const day=p.days.find(d=>d.items.length)!,flex=p.days.find(d=>!d.items.length)!;
+  const requests:string[]=[],external:string[]=[];
+  page.on("request",r=>{if(!r.url().startsWith("http://127.0.0.1:4319/"))external.push(r.url());});
+  await page.route("**/api/v1/routes/preview",async route=>{
+    requests.push(route.request().headers()["idempotency-key"]);
+    expect(route.request().headers()["x-csrf-token"]).toBe("test-token");
+    expect(route.request().postDataJSON()).toEqual({target:{kind:"proposal",generationId:id},dayIndex:day.dayIndex});
+    if(requests.length===3){await route.fulfill({status:429,json:{}});return;}
+    await route.fulfill({json:projectPreview(p,day.dayIndex,requests.length===2?{dataMode:"fixture",edges:[]}:undefined)});
+  });
+  await page.getByRole("button",{name:"Jalankan demo fixture"}).click();
+  await expect(page.getByRole("heading",{name:"Itinerary Bali · 3 hari"})).toBeVisible();
+  await page.getByRole("button",{name:"Rute",exact:true}).click();
+  const days=page.getByRole("navigation",{name:"Pilih hari rute"});
+  await days.getByRole("button",{name:"Hari "+day.dayIndex,exact:true}).click();
+  expect(requests).toHaveLength(0);
+  await page.getByRole("button",{name:"Muat pratinjau rute"}).click();
+  const list=page.getByRole("list",{name:"Urutan titik rute"});
+  await expect(list.getByRole("listitem")).toHaveCount(day.items.length+2);
+  const rendered=await list.locator("strong").allTextContents();
+  expect(rendered.slice(1,-1)).toEqual(day.items.map(i=>p.candidates.find(c=>c.destinationId===i.destinationId)!.name));
+  await expect(page.getByText("Navigasi Google Maps tidak tersedia untuk data fixture.",{exact:false})).toBeVisible();
+  await expect(page.locator("a[href*='google.com/maps']")).toHaveCount(0);
+  await expect(page.getByText(/Total durasi perjalanan fixture:/)).toBeVisible();
+  await page.getByRole("button",{name:"Refresh rute"}).click();
+  await expect(page.getByText("Total waktu tempuh belum diketahui.")).toBeVisible();
+  expect(new Set(requests).size).toBe(2);
+  await page.getByRole("button",{name:"Refresh rute"}).click();
+  await expect(page.getByRole("alert")).toContainText("Batas refresh");
+  expect(requests).toHaveLength(3);
+  await days.getByRole("button",{name:"Hari "+flex.dayIndex,exact:true}).click();
+  await expect(page.getByText("Hari fleksibel — tidak perlu rute.")).toBeVisible();
+  await expect(page.getByRole("button",{name:"Muat pratinjau rute"})).toHaveCount(0);
+  await days.getByRole("button",{name:"Hari "+day.dayIndex,exact:true}).click();
+  await context.setOffline(true);
+  await expect(page.getByText(/Sedang offline/)).toBeVisible();
+  await expect(page.getByRole("button",{name:"Muat pratinjau rute"})).toBeDisabled();
+  await context.setOffline(false);
+  await expect(page.getByRole("button",{name:"Muat pratinjau rute"})).toBeEnabled();
+  expect(requests).toHaveLength(3);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.reload();await expect(page.getByRole("heading",{name:"Itinerary Bali · 3 hari"})).toBeVisible();expect(requests).toHaveLength(3);
+  expect(external).toEqual([]);
 });
