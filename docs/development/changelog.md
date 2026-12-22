@@ -231,3 +231,7 @@
 - Owner accepted WP-09.03 and approved pilot profile, zero cost, quota and recovery conditions. Added manual-only disposable PostgreSQL load/restore harness, nearest-rank p95 and bounded concurrency unit tests, actual synthetic quota threshold observation.
 - First CI passed load/restore but failed obsolete unbound quota permission; corrected harness to use digest-bound function in final schema, retained original pre-binding regression. #2 SUCCESS: 140/140, search p95 20/35 ms, generation p95 2,694 ms (10 ready), quota warn 205/256 and block 256/256, RPO 0 for quiesced snapshot, RTO 5,213 ms, 31 tables and access checks. 233 local unit tests and lint/types passed; no app/migration changes. DB-22 mock verified, production/staging restore not authorized.
 - Actions billable USD 0, included USD 1.43/12. Owner review pending. No paid service, billing activation, API live or deployment.
+
+## WP-10.01 — mock release preparation
+- Owner accepted WP-09.04 and closed Phase 09 mock-only; 33/36 accepted.
+- Added strict offline approval/zero-cost plan, manual-only rehearsal test and release/rollback runbook. No app/schema change, no hosted system, real credential, production migration, live API or deployment. Local 248 unit/lint/types passed; actual mock compatibility/TLS/isolation/rollback/kill-switch CI pending. Real staging/production promotion NO-GO.

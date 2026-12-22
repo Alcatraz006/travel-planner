@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "mode": "mock",
+  "operation": "rehearsal-only",
+  "origin": "https://127.0.0.1:4443",
+  "upstreamPort": 4325,
+  "environments": [
+    {"name":"source","databaseSlot":"disposable-a","port":55434,"credentialSlot":"synthetic-a"},
+    {"name":"candidate","databaseSlot":"disposable-b","port":55435,"credentialSlot":"synthetic-b"}
+  ],
+  "provider": "mock",
+  "maxActualSpendIdr": 0,
+  "billingAuthorized": false,
+  "liveApiAuthorized": false,
+  "deploymentAuthorized": false,
+  "realMigrationAuthorized": false,
+  "productionReleaseAuthorized": false,
+  "productionLikeFlags": {"AUTH_MODE":"disabled","GENERATION_MODE":"disabled","CATALOG_MODE":"disabled","PWA_MODE":"disabled","ROUTE_PROVIDER":"mock"}
+}
