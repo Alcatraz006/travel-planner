@@ -242,7 +242,7 @@ test("WP-08.01 exact duration and lock review, session acceptance and reload",as
   expect(api.requests).toHaveLength(1);
   await panel.getByRole("button",{name:"Gunakan pratinjau"}).click();
   await expect(page.getByText("165 menit",{exact:true})).toBeVisible();
-  await expect(page.getByText(/Pratinjau digunakan pada sesi demo/)).toBeVisible();
+  await expect(page.locator("p.status-label").filter({hasText:/Pratinjau digunakan pada sesi demo/})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await page.reload();
   await expect(page.getByText("270 menit",{exact:true})).toBeVisible();
