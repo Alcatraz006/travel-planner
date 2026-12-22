@@ -207,3 +207,5 @@
 - Added install manifest and original icon set, loopback-only opt-in service worker registration, offline/ready/update indicators and supported-browser install prompt.
 - Added standalone read-only offline draft summary, manual reconnect/resume, exact seven static shell/icon assets in versioned Cache Storage, private/API/share network-only and no automatic reload or mutation replay.
 - Added policy unit tests, Chromium installability/cold recovery/cache privacy/update lifecycle E2E and production registration denial. ADR-021 and asset/evidence documentation; verification pending.
+
+- Verification: Mock PWA #1 baseline API/lint/types/226 unit/build/36 production E2E passed; 6/7 applicable PWA cases passed, desktop activation timing failed. Corrected test harness to release old probe clients (no application changes), Mock PWA #2 SUCCESS: 7/7 applicable PWA browser cases, two deliberate duplicate lifecycle skips, 12/12 targeted draft/share cases. Local HTTP checks and repeat lint/types passed. No paid/live service, billing activation or deployment. Pending owner review.
