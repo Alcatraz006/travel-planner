@@ -33,7 +33,7 @@ class Client{
       const c=localSocket(this.config.socket,this.config.port);
       const out=execFileSync("psql",["-X","-qAt","-w","-v","ON_ERROR_STOP=1","--host",c.socket,"--port",String(c.port),"--username",userInfo().username,"--dbname","travel_planner_test"],
         {encoding:"utf8",input:"SET statement_timeout='4s'; SET lock_timeout='3s'; SET ROLE "+this.role+"; "+sql+";\n",timeout:6000,maxBuffer:262144,
-        env:{PATH:process.env.PATH??"/usr/bin:/bin",LC_ALL:"C",PGCONNECT_TIMEOUT:"2",NODE_ENV:"development"},stdio:["pipe","pipe","pipe"]});
+        env:{PATH:process.env.PATH??"/usr/bin:/bin",LC_ALL:"C",PGCONNECT_TIMEOUT:"2",PGCLIENTENCODING:"UTF8",NODE_ENV:"development"},stdio:["pipe","pipe","pipe"]});
       const value=out.trim();return value?JSON.parse(value):null;
     }catch{throw Error("Local generation store unavailable");}
   }

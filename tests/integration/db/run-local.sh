@@ -8,9 +8,9 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 WORK="$(mktemp -d -t travel-planner-db.XXXXXXXX)"
 PORT=55432
 trap 'pg_ctl -D "$WORK/data" -w stop >/dev/null 2>&1 || true; rm -rf -- "$WORK"' EXIT
-initdb -D "$WORK/data" --auth=trust --no-locale >/dev/null
+initdb -D "$WORK/data" --auth=trust --no-locale --encoding=UTF8 >/dev/null
 pg_ctl -D "$WORK/data" -o "-c listen_addresses='' -k $WORK -p $PORT" -l "$WORK/server.log" -w start >/dev/null
-export PGHOST="$WORK" PGPORT="$PORT"
+export PGHOST="$WORK" PGPORT="$PORT" PGCLIENTENCODING=UTF8
 unset PGDATABASE PGUSER PGPASSWORD PGSERVICE PGSERVICEFILE PGHOSTADDR PGOPTIONS
 createdb travel_planner_test
 psql -X -v ON_ERROR_STOP=1 -d travel_planner_test -f "$ROOT/tests/integration/db/bootstrap.sql"
