@@ -214,3 +214,7 @@
 
 - Owner accepted WP-09.01. Added independent dual-mode journey, keyboard, role/accessibility tree, responsive and token contrast audit; mapped all 17 P0 requirements and 19 IA screens.
 - Added script-free recipient self-trip CTA with visible focus and unit coverage. No DB/API changes, live provider, paid service, billing activation or deployment. CI and manual AT gate pending.
+
+## 2026-12-23 — WP-09.02 automated mock verification
+- Foundation #29 passed API/lint/types/226 unit/build/HTTP/36 production E2E, 81/90 discovery; nine harness failures reproduced in focused #1. Corrected test expiry format, sRGB contrast conversion and heading wait only. Focused #2 passed 9/9; combined 352 unique passing tests, no new application changes in retest or database/API changes. Full Foundation rerun not performed.
+- Manual physical keyboard, real screen reader and non-Chromium checks remain open; owner mock checkpoint review pending. Included GitHub Actions usage USD 1.33/12, fully discounted; no paid service, billing activation, live API or deployment.
