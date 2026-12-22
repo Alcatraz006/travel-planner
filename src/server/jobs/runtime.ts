@@ -1,4 +1,4 @@
-import {localSocket,PostgresApiStore,PostgresWorkerStore} from "./postgres";
+import {localSocket,PostgresApiStore,PostgresWorkerStore,PostgresMockQuotaLedger} from "./postgres";
 export function fixtureConfiguration(){
   if(process.env.NODE_ENV!=="development"||process.env.GENERATION_MODE!=="local-fixture"||process.env.ROUTE_PROVIDER!=="mock"||process.env.AUTH_MODE!=="local-mock")return null;
   try{
@@ -9,3 +9,4 @@ export function fixtureConfiguration(){
 }
 export function configuredGenerationStore(){const c=fixtureConfiguration();return c?new PostgresApiStore(c):null;}
 export function configuredWorker(){const c=fixtureConfiguration();return c?new PostgresWorkerStore(c):null;}
+export function configuredMockQuotaLedger(){const c=fixtureConfiguration();return c?new PostgresMockQuotaLedger(c):null;}

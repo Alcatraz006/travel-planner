@@ -1,3 +1,4 @@
+import {mockBatchSchema,reservationSchema,type MockBatch,type MockOutcome,type MockQuotaLedger} from "../quota/mock-ledger";
 import {execFileSync} from "node:child_process";
 import {statSync,realpathSync} from "node:fs";
 import {userInfo} from "node:os";
@@ -67,4 +68,24 @@ export class PostgresWorkerStore implements WorkerStore{
   stage(c:Claim,stage:NonNullable<Generation["stage"]>){return z.boolean().parse(this.client.query("SELECT to_jsonb(private.fixture_job_stage("+claimArgs(c)+","+txt(stageSchema.parse(stage))+"))"));}
   finish(c:Claim,result:Proposal|null,error:SolverOutcome["error"]){return z.boolean().parse(this.client.query("SELECT to_jsonb(private.finish_fixture_generation("+claimArgs(c)+","+(result?cast(JSON.stringify(result),"jsonb"):"NULL::jsonb")+","+(error?txt(error):"NULL::text")+"))"));}
   retry(c:Claim){return z.boolean().parse(this.client.query("SELECT to_jsonb(private.retry_fixture_generation("+claimArgs(c)+"))"));}
+}
+
+export class PostgresMockQuotaLedger implements MockQuotaLedger{
+  private client:Client;
+  constructor(config:SocketConfig){this.client=new Client(config,"travel_planner_worker");}
+  private scope(batch:MockBatch){
+    const b=mockBatchSchema.parse(batch);
+    return cast(b.jobId,"uuid")+","+cast(b.fence,"bigint");
+  }
+  reserve(batch:MockBatch,retry:0|1){
+    const b=mockBatchSchema.parse(batch),r=z.union([z.literal(0),z.literal(1)]).parse(retry);
+    return reservationSchema.parse(this.client.query("SELECT private.mock_quota_reserve("+this.scope(b)+","+b.batch+","+r+","+b.origins+","+b.destinations+")"));
+  }
+  dispatch(batch:MockBatch,id:string){
+    return z.boolean().parse(this.client.query("SELECT to_jsonb(private.mock_quota_dispatch("+this.scope(batch)+","+cast(uuid.parse(id),"uuid")+"))"));
+  }
+  finish(batch:MockBatch,id:string,outcome:MockOutcome|"reconcile_full"){
+    return z.boolean().parse(this.client.query("SELECT to_jsonb(private.mock_quota_finish("+this.scope(batch)+","+cast(uuid.parse(id),"uuid")+","+txt(z.enum(["ok","timeout","429","reconcile_full"]).parse(outcome))+"))"));
+  }
+  reap(){return z.number().int().nonnegative().parse(this.client.query("SELECT to_jsonb(private.mock_quota_reap())"));}
 }

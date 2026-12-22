@@ -143,3 +143,7 @@
 
 - Owner accepted WP-06.02 and closed Phase 06; 19/36 approved (52.8%). Authorized documentation and commit/push only; no paid services, billing activation or deployment.
 - ADR-011, field-specific source/use matrix, zero-live-budget policy and threat checklist. Google Maps URLs recommended for external handoff; live API/SDK, demo credentials, provider-derived durable output, host and latency verification remain blocked. No runtime, API, schema, dependencies or workflow changes. Review pending.
+
+## 2026-12-22 — WP-07.01 accepted; WP-07.02 mock quota ledger
+
+- Owner accepted WP-07.01 restricted decision and authorized mock-only WP-07.02; 20/36 approved. Added synthetic reservation/dispatch/settle/reap, private caps and rate limit, local adapter, tests and ADR-012. Live and phase exit blocked. No paid service, billing activation or deployment.

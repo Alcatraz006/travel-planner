@@ -1,11 +1,11 @@
 # Travel Planner — Progress
 
 - Baseline: Phase 00/01 approved by user; PRD v0.2, technical docs v0.1, backlog v0.1, AGENTS v0.1. Operational decisions remain gated.
-- Implementation: 19/36 WP done (52.8%); WP-06.02 and Phase 06 exit accepted by owner. WP-07.01 decision documentation ready for review; live provider/Phase 07 live gate BLOCKED.
+- Implementation: 20/36 WP done (55.6%); WP-07.01 decision accepted with live provider gate BLOCKED. WP-07.02 mock quota implementation under verification.
 - Repository: Alcatraz006/travel-planner, private, verified read/push permissions, verified empty remote before initial publication. Owner explicitly approved initial commit and push to main; GitHub tree/commit is the authoritative synchronization evidence.
 - Environment: local/mock; no paid services or deploy; no cloud credentials.
 - Last verified: 22 Dec 2026 (Asia/Jakarta).
-- Current WP: WP-07.01 — Provider rights, budget, host, privacy & keys decision. Owner approved Phase 06 closure and authorized documentation, commit and push; no paid services, billing activation or deployment.
+- Current WP: WP-07.02 — Quota ledger service, admission & settlement. Owner accepted WP-07.01 and authorized mock implementation, tests, docs, commit and push; no paid services, billing activation or deployment.
 
 ## WP-02.01 — Foundation & Repository Setup
 
@@ -225,8 +225,15 @@ Status: done (all required local and CI checks passed; owner approved WP-06.02 a
 
 ## WP-07.01 — Provider rights, budget, host, privacy & keys decision
 
-Status: review (decision documentation only; live gate BLOCKED).
+Status: done (owner accepted decision documentation; live gate BLOCKED).
 
 - ADR-011, source/use matrix, zero-spend quota policy JSON and threat checklist; official provider/host documentation reviewed 22 Dec 2026. Recommend keyless Google Maps URLs handoff in WP-07.05, no actual external calls or map/ETA. Free Demo Key prototype-only and lacks route matrix; disabled. Normal API/SDK billing, data rights and restricted credentials unapproved.
 - Host remains local/mock; Vercel/Supabase candidates not provisioned; durable scheduling rights, production host/worker, egress, privacy/retention and measured live latency unresolved. No authorization for billing, paid service, credential, deployment, production publication or live calls.
-- See [verification](evidence/WP-07.01/verification.md). 19/36 approved (52.8%); upon owner acceptance of the blocked-live decision documentation, 20/36 (55.6%). WP-07.02 local/mock quota testing only after review. Phase 07 live exit unmet.
+- See [verification](evidence/WP-07.01/verification.md). 20/36 approved (55.6%). Owner approved WP-07.02 local/mock quota testing. Phase 07 live exit unmet.
+
+## WP-07.02 — Quota ledger service, admission & settlement
+
+Status: in_progress (local implementation; real DB verification pending; live blocked).
+
+- Migration 011 synthetic metric and server-derived actor, per-job/actor/global caps, rolling rate limit, unique batch/retry, original fence, conservative settle/reap. Server-only local socket adapter and synthetic result runner. No provider, no network, static fixture graph unchanged. See ADR-012 and [verification](evidence/WP-07.02/verification.md).
+- 20/36 approved; WP-07.02 not yet accepted. Live blocked; no paid service, billing, deployment or provider key.

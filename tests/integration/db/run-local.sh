@@ -53,4 +53,6 @@ if [[ "${TRAVEL_PLANNER_TEST_GENERATION:-0}" == 1 ]]; then
   python3 "$ROOT/tests/integration/db/generation-race.py"
   pnpm exec jiti tests/integration/db/generation-runtime.ts
   echo "WP-05.05 durable fixture generation integration passed"
+  psql -X -v ON_ERROR_STOP=1 -d travel_planner_test -f "$ROOT/supabase/migrations/20261222001100_mock_quota.sql"
+  python3 "$ROOT/tests/integration/db/mock-quota.py"
 fi
