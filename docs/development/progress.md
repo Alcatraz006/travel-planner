@@ -1,11 +1,11 @@
 # Travel Planner — Progress
 
 - Baseline: Phase 00/01 approved by user; PRD v0.2, technical docs v0.1, backlog v0.1, AGENTS v0.1. Operational decisions remain gated.
-- Implementation: 14/36 WP done (38.9%); WP-05.03 approved by owner. WP-05.04 implementation; verification pending.
+- Implementation: 14/36 WP done (38.9%); WP-05.03 approved by owner. WP-05.04 verified; owner review pending.
 - Repository: Alcatraz006/travel-planner, private, verified read/push permissions, verified empty remote before initial publication. Owner explicitly approved initial commit and push to main; GitHub tree/commit is the authoritative synchronization evidence.
 - Environment: local/mock; no paid services or deploy; no cloud credentials.
 - Last verified: 22 Dec 2026 (Asia/Jakarta).
-- Current WP: WP-05.04 — Bounded optimization, edit and repair (verification pending). Owner approved WP-05.03 and authorized WP-05.04 implementation, tests, commit and push; no paid services or deployment.
+- Current WP: WP-05.04 — Bounded optimization, edit and repair (review pending). Owner approved WP-05.03 and authorized WP-05.04 implementation, tests, commit and push; no paid services or deployment.
 
 ## WP-02.01 — Foundation & Repository Setup
 
@@ -170,9 +170,9 @@ Status: done (all required local/CI checks passed; owner accepted WP-05.03 on 22
 
 ## WP-05.04 — Local improvement, locked edit and bounded graph repair
 
-Status: implementation (verification pending).
+Status: review (all required local/CI checks passed; owner review pending).
 
 - Shared lexicographic objective and deterministic bounded neighborhoods; strict hard constraints and explicit candidate accounting. Manual only.
 - Exact-preserving edit preview or rescheduling with anchors; validate base, explicit selection and injected permission to remove/unlock/clear required/add; independent final replay.
 - Supplied graph snapshots, conservative affected-day repair and explicit unplaced; no external lookup, new dependency, API/UI/migration or persistence.
-- 12 new tests; local OpenAPI, lint, typecheck, 141/141 unit, build and both HTTP suites passed. See evidence/WP-05.04/verification.md and ADR-007. Manual CI checks pending. Next WP-05.05 after owner review.
+- 12 new tests; local OpenAPI, lint, typecheck, 141/141 unit, build and both HTTP suites passed. See evidence/WP-05.04/verification.md and ADR-007. Manual CI #16 passed at bbc09017692972af0b753090cc95a9753dfdeff9: https://github.com/Alcatraz006/travel-planner/actions/runs/50975330505. All 192 unit/browser cases passed (141 unit, 18 production and 33 development E2E), install/API/lint/types/build/both HTTP suites; no skips. GitHub Free billable $0, $0.34/$12 included compute, 0/0.5 GB storage, Actions $0 budget Usage blocked before dispatch. No billing changes, paid service or deployment. Existing Node 20 action deprecation (forced Node 24). 15/36 done (41.7%) after owner approval. Next WP-05.05 after owner review.

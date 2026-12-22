@@ -11,7 +11,12 @@ Date: 22 Dec 2026 (Asia/Jakarta). Baseline main 8dae684fd64e629a6d66702b9a0158b3
 ## Verification
 - Initial unit run: 141/141 passed (18 files).
 - Final local OpenAPI (24 ops, 52 schemas, six examples and generated DTOs), lint (removed unused test import), typecheck, 141/141 unit, production build and both discovery/point-resolve HTTP smoke modes passed. Local browser testing not claimed.
-- Before manual CI dispatch: GitHub Free billable $0, $0.34/$12 included compute, 0/0.5 GB storage, account Actions $0 budget Usage blocked; no settings changed. CI pending.
+- Before manual CI dispatch: GitHub Free billable $0, $0.34/$12 included compute, 0/0.5 GB storage, account Actions $0 budget Usage blocked; no settings changed. CI subsequently passed.
 
 ## Limitations
 Bounded heuristic, no guarantee of global optimum or minimal displaced candidates. Exact preview does not accept arbitrary duration changes; normalized authorized duration must match. Authority/base/permission injection is a domain contract, not API authentication. Verification uses supplied synthetic graph snapshots, not Google Maps or live estimates. No auto recommendation, job queue, database persistence, UI changes, new dependencies or deployment.
+
+## Final CI verification
+
+- Foundation verification #16, https://github.com/Alcatraz006/travel-planner/actions/runs/50975330505, job 157370347409 success. Exact checkout SHA verified in log: bbc09017692972af0b753090cc95a9753dfdeff9. All 18 workflow steps passed: frozen install, OpenAPI, lint, typecheck, 18 files/141 unit, build, both HTTP suites, 18 production and 33 development E2E. 192/192 unit/browser cases passed; no skips. Existing Node 20 runtime deprecation (checkout/setup-node v4 forced to Node 24) and punycode warnings did not fail verification. Free included allowance and $0 budget verified before dispatch, no billing changes or deployment.
+- Owner review pending. 14/36 done (38.9%), 15/36 (41.7%) after approval. Next WP-05.05 durable queue, worker, idempotency and lifecycle.
