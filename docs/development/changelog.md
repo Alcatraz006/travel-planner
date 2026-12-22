@@ -123,3 +123,8 @@
 - Owner accepted WP-05.06 and Phase 05 exit; 17/36 approved (47.2%).
 - Added pure optional candidate filter, deterministic scoring/reasons, bounded ranking, catalog rights adapter, 15 unit tests. Manual generation remains unchanged; integration deferred. Real Bali catalog duration unavailable, no fabricated recommendations.
 - Local OpenAPI, lint/types, 169 unit and production build passed; CI pending. No new dependency, API, migration, provider, paid service or deployment.
+
+## 2026-12-22 — WP-06.01 verified; owner review pending
+
+- Code 842632ff84451659a400e0613c1815eeda7014e2; Foundation #21 passed 235/235 unit/browser cases, all install/contract/lint/types/build/HTTP checks, Database #9 passed isolated real PostgreSQL regression. No new runtime/contract changes after code commit; documentation only.
+- No paid service/deployment; 17/36 approved; WP-06.01 review pending and WP-06.02 gated.
