@@ -17,3 +17,7 @@ Local: focused 7 unit tests, full 219 unit tests (31 files), lint, types and Ope
  
 ## Limitations
 Synthetic Bali only, no external assets or actual schedules. System font appearance varies by OS; within browser preview and PNG are identical. Title opt-in may reveal user-entered information. Copy/download cannot be remotely revoked. Mock-only render from accepted account trip, not guest proposals, not public share (WP-08.05). No paid service, live API, billing activation or deployment.
+
+## Foundation #28 initial regression
+- Implementation 0f5048a9f001a2ba2fca1d759745a585b8aa70ef. [Foundation #28](https://github.com/Alcatraz006/travel-planner/actions/runs/51085586021) failed discovery: 75/78 passed, 3 failed on the horizontal page overflow assertion (desktop/tablet/mobile); before that assertion both actual template PNGs matched their canvas bytes and screenshot checks passed. CI unit (219), 30 production E2E, build, types, lint, OpenAPI and HTTP passed.
+- Root cause: long unbroken destination text in the expanded accessible HTML summary can increase CSS grid min-content width. Scoped fix: minmax(0,1fr) visual grids, min-width:0, anywhere wrapping for summary/list/sections; Canvas width remains unchanged. Retest includes overflow diagnostic and all remaining stale/revoked download checks, plus account trip regression. No provider or DB change.

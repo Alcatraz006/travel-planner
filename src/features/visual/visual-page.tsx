@@ -68,12 +68,12 @@ export function VisualPage({tripId}:{tripId:string}){
     }catch{if(epoch.current===ticket){setSource(null);setReadyKey("");setMessage("Unduhan tidak tersedia. Periksa sesi atau muat ulang perjalanan.");}}
     finally{downloading.current=false;setBusy(false);}
   }
-  return <div className="stack"><div className="button-row"><ActionLink href="/trips" variant="secondary">Kembali ke perjalanan</ActionLink></div>
+  return <div className="stack visual-page"><div className="button-row"><ActionLink href="/trips" variant="secondary">Kembali ke perjalanan</ActionLink></div>
     <h1>Visual itinerary</h1><p>Poster ilustrasi dari revisi aktif yang telah disimpan. Bukan peta navigasi dan bukan jadwal perjalanan nyata.</p>
     {loading?<p role="status">Memeriksa revisi aktif…</p>:null}
     {message&&<p role="status">{message}</p>}
     {!source&&!loading&&<Button variant="secondary" onClick={()=>void refresh()}>Muat ulang revisi aktif</Button>}
-    {source&&<Card>
+    {source&&<Card className="visual-card">
       <h2>Revisi aktif {source.standard.version}</h2>
       <div role="group" aria-label="Pilih template" className="button-row">
         <Button variant={template==="journal"?"primary":"secondary"} aria-pressed={template==="journal"} disabled={busy} onClick={()=>{if(template!=="journal"){setReadyKey("");setRenderError("");setTemplate("journal");}}}>Journal</Button>
@@ -85,7 +85,7 @@ export function VisualPage({tripId}:{tripId:string}){
         {renderError&&<StatusLabel tone="warning">{renderError}</StatusLabel>}
         {!ready&&!renderError&&<p role="status">Menyiapkan pratinjau…</p>}
         <canvas key={renderKey} ref={canvas} className="poster-canvas" hidden={!ready} aria-label={"Poster "+template+" revisi "+poster.version+" — "+poster.days.length+" hari"} role="img"/>
-        <details><summary>Ringkasan poster dalam teks</summary><div className="stack"><h3>{poster.title}</h3><p>{poster.region} · {poster.zone}{poster.partial?" · Itinerary sebagian":""}</p>{poster.days.map(d=><section key={d.dayIndex}><h4>Hari {d.dayIndex}</h4>{d.items.length?<ul>{d.items.map((i,j)=><li key={j}>{i.start} · {i.name} · {i.duration}</li>)}</ul>:<p>Hari fleksibel</p>}</section>)}{poster.unplaced.length>0&&<section><h4>Belum terjadwal</h4><ul>{poster.unplaced.map((name,i)=><li key={i}>{name}</li>)}</ul></section>}</div></details>
+        <details className="poster-summary"><summary>Ringkasan poster dalam teks</summary><div className="stack"><h3>{poster.title}</h3><p>{poster.region} · {poster.zone}{poster.partial?" · Itinerary sebagian":""}</p>{poster.days.map(d=><section key={d.dayIndex}><h4>Hari {d.dayIndex}</h4>{d.items.length?<ul>{d.items.map((i,j)=><li key={j}>{i.start} · {i.name} · {i.duration}</li>)}</ul>:<p>Hari fleksibel</p>}</section>)}{poster.unplaced.length>0&&<section><h4>Belum terjadwal</h4><ul>{poster.unplaced.map((name,i)=><li key={i}>{name}</li>)}</ul></section>}</div></details>
         <Button disabled={!ready||busy} onClick={()=>void download()}>{busy?"Memeriksa revisi…":"Unduh PNG"}</Button>
         <Button variant="secondary" disabled={busy} onClick={()=>void refresh()}>Muat ulang revisi aktif</Button>
       </>}

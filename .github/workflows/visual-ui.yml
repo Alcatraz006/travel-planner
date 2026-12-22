@@ -1,0 +1,26 @@
+name: Mock visual itinerary UI verification
+
+# Manual only; free-tier quota and zero overage budget must be checked before dispatch.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-visual-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      ROUTE_PROVIDER: mock
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: npm install --global pnpm@11.25.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Verify mock visual itinerary and existing account trip UI
+        run: pnpm exec playwright test --config playwright.discovery.config.ts --grep 'WP-08.04|WP-08.02' --workers=1

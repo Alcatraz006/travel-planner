@@ -36,7 +36,9 @@ test("WP-08.04 actual Canvas preview, Journal/Minimal PNG and stale revision pro
   await page.getByRole("button",{name:"Minimal",exact:true}).click();
   await expect(download).toBeEnabled();const minimal=await getPng();expect(minimal.data).not.toBe(journal.data);
   expect(await save(minimal.data)).toBe("itinerary-revisi-1-minimal.png");
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  // Inspect the overflowing element types/dimensions only if this fails (no private text).
+  const overflow=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll("main *")].filter(el=>el.getBoundingClientRect().right>innerWidth+1).slice(0,6).map(el=>({tag:el.tagName,classes:el.getAttribute("class"),right:Math.round(el.getBoundingClientRect().right)}))}));
+  expect(overflow.scrollWidth<=overflow.width,JSON.stringify(overflow)).toBe(true);
   // Next download rechecks the active revision, refuses stale canvas and updates the preview.
   let unexpected=0;const listener=()=>{unexpected++;};page.on("download",listener);
   trip.activeRevision!.version=2;trip.activeRevision!.id="91000000-0000-4000-8000-000000000023";trip.activeRevisionId=trip.activeRevision!.id;trip.rowVersion++;

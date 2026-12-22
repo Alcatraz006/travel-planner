@@ -82,5 +82,8 @@
 .editor-panel select, .editor-panel input { max-width: 100%; }
 
 /* Canvas is shown at the available width, without stretching or clipping its file dimensions. */
-.poster-canvas { display: block; width: 100%; max-width: 1080px; height: auto; border: 1px solid var(--color-border); border-radius: var(--radius-card); margin-inline: auto; }
+.visual-page, .visual-card, .poster-summary .stack { grid-template-columns: minmax(0, 1fr); }
+.poster-summary { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.poster-summary section, .poster-summary li { min-width: 0; overflow-wrap: anywhere; }
+.poster-canvas { display: block; width: 100%; min-width: 0; max-width: 1080px; height: auto; border: 1px solid var(--color-border); border-radius: var(--radius-card); margin-inline: auto; }
 .poster-canvas[hidden] { display: none; }
