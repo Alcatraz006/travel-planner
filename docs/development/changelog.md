@@ -190,3 +190,6 @@
 
 ## 2026-12-22 — WP-08.04 Journal & Minimal renderer
 - Owner approved WP-08.03. Added mock-only IA-14 accepted active revision Canvas display/export, two original templates, dynamic 1080 px layout, privacy projection, optional title snapshot, stale revision refusal and reauthorization before local PNG download. No external assets, new API, DB migration, paid/live services or deployment. Added unit and browser cases; verification pending.
+
+## 2026-12-22 — WP-08.04 verified; owner review pending
+- Foundation #28 initial 3 long-text HTML summary overflow failures (75/78 discovery passed; 219 unit, 30 production E2E and other checks passed). Corrected scoped visual grid/wrapping; targeted visual UI #1 12/12 passed all three viewports including screenshot/PNG parity, active revision update and revoked access. Final local checks passed, combined 78 unique discovery tests pass. No DB/API change. GitHub billable $0; no paid/live services, billing activation or deployment.
