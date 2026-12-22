@@ -152,7 +152,7 @@ test("Plan for Me no match shows honest partial without selection or auto retry"
   await page.getByRole("radio",{name:"Minat tanpa destinasi cocok"}).click();
   await page.getByRole("button",{name:"Jalankan demo fixture"}).click();
   await expect(page.getByText("Tidak ada kandidat yang sesuai.")).toBeVisible();
-  await expect(page.getByText("Kandidat sesuai belum mencukupi",{exact:true})).toBeVisible();
+  await expect(page.getByText("Perlu perhatian: Kandidat sesuai belum mencukupi",{exact:true})).toBeVisible();
   await expect(page.getByText(/Hasil demo sebagian/)).toBeVisible();
   expect(api.requests[0].input.selections).toEqual([]);
   expect(api.requests).toHaveLength(1);
