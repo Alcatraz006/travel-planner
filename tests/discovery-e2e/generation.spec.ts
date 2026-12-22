@@ -283,3 +283,29 @@ test("WP-08.01 incompatible exact time cannot be accepted",async({page})=>{
   await panel.getByRole("button",{name:"Batalkan edit",exact:true}).click();
   await expect(page.getByText("270 menit",{exact:true})).toBeVisible();
 });
+
+test("WP-08.02 guest result explicit account import and login return",async({page})=>{
+  await open(page);await mocked(page,"ready");
+  let logged=false,imports=0;
+  await page.route("**/api/v1/mock-account",async r=>{
+    if(r.request().method()==="POST"){logged=true;return r.fulfill({json:{account:"a"}});}
+    return logged?r.fulfill({json:{account:"a"}}):r.fulfill({status:401,json:{}});
+  });
+  await page.route("**/api/v1/trips",async r=>{
+    expect(r.request().method()).toBe("POST");expect(r.request().headers()["x-csrf-token"]).toBe("test-token");expect(r.request().headers()["x-mock-account"]).toBe("1");
+    imports++;const b=r.request().postDataJSON();expect(b.generationId).toBe(id);expect(b.draft.input).toEqual(fixture().input);
+    const p=solveFixture(baselineRequest).result!,tripId="91000000-0000-4000-8000-000000000010",rid="91000000-0000-4000-8000-000000000011";
+    const revision={id:rid,tripId,version:1,baseRevisionId:null,acceptedAt:base.createdAt,status:p.status,titleSnapshot:b.draft.title,proposal:p,partialAcknowledged:false};
+    return r.fulfill({status:201,json:{id:tripId,title:b.draft.title,regionId:p.input.regionId,status:"saved",rowVersion:2,activeRevisionId:rid,updatedAt:base.createdAt,draft:b.draft,activeRevision:revision}});
+  });
+  await page.getByRole("button",{name:"Jalankan demo fixture"}).click();
+  await page.getByRole("button",{name:"Tinjau penyimpanan akun"}).click();
+  await page.getByLabel("Kode OTP fixture (123456)").fill("123456");
+  await page.getByRole("button",{name:"Masuk akun fixture",exact:true}).click();
+  await expect(page.getByText("Masuk akun demo A")).toBeVisible();
+  expect(imports).toBe(0);
+  await page.getByRole("button",{name:"Konfirmasi impor fixture"}).click();
+  await expect(page.getByText("Itinerary tersimpan pada akun fixture.")).toBeVisible();
+  expect(imports).toBe(1);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});

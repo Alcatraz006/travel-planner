@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import {spawn,execFileSync,type ChildProcess} from "node:child_process";
-import {randomBytes} from "node:crypto";
+import {spawn,execFile,execFileSync,type ChildProcess} from "node:child_process";
+import {createHash,randomBytes} from "node:crypto";
+import {promisify} from "node:util";
 import {setTimeout as delay} from "node:timers/promises";
 import {fixture} from "../../../src/server/jobs/fixture";
 import {canonicalRequest,generationSchema} from "../../../src/server/jobs/contracts";
@@ -112,6 +113,25 @@ async function main(){
  assert.equal(sql("SELECT has_function_privilege('anon','private.fixture_trip_command(uuid,uuid,text,uuid,uuid,text,bytea,jsonb,uuid,integer)','EXECUTE')"),"f");
  assert.equal(sql("SELECT has_table_privilege('travel_planner_api','private.fixture_revision_payloads','SELECT')"),"f");
  console.log("API-15/17 DB-08 ENG-28 cloud admission context and concurrent CAS, immutable revisions, replay, owner isolation passed");
+ // Actual independent psql connections race on the next row version (not only HTTP event-loop concurrency).
+ const q2={...q,input:current.draft.input,cloudContext:{tripId:trip.id,expectedRowVersion:current.rowVersion,baseRevisionId:current.activeRevisionId}};
+ const exp=await dto(await createCloud(a,"cloud-expired-00001",q2),202);assert.equal(runProcess(),"finished");
+ sql("UPDATE private.generation_jobs SET created_at=clock_timestamp()-interval '3 minutes',deadline_at=clock_timestamp()-interval '2 minutes',expires_at=clock_timestamp()-interval '1 minute' WHERE id='"+exp.id+"'");
+ const contextAccept=(generationId:string)=>({generationId,expectedRowVersion:current.rowVersion,baseRevisionId:current.activeRevisionId,partialAcknowledged:false});
+ assert.equal((await call(a,"/"+trip.id+"/revisions","POST","expired-accept-00001",contextAccept(exp.id))).status,410);
+ const c1=await dto(await createCloud(a,"cloud-race-next-0001",q2),202),c2=await dto(await createCloud(a,"cloud-race-next-0002",q2),202);assert.equal(runProcess(),"finished");assert.equal(runProcess(),"finished");
+ const raceSql=async(gid:string,key:string)=>{
+   const body=JSON.stringify(contextAccept(gid)),hash=createHash("sha256").update(body).digest("hex");
+   // All interpolated values are fixture UUIDs, constant safe key or generated hex.
+   const q="SET ROLE travel_planner_api; SELECT private.fixture_trip_command('60000000-0000-4000-8000-000000000001',NULL,'accept','"+trip.id+"',NULL,'"+key+"',decode('"+hash+"','hex'),convert_from(decode('"+Buffer.from(body).toString("hex")+"','hex'),'UTF8')::jsonb,NULL,20)";
+   const out=await promisify(execFile)("psql",["-X","-qAt","-v","ON_ERROR_STOP=1","-d","travel_planner_test","-c",q],{encoding:"utf8",timeout:15000});
+   return JSON.parse(out.stdout.trim()).kind as string;
+ };
+ const independent=await Promise.all([raceSql(c1.id,"db-race-next-000001"),raceSql(c2.id,"db-race-next-000002")]);
+ assert.deepEqual(independent.sort(),["conflict","created"]);
+ assert.equal(sql("SELECT count(*) FROM public.itinerary_revisions WHERE trip_id='"+trip.id+"'"),"3");
+ console.log("Independent PostgreSQL accept race exactly one winner; owned expired proposal 410 passed");
+
  // Partial and malformed proposal handling, no partial revision written on reject.
  const partialQ={...request,input:{...request.input,startPoint:null}};
  const pg=await dto(await post(guest,"partial-trip-000001",partialQ),202);assert.equal(runProcess(),"finished");const part=await dto(await read(guest,pg.id),200);assert.equal(part.status,"partial");assert.ok(part.result);
