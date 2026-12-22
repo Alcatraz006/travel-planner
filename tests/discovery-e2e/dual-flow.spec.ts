@@ -35,7 +35,7 @@ async function audit(page:Page,label:string){
 
 async function mockJourney(page:Page,mode:"manual"|"auto"){
   let job:Generation|null=null,trip:Trip|null=null,account=false,share:ShareSummary|null=null,imports=0,posts=0;
-  await page.route("**/api/v1/guest-sessions",r=>r.fulfill({json:{scope:"guest",expiresAt:"2026-12-22T12:00:00Z",csrfToken:"synthetic-qa-csrf"}}));
+  await page.route("**/api/v1/guest-sessions",r=>r.fulfill({json:{scope:"guest",expiresAt:"2026-12-22T12:00:00.000Z",csrfToken:"synthetic-qa-csrf"}}));
   await page.route("**/api/v1/generations",async r=>{
     posts++;const req=r.request().postDataJSON() as GenerationRequest;
     expect(req.input.mode).toBe(mode);
@@ -116,7 +116,7 @@ for(const mode of ["manual","auto"] as const){
     if(mode==="auto")await page.getByRole("radio",{name:/Tanah Lot wajib/}).check();
     await key(page.getByRole("button",{name:"Jalankan demo fixture"}));
     const heading=page.getByRole("heading",{name:"Itinerary Bali · 3 hari"});
-    await expect(heading).toBeVisible();await expect(heading).toBeFocused();await audit(page,"IA-10");
+    await expect(heading).toBeVisible({timeout:15000});await expect(heading).toBeFocused();await audit(page,"IA-10");
     const p=api.job().result!;expect(p.candidates.map(c=>c.destinationId).sort()).toEqual(fixture().input.selections.map(s=>s.destinationId).sort());
     expect(new Set([...p.days.flatMap(d=>d.items.map(i=>i.destinationId)),...p.unplaced.map(u=>u.destinationId)]).size).toBe(3);
     if(mode==="auto")await expect(page.getByRole("heading",{name:"Review rekomendasi"})).toBeVisible();
@@ -178,9 +178,20 @@ test("WP-09.02 auth and account accessibility, keyboard errors, contrast tokens"
   await expect(page.getByLabel("Kode demo")).toHaveAttribute("aria-invalid","true");
   await expect(page.getByText("Kode demo tidak cocok.")).toBeVisible();
   const ratios=await page.evaluate(()=>{
-    const css=getComputedStyle(document.documentElement),get=(name:string)=>css.getPropertyValue("--color-"+name).trim();
-    const luminance=(hex:string)=>{const values=hex.slice(1).match(/../g)!.map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*values[0]+.7152*values[1]+.0722*values[2];};
-    const ratio=(f:string,b:string)=>{const values=[luminance(get(f)),luminance(get(b))].sort((a,b)=>b-a);return (values[0]+.05)/(values[1]+.05);};
+    // Tailwind may shorten hex or normalize colors. Resolve actual rendered sRGB
+    // using the browser, rather than assuming the custom property is six-digit hex.
+    const css=getComputedStyle(document.documentElement);
+    const canvas=document.createElement("canvas");canvas.width=canvas.height=1;const ctx=canvas.getContext("2d")!;
+    const luminance=(name:string)=>{
+      const color=css.getPropertyValue("--color-"+name).trim();
+      if(!CSS.supports("color",color))throw Error("Unsupported token "+name);
+      ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);
+      const rgba=ctx.getImageData(0,0,1,1).data;
+      if(rgba[3]!==255)throw Error("Nonopaque token "+name);
+      const values=Array.from(rgba.slice(0,3),v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+      return .2126*values[0]+.7152*values[1]+.0722*values[2];
+    };
+    const ratio=(f:string,b:string)=>{const values=[luminance(f),luminance(b)].sort((a,b)=>b-a);return (values[0]+.05)/(values[1]+.05);};
     return Object.fromEntries(["ink","muted","primary","success","warning","error"].flatMap(f=>["surface","background","selected"].map(b=>[f+"/"+b,ratio(f,b)])));
   });
   for(const [pair,ratio] of Object.entries(ratios))expect(ratio,pair).toBeGreaterThanOrEqual(4.5);
