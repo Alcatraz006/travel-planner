@@ -172,3 +172,6 @@
 
 ## 2026-12-22 — WP-08.01 mock itinerary editor
 - Owner approved mock-only Phase 07 closure. Added scoped independent edit jobs, fixture duration/lock and candidate validation, move/add/remove/time controls, review and session-local acceptance; original proposal immutable. ADR-016, unit and responsive browser scenarios, additive SQL and integration tests. No live providers, paid services, billing or deployment. Local checks passed; actual CI verification pending.
+
+## 2026-12-22 — WP-08.01 verified; owner review pending
+- Database #14 revealed canonical key-order comparison defect; corrected with strict schema normalization and locked edit unit regression. Database #15 passed. Editor #1 found duplicate sibling React key and ambiguous status selector; namespaced keys and scoped selector. Editor #2 all 9/9 passed. Combined CI evidence (original Foundation #25 retained as failed, 60/63 discovery, 21/21 production E2E; targeted correction 9/9; 209 unit). Final local lint/types/build passed. GitHub billable usage $0 under existing free cap. WP-08.02 not begun.
