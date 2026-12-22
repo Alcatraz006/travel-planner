@@ -1,7 +1,7 @@
 # Travel Planner — Progress
 
 - Baseline: Phase 00/01 approved by user; PRD v0.2, technical docs v0.1, backlog v0.1, AGENTS v0.1. Operational decisions remain gated.
-- Implementation: 23/36 WP done (63.9%); WP-07.04 accepted. WP-07.05 mock route UI local tests passed; E2E CI pending; live provider gate BLOCKED.
+- Implementation: 23/36 WP done (63.9%); WP-07.04 accepted. WP-07.05 mock route UI and targeted browser verification passed; owner review pending; live provider gate BLOCKED.
 - Repository: Alcatraz006/travel-planner, private, verified read/push permissions, verified empty remote before initial publication. Owner explicitly approved initial commit and push to main; GitHub tree/commit is the authoritative synchronization evidence.
 - Environment: local/mock; no paid services or deploy; no cloud credentials.
 - Last verified: 22 Dec 2026 (Asia/Jakarta).
@@ -257,6 +257,6 @@ Status: done (local and actual isolated database tests passed; owner accepted). 
 
 ## WP-07.05 — Mock route schematic, ETA and keyless navigation boundary
 
-Status: review pending (local checks passed, Foundation CI pending). ADR-015 and [verification](evidence/WP-07.05/verification.md). Explicit day preview/refresh only, exact stop ordering, fixture durations/null unknowns, flexible/offline/quota/error fallback, no persistence or provider I/O. Keyless URL helper denies fixture, excludes private anchors, mobile per-stop fallback for future approved public data. 23/36 accepted. Phase 07 live exit BLOCKED; no geographic map, real ETA or nav handoff verification; no paid service, billing or deployment.
+Status: review (local and combined CI verification passed; owner acceptance pending). ADR-015 and [verification](evidence/WP-07.05/verification.md). Explicit day preview/refresh only, exact stop ordering, fixture durations/null unknowns, flexible/offline/quota/error fallback, no persistence or provider I/O. Keyless URL helper denies fixture, excludes private anchors, mobile per-stop fallback for future approved public data. 23/36 accepted. Phase 07 live exit BLOCKED; no geographic map, real ETA or nav handoff verification; no paid service, billing or deployment.
 
-- Foundation #24: contract/lint/types/unit/build/HTTP/production E2E (21/21) passed; discovery 51/54, three route tests failed on ambiguous alert locator. Corrected test selector only; added manual-only focused route UI workflow to conserve free quota. Focused run pending; owner review remains gated.
+- Foundation #24: contract/lint/types/unit/build/HTTP/production E2E (21/21) passed; discovery 51/54, three route tests failed on ambiguous alert locator. Corrected test selector only; added manual-only focused route UI workflow to conserve free quota. Focused run complete: Mock route UI #1 success, ce11957b61f96130dbb6faf263bf806a29e74e22, 3/3 across desktop/tablet/mobile, https://github.com/Alcatraz006/travel-planner/actions/runs/51067322021. No application changes between runs; combined evidence 202 unit + 21 production E2E + 54 discovery E2E = 277 cases. Foundation #24 remains failed on old locator; focused retest resolves three cases. No new database test since no DB or API contract change; previous DB #13 remains relevant. WP-07.05 mock owner review pending; 24/36 (66.7%) after acceptance. Phase 07 live exit gate remains BLOCKED; Phase 08 continuation needs explicit mock-only owner decision, not live closure.
