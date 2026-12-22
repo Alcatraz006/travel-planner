@@ -258,3 +258,5 @@ Status: done (local and actual isolated database tests passed; owner accepted). 
 ## WP-07.05 — Mock route schematic, ETA and keyless navigation boundary
 
 Status: review pending (local checks passed, Foundation CI pending). ADR-015 and [verification](evidence/WP-07.05/verification.md). Explicit day preview/refresh only, exact stop ordering, fixture durations/null unknowns, flexible/offline/quota/error fallback, no persistence or provider I/O. Keyless URL helper denies fixture, excludes private anchors, mobile per-stop fallback for future approved public data. 23/36 accepted. Phase 07 live exit BLOCKED; no geographic map, real ETA or nav handoff verification; no paid service, billing or deployment.
+
+- Foundation #24: contract/lint/types/unit/build/HTTP/production E2E (21/21) passed; discovery 51/54, three route tests failed on ambiguous alert locator. Corrected test selector only; added manual-only focused route UI workflow to conserve free quota. Focused run pending; owner review remains gated.

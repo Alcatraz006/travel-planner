@@ -190,7 +190,7 @@ test("WP-07.05 schematic order, explicit refresh, flexible day, offline and no p
   await expect(page.getByText("Total waktu tempuh belum diketahui.")).toBeVisible();
   expect(new Set(requests).size).toBe(2);
   await page.getByRole("button",{name:"Refresh rute"}).click();
-  await expect(page.getByRole("alert")).toContainText("Batas refresh");
+  await expect(page.locator(".route-panel").getByRole("alert")).toContainText("Batas refresh");
   expect(requests).toHaveLength(3);
   await days.getByRole("button",{name:"Hari "+flex.dayIndex,exact:true}).click();
   await expect(page.getByText("Hari fleksibel — tidak perlu rute.")).toBeVisible();

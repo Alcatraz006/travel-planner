@@ -165,3 +165,5 @@
 ## 2026-12-22 — WP-07.04 accepted; WP-07.05 mock route UI
 
 - Owner accepted WP-07.04; 23/36 approved (63.9%). Mock route schematic in results, explicit day refresh, validated DTO, unknown/flexible/offline/error states, no external request; pure keyless URL construction and mobile fallback guarded by independent public rights and fixture denial. ADR-015. Local API/lint/typecheck, 202 unit and build pass; Foundation E2E pending (local Chromium binary absent). Phase exit remains blocked; no live provider, paid service, billing or deployment.
+
+- Foundation #24 on 54223fbdb5fa3a8b546ef73195532d49ca361b48: all checks through production E2E 21/21 passed, discovery 51/54 passed; three new tests hit the ambiguous alert selector (quota message present alongside Next route announcer). Restricted selector to route panel, no runtime changes. Added manual-only focused route UI workflow to avoid repeating 51 passing cases and conserve free compute; focused run pending.
