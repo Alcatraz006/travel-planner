@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#165D54">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Draf offline | Travel Planner</title>
+  <link rel="icon" href="/pwa/icon-192-v1.png">
+  <link rel="stylesheet" href="/pwa/offline-v1.css">
+  <script src="/pwa/offline-v1.js" defer></script>
+</head>
+<body>
+  <header><img src="/pwa/icon-192-v1.png" width="36" height="36" alt=""><strong>Travel Planner</strong></header>
+  <main>
+    <p class="eyebrow">Pemulihan lokal · mock</p>
+    <h1>Perjalanan offline</h1>
+    <p role="status" id="connection">Memeriksa koneksi perangkat…</p>
+    <p>Ringkasan draf tersimpan di perangkat ini tetap dapat dibuka. Katalog, pembuatan itinerary, navigasi, akun, PNG dari akun, dan berbagi memerlukan koneksi.</p>
+    <div class="actions"><a class="resume" href="/trips">Coba sambungkan kembali</a><button id="refresh" type="button" class="secondary">Muat ulang draf lokal</button></div>
+    <section aria-labelledby="draft-heading">
+      <h2 id="draft-heading">Draf perangkat</h2>
+      <p role="status" id="draft-status">Memeriksa penyimpanan lokal…</p>
+      <div id="drafts"></div>
+    </section>
+    <p class="note">Halaman pemulihan hanya membaca ringkasan draf, tanpa mengubah atau menyalin data ke cache. Lanjutkan dan validasi draf secara lengkap di aplikasi setelah jaringan kembali.</p>
+  </main>
+</body>
+</html>

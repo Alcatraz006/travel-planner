@@ -1,0 +1,25 @@
+{
+  "license": "Original geometric icon artwork generated locally; first party, no external imagery or font.",
+  "assets": [
+    {
+      "path": "public/pwa/apple-touch-180-v1.png",
+      "sha256": "7d79fb9c921fc6d2a3c3d99d5cc04f0a9eefab1dbe651c0acfd57c7406ce19d7",
+      "bytes": 5547
+    },
+    {
+      "path": "public/pwa/icon-192-v1.png",
+      "sha256": "da0cbf19e455c8f23e6458cf7166dddde6156e48835e3650f3f2a680bde3d781",
+      "bytes": 5632
+    },
+    {
+      "path": "public/pwa/icon-512-v1.png",
+      "sha256": "98e06109965f5d2fc74409853b7f4f06097d5436cbbff0329776b2ab9a18447a",
+      "bytes": 15284
+    },
+    {
+      "path": "public/pwa/icon-maskable-512-v1.png",
+      "sha256": "98e06109965f5d2fc74409853b7f4f06097d5436cbbff0329776b2ab9a18447a",
+      "bytes": 15284
+    }
+  ]
+}

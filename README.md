@@ -71,3 +71,11 @@ Save or remove destinations from the region grid/detail or the draft's Places sc
 ### Trip setup (WP-04.03)
 
 Run local review with `AUTH_MODE=local-mock CATALOG_MODE=local-review APP_BASE_URL=http://127.0.0.1:4317 pnpm dev --hostname 127.0.0.1 --port 4317`. Select a method, review destinations, then **Lanjut ke preferensi**. Save the setup explicitly to IndexedDB DTO v3 (valid earlier versions migrate without losing selections); the itinerary action remains disabled. Point lookup is opt-in only and uses guest bootstrap plus CSRF, Origin, idempotency key and local rights-reviewed venues. Unknown labels can remain private and unresolved. Venue identity is not proof of route/coordinates. No GPS, real provider, live account, cloud sync or paid autocomplete. Both modes accept nullable dates/points; date-only arithmetic follows destination calendar. Existing discovery smoke includes point HTTP smoke and verifies production denial.
+
+## WP-09.01 — Mock PWA and offline recovery
+
+Run only on the secure loopback development origin:
+```sh
+PWA_MODE=local-mock AUTH_MODE=local-mock CATALOG_MODE=local-review ROUTE_PROVIDER=mock APP_BASE_URL=http://127.0.0.1:4329 pnpm dev --hostname 127.0.0.1 --port 4329
+```
+After the status says recovery is ready, use the browser's install option (if supported) or the in-app prompt when available. While offline, open the home/My Trips/guest wizard recovery shell; it shows read-only summaries of existing IndexedDB v3 drafts. Network-required actions are not queued and private/account/share/API content is never stored in Cache Storage. Reconnect to resume the full draft; unsupported records are retained until normal online validation. Existing hydrated local draft editing continues independently when available. Keep storage on this device; browser eviction or disabled storage may prevent recovery. No automatic reload: close all Travel Planner tabs to activate a waiting update. Production auto-registration remains disabled. See ADR-021 and the WP-09.01 verification evidence.

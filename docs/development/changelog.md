@@ -201,3 +201,9 @@
 - Added disposable DB/API integration, projection/HTML unit, responsive UI and production deny tests. ADR-020 records approved mock TTL and residual production gates; verification pending.
 
 - Verification: Database #20 and Share UI #1 successful; 223 unit, 3 production denial, 9 targeted viewport tests; DB-16/API-21/22 and prior deletion fence confirmed. Billable $0. WP-08.05 pending owner review and Phase 08 closure.
+
+## WP-09.01 — mock PWA/offline recovery
+
+- Added install manifest and original icon set, loopback-only opt-in service worker registration, offline/ready/update indicators and supported-browser install prompt.
+- Added standalone read-only offline draft summary, manual reconnect/resume, exact seven static shell/icon assets in versioned Cache Storage, private/API/share network-only and no automatic reload or mutation replay.
+- Added policy unit tests, Chromium installability/cold recovery/cache privacy/update lifecycle E2E and production registration denial. ADR-021 and asset/evidence documentation; verification pending.
