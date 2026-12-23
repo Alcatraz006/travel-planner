@@ -1,5 +1,5 @@
 # Baseline WP evidence index — mock checkpoint
-23 December 2026 WIB. Baseline IDs preserved, prior acceptance based on owner instructions and chronology in [progress](../../progress.md). Each prior verification file is referenced, not newly executed. WP-10.03 remains review pending.
+23 December 2026 WIB. Baseline IDs preserved, prior acceptance based on owner instructions and chronology in [progress](../../progress.md). Each prior verification file is referenced, not newly executed. Owner accepted WP-10.03 and closed the roadmap in mock scope: 36/36 accepted.
 
 | WP | Baseline title | Mock acceptance | Evidence |
 |---|---|---|---|
@@ -38,4 +38,4 @@
 | WP-09.04 | Performance, cost guard, metrics & recovery drill | Owner accepted (mock scope) | [Verification](../WP-09.04/verification.md) |
 | WP-10.01 | Staging readiness, compatible migration, release/rollback runbook | Owner accepted (mock scope) | [Verification](../WP-10.01/verification.md) |
 | WP-10.02 | Closed beta rollout and usability validation | Owner accepted (mock scope) | [Verification](../WP-10.02/verification.md) |
-| WP-10.03 | MVP decision, issues, retrospective and backlog vNext | Review pending | [Verification](../WP-10.03/verification.md) |
+| WP-10.03 | MVP decision, issues, retrospective and backlog vNext | Owner accepted (mock scope) | [Verification](../WP-10.03/verification.md) |

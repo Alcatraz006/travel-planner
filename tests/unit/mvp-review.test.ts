@@ -17,18 +17,18 @@ const backlog=read(resolve(root,"Travel-Planner-Backlog-vNext.md"));
 const ids=baseline.workPackages.map(w=>w.id);
 
 describe("WP-10.03 mock MVP review consistency",()=>{
-  it("preserves all 36 unique canonical WP IDs and indexes 35 mock approvals, one pending",()=>{
+  it("preserves all 36 unique canonical WP IDs and indexes 36 mock approvals, none pending",()=>{
     expect(ids.length).toBe(36);
     expect(new Set(ids).size).toBe(36);
-    expect(index.match(/\| Owner accepted \(mock scope\) \|/g)).toHaveLength(35);
-    expect(index.match(/\| Review pending \|/g)).toHaveLength(1);
+    expect(index.match(/\| Owner accepted \(mock scope\) \|/g)).toHaveLength(36);
+    expect(index.match(/\| Review pending \|/g)??[]).toHaveLength(0);
     for(const id of ids){
       expect(index).toContain(`| ${id} |`);
       expect(index).toContain(`../${id}/verification.md`);
-      if(id!=="WP-10.03")expect(existsSync(resolve(root,"evidence",id,"verification.md"))).toBe(true);
+      expect(existsSync(resolve(root,"evidence",id,"verification.md"))).toBe(true);
     }
-    expect(report).toContain("35/36 accepted (97.2%)");
-    expect(report).toContain("36/36 only after explicit checkpoint acceptance");
+    expect(report).toContain("36/36 accepted (100%)");
+    expect(report).toContain("closed Phase 10 and roadmap v0.1 in mock scope");
   });
   it("reconciles phase totals against the original machine baseline",()=>{
     expect(baseline.phases.reduce((total,p)=>total+p.workPackages,0)).toBe(36);

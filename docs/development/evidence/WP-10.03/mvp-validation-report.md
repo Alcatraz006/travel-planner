@@ -2,7 +2,7 @@
 23 December 2026 WIB · Mock/offline baseline · Owner decision: **ITERATE**
 
 ## Executive summary
-The Indonesia-first responsive web/PWA concept (working name Travel Planner; Bali pilot, rule-based manual and automatic itineraries, template illustrations, Google Maps first, free validation) is implemented and verified within fixture/local-review boundaries. Owner accepted WP-10.02, bringing **35/36 accepted (97.2%)** across Phase 02–10. WP-10.03 review pending; 36/36 only after explicit checkpoint acceptance. Phase 00/01 were approved design/documentation prerequisites and are excluded from this count. This is roadmap completion in mock scope, not feature-completeness or release-readiness percentage. Phase 10 actual exit gate is not met.
+The Indonesia-first responsive web/PWA concept (working name Travel Planner; Bali pilot, rule-based manual and automatic itineraries, template illustrations, Google Maps first, free validation) is implemented and verified within fixture/local-review boundaries. Owner explicitly accepted WP-10.03 and closed Phase 10 and roadmap v0.1 in mock scope, bringing **36/36 accepted (100%)** across Phase 02–10. Phase 00/01 were approved design/documentation prerequisites and are excluded from this count. This is roadmap completion in mock scope, not feature-completeness or release-readiness percentage. Phase 10 actual exit gate is not met.
 
 **Decision ITERATE**: the owner chose mock/offline preparation rather than release. Real staging, live provider calls, beta and production remain NO-GO. Actual participants 0; no empirical MVP validation, real cost estimate or launch date. No monetization, post-MVP features, billing activation, paid service, API live or deployment authorized. See [decision log](decision-log.md).
 
@@ -18,8 +18,8 @@ The Indonesia-first responsive web/PWA concept (working name Travel Planner; Bal
 | 07 Maps | 5/5 | source/use gate, mock quota/adapter, route validation and schematic/fallback, keyless link helper; [WP-07.01](../WP-07.01/verification.md), [WP-07.05](../WP-07.05/verification.md) | actual Google API/maps/navigation NOT verified, Phase exit live blocked |
 | 08 Management & Visual | 5/5 | fixture edits, explicit account save/import/delete, Journal/Minimal PNG, fixed-revision share/revoke; [WP-08.05](../WP-08.05/verification.md) | live accounts/storage/share and retention policy |
 | 09 PWA & QA | 4/4 | PWA shell/cache/offline, browser matrix, security regression, performance/recovery; [WP-09.04](../WP-09.04/verification.md) | physical installation/AT/advisory and live gates |
-| 10 Release/Validation | 2/3 | local migration/rehearsal, six scripted pilot sessions; [WP-10.01](../WP-10.01/verification.md), [WP-10.02](../WP-10.02/verification.md) | owner checkpoint, real staging/human beta/release blocked |
-| Total Phase 02–10 | 35/36 | 97.2% accepted; 100% only on owner approval | not a live rollout readiness score |
+| 10 Release/Validation | 3/3 | local migration/rehearsal, six scripted pilot sessions; [WP-10.01](../WP-10.01/verification.md), [WP-10.02](../WP-10.02/verification.md) | real staging/human beta/release blocked |
+| Total Phase 02–10 | 36/36 | 100% accepted in mock scope | not a live rollout readiness score |
 
 The [baseline WP index](wp-evidence-index.md) reconciles all 36 IDs, not newly executed tests. For P0 scope, [WP-09.02 traceability](../WP-09.02/traceability.md) maps all 17 FR (01–14, 19–21) and 19 IA screens. P1 FR-15–17, P2 FR-18 and monetization remain deferred. API contract 24 operations, 52 schemas and 6 examples validated; [canonical matrix](../WP-09.03/canonical-regression.md) tracks 79 IDs (23 DB, 26 API, 30 ENG); DB-22 mock restore covered in WP-09.04. Mapping to prior direct/composed evidence is not 79 newly executed independent tests or production security certification.
 
@@ -59,4 +59,4 @@ Technical success (overall/auto) and satisfaction (auto) intentionally miss PRD 
 No unresolved critical/high finding recorded in exercised mock tests, but review gaps are not demonstrated defect absence. See [retrospective](retrospective.md), [proposed backlog](../../Travel-Planner-Backlog-vNext.md) and [release runbook](../WP-10.01/release-runbook.md).
 
 ## Acceptance and next step
-Work package verifies segmentation, target comparison and sample limitation; owner ITERATE recorded; prioritized backlog and explicit no-auto-approval. Mock checkpoint acceptance still requested. Recommend VN-01 only as candidate after separate approval; no work begun. Actual launch must remain blocked; final Phase 10 mock closure explicitly approved separately from any real staging or beta. See [verification](verification.md).
+Work package verifies segmentation, target comparison and sample limitation; owner ITERATE recorded; prioritized backlog and explicit no-auto-approval. Mock checkpoint and Phase 10 / roadmap v0.1 closure explicitly approved. Recommend VN-01 only as candidate after separate approval; no work begun. Actual launch must remain blocked; final Phase 10 mock closure is approved separately from any real staging or beta. See [verification](verification.md).

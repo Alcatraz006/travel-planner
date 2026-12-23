@@ -1,12 +1,12 @@
 # MVP decision log — WP-10.03
-23 December 2026 (WIB) · owner decision recorded, mock review pending
+23 December 2026 (WIB) · owner decision and mock roadmap closure approved
 
 | Decision | Record |
 |---|---|
 | Owner decision | **ITERATE** — continue preparation and targeted improvement in mock/offline scope (explicit answer to WP-10.03 decision question). |
 | Authorization now | WP-10.03 review, tests, documentation, commit and push only. |
 | Prior acceptance | WP-10.02 accepted in mock scope; 35 of 36 work packages accepted. |
-| Recommended checkpoint | Accept mock baseline after owner review of this WP, not production release. |
+| Recommended checkpoint | Owner explicitly accepted WP-10.03 and closed Phase 10 / roadmap v0.1 in mock scope; not production release. |
 | Actual staging, human beta, production | **NO-GO / blocked**. No automatic environment provisioning, participant recruitment, live APIs, billing, paid service or deployment. |
 | New work | vNext is a proposal queue only; each work package and any material new access/approval require explicit authorization. No monetization or post-MVP feature approved. |
 
@@ -21,4 +21,4 @@
 - ITERATE: chosen; prioritize verification/readiness and evidence-dependent UX hypotheses, preserve current scope.
 - PAUSE: acceptable if no permitted/valuable next step, or any actual safety incident or unresolved cost/risk makes further work inappropriate.
 
-Revisit only after the separately approved next candidate's acceptance criteria and evidence; no transition from mock to live based on tests, elapsed time, or roadmap completion. Any later real rollout needs separate rights, privacy, security, infrastructure, participant and budget decisions, as well as real validation evidence. No automatic vNext start, production action or change to baseline PRD/backlog. WP-10.03 checkpoint approval and Phase 10 mock-only closure still pending.
+Revisit only after the separately approved next candidate's acceptance criteria and evidence; no transition from mock to live based on tests, elapsed time, or roadmap completion. Any later real rollout needs separate rights, privacy, security, infrastructure, participant and budget decisions, as well as real validation evidence. No automatic vNext start, production action or change to baseline PRD/backlog. WP-10.03 checkpoint and Phase 10 mock-only closure explicitly approved on 23 December 2026 WIB. Roadmap 36/36 accepted; no vNext, paid services, billing, live API, deployment or actual beta without separate approval.
