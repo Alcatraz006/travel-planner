@@ -1,11 +1,11 @@
 # Travel Planner — Progress
 
 - Baseline: Phase 00/01 approved by user; PRD v0.2, technical docs v0.1, backlog v0.1, AGENTS v0.1. Operational decisions remain gated.
-- Implementation: 23/36 WP done (63.9%); WP-07.04 accepted. WP-07.05 mock route UI and targeted browser verification passed; owner review pending; live provider gate BLOCKED.
+- Implementation: 35/36 WPs accepted (97.2%) in mock scope; WP-10.02 accepted. WP-10.03 review pending; 36/36 only after owner acceptance. Actual live release gate BLOCKED.
 - Repository: Alcatraz006/travel-planner, private, verified read/push permissions, verified empty remote before initial publication. Owner explicitly approved initial commit and push to main; GitHub tree/commit is the authoritative synchronization evidence.
 - Environment: local/mock; no paid services or deploy; no cloud credentials.
-- Last verified: 22 Dec 2026 (Asia/Jakarta).
-- Current WP: WP-07.05 — Map UI, ETA, keyless Google Maps URLs and fallback. Owner accepted WP-07.04 and authorized mock implementation, testing, docs, commit and push; no paid service, billing activation, live API or deployment.
+- Last verified: 23 Dec 2026 (Asia/Jakarta).
+- Current WP: WP-10.03 — MVP review and vNext (mock). Owner chose ITERATE; checkpoint and mock Phase 10 closure pending. No actual staging, paid service, billing activation, live API, deployment or human beta. vNext proposed only; no new WP authorized.
 
 ## WP-02.01 — Foundation & Repository Setup
 
@@ -321,3 +321,9 @@ Owner accepted WP-09.04 and closed Phase 09 in mock scope; 33/36 accepted (91.7%
 
 ## WP-10.02 — Mock closed beta protocol and usability validation rehearsal
 Owner accepted WP-10.01 mock-only (34/36, 94.4%); approval for WP-10.02 mock protocol, tests/docs/push only, explicitly no actual recruitment, human beta, paid services, billing, live API or deployment. Created [pilot protocol](evidence/WP-10.02/pilot-protocol.md), [blank consent/feedback](evidence/WP-10.02/consent-feedback.md), six synthetic profiles and strict aggregate evaluator with primary manual/auto segments. 31/31 new policy/math/stop tests; local API 24/52/6, lint/types, 279/279 units, build pass. Synthetic aggregate 5/6 activation, median TTV 210s, 5/6 technical success, 5/5 integrity, 3/5 save-share, satisfaction 4/5 (auto 3.67), auto retained 7/9, Rp0 simulated; 205/256 quota warning. **REVIEW_REQUIRED** intentionally (technical success and auto satisfaction miss targets); no actual UX observation or bug inferred. STOP controls tested; positive control cannot authorize rollout. No new app/DB/CI, no workflow dispatch or external analytics. Actual participants 0, real beta/staging/production NO-GO, production/manual accessibility/advisory/data rights gates remain open. [Verification](evidence/WP-10.02/verification.md). Mock work package **verified; owner checkpoint review pending**; 35/36 (97.2%) only after acceptance. WP-10.03 not started; owner decision to continue/iterate/pause separate.
+
+
+## WP-10.03 — MVP review, decision, retrospective and backlog vNext (mock)
+Owner accepted WP-10.02 (35/36, 97.2%) and explicitly chose **ITERATE**: continue preparation and improvement in mock/offline scope without authorizing new work or rollout. [MVP Validation Report](evidence/WP-10.03/mvp-validation-report.md), [decision log](evidence/WP-10.03/decision-log.md), [retrospective](evidence/WP-10.03/retrospective.md), [WP evidence index](evidence/WP-10.03/wp-evidence-index.md) and [proposed vNext](Travel-Planner-Backlog-vNext.md) with JSON companion. Compared prior fixture metrics by mode, targets/denominators and sample caveat; actual participants 0, no empirical beta. Reconciled 36 baseline WPs, prior 35 verified evidence paths, 17 P0/19 IA/79 canonical mapping references; corrected stale top-level progress summary without changing chronology. vNext includes five offline proposals, five blocked live gates, one deferred post-MVP scope. VN-01 suggested next, not begun; actual staging/production and real participant consent/closed beta NO-GO; no paid services, billing, live API, deployment or monetization. Review-only code/docs/tests; no app/schema/dependency/CI changes. [Verification](evidence/WP-10.03/verification.md). Mock closure and 36/36 (100% of roadmap checkpoints, not production readiness) explicitly require owner approval.
+
+- WP-10.03 **mock verification passed; owner final checkpoint and Phase 10 mock closure pending**. 11/11 new review consistency tests included in 290/290 local units across 38 files, API 24/52/6, lint/types, telemetry-disabled mock build passed. No app/runtime/dependency/DB/CI changes; previous DB/Playwright evidence retained, not rerun. No workflow dispatch. 35/36 accepted; 36/36 only after approval. ITERATE decision recorded; no auto-authorized vNext or actual release. VN-01 proposed only.

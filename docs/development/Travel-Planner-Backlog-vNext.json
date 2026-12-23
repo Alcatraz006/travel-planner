@@ -1,0 +1,32 @@
+{
+  "version": "0.2-proposal",
+  "date": "2026-12-23",
+  "decision": "ITERATE",
+  "status": "proposed_not_authorized",
+  "sourceBaseline": "Travel-Planner-Development-Backlog-v0.1.json",
+  "nextWorkAuthorized": false,
+  "promotionAuthorized": false,
+  "policy": {
+    "maxSpendIdr": 0,
+    "paidServices": false,
+    "billing": false,
+    "liveApi": false,
+    "deployment": false,
+    "realParticipants": false,
+    "monetization": false,
+    "postMvpFeatures": false
+  },
+  "items": [
+    {"id":"VN-01","priority":"P0","kind":"readiness","title":"Audit artefak fixture dan strategi pemisahan build","state":"proposal_offline","dependsOn":[],"evidence":"evidence/WP-10.01/release-runbook.md","acceptance":"Inventaris fixture code, demo routes/assets, server/client bundles; uji exclusion dan fail-closed pada build lokal, bukan deployment; dokumentasi perubahan kontrak jika perlu.","approval":"Persetujuan WP baru sebelum perubahan apa pun."},
+    {"id":"VN-02","priority":"P0","kind":"readiness","title":"Manual accessibility dan browser/device matrix","state":"proposal_offline","dependsOn":[],"evidence":"evidence/WP-09.02/traceability.md","acceptance":"Uji keyboard fisik dan assistive technology pada kedua mode dan layar penting; Chromium/non-Chromium/perangkat yang tersedia; catat gap perangkat dan temuan, jangan klaim WCAG jika tidak lengkap.","approval":"WP baru; perangkat/audit lingkungan yang tersedia, tanpa peserta beta."},
+    {"id":"VN-03","priority":"P0","kind":"readiness","title":"Dependency advisory dan tinjauan keamanan","state":"proposal_offline","dependsOn":[],"evidence":"evidence/WP-09.03/verification.md","acceptance":"Inventaris dependency terkunci; review advisory dari sumber tepercaya yang tersedia setelah izin penggunaan yang diperlukan; catat severity, reachability, keputusan remediation dan regresi, jangan klaim bersih jika database advisory tidak tersedia.","approval":"WP baru; akses sumber advisory terpisah jika diperlukan; tidak mengaktifkan produk berbayar."},
+    {"id":"VN-04","priority":"P0","kind":"readiness","title":"Katalog Bali dan hak publikasi","state":"proposal_offline","dependsOn":[],"evidence":"evidence/WP-03.01/verification.md","acceptance":"Audit field provenance, atribut, gambar, penggunaan share/export, missing fields dan kriteria kelengkapan; susun keputusan izin; tidak publish katalog tanpa approval.","approval":"WP baru; izin sumber/publikasi terpisah."},
+    {"id":"VN-05","priority":"P1","kind":"hypothesis","title":"Kejelasan status retry, rekomendasi dan discovery","state":"proposal_offline","dependsOn":[],"evidence":"evidence/WP-10.02/verification.md","acceptance":"Susun skenario inspeksi lokal untuk status retry, perbedaan kandidat, abandonment dan consent share; verifikasi task/edge dengan fixture; perubahan UI hanya bila temuan nyata terkonfirmasi. Tidak menganggap data fiktif sebagai defect.","approval":"WP baru; tidak merekrut peserta."},
+    {"id":"VN-06","priority":"P0","kind":"live_gate","title":"Keputusan hak routing dan batas biaya nol","state":"blocked_separate_approval","dependsOn":["VN-04"],"evidence":"evidence/WP-07.01/verification.md","acceptance":"Tinjau kontrak berlaku, derived data/export, atribusi, alternatif tanpa billing dan hard quota; jika tidak ada opsi diizinkan, tetap mock dan NO-GO.","approval":"Izin dan kebijakan biaya terpisah; live API/billing dilarang saat ini."},
+    {"id":"VN-07","priority":"P0","kind":"live_gate","title":"Identity, retention, privacy dan operasi penghapusan aktual","state":"blocked_separate_approval","dependsOn":["VN-03"],"evidence":"evidence/WP-08.03/verification.md","acceptance":"Verifikasi real auth/OTP, identity isolation, retention, backup/delete/revoke dengan kebijakan owner; tidak ada data pribadi aktual sampai approval.","approval":"Kebijakan privasi, layanan, credential dan pengujian terpisah."},
+    {"id":"VN-08","priority":"P0","kind":"live_gate","title":"Readiness infrastruktur dan release nyata","state":"blocked_separate_approval","dependsOn":["VN-01","VN-03","VN-04","VN-06","VN-07"],"evidence":"evidence/WP-10.01/release-runbook.md","acceptance":"Setelah approval: isolasi staging/DB/key, HTTPS, worker, rate/cost guard, security smoke, restore/rollback/reapply dan monitoring; host/worker compatibility dan anggaran diverifikasi. Jika biaya/billing diperlukan, jangan lanjut dalam kebijakan saat ini.","approval":"Persetujuan provisioning, migrasi dan deployment terpisah, tidak diberikan."},
+    {"id":"VN-09","priority":"P0","kind":"live_gate","title":"Prototype usability dengan partisipan nyata","state":"blocked_separate_approval","dependsOn":["VN-02","VN-03","VN-04"],"evidence":"evidence/WP-10.02/pilot-protocol.md","acceptance":"5–8 peserta dewasa yang berizin, lingkungan aman, consent/retention, dua mode dan evaluasi sesungguhnya; laporkan denominator dan ketidakpastian.","approval":"Rekrutmen, consent, pengumpulan data dan environment perlu izin terpisah; peserta nyata dilarang saat ini."},
+    {"id":"VN-10","priority":"P0","kind":"live_gate","title":"Closed beta terbatas dan keputusan production","state":"blocked_separate_approval","dependsOn":["VN-02","VN-08","VN-09"],"evidence":"evidence/WP-10.02/pilot-protocol.md","acceptance":"Persetujuan invite/cap, validasi KPI real, stop rules, biaya, triage dan owner GO/ITERATE/PAUSE; production tetap NO-GO hingga approval release terpisah.","approval":"Beta nyata dan deployment tidak diizinkan; approval tersendiri."},
+    {"id":"VN-11","priority":"P2","kind":"deferred","title":"Post-MVP FR-15–18 dan monetisasi","state":"deferred_not_approved","dependsOn":["VN-10"],"evidence":"../product/PRD-Travel-Planner-v0.2.md","acceptance":"Evaluasi kebutuhan setelah bukti nyata; Apple Maps, PDF, budget planner, replanning, social import, collaboration, monetisasi tetap deferred; bukan izin implementasi.","approval":"Keputusan produk baru, perubahan scope dan anggaran terpisah."}
+  ]
+}

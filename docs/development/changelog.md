@@ -241,3 +241,8 @@
 ## 2026-12-23 — WP-10.02 mock usability protocol
 - Owner accepted WP-10.01 mock checkpoint (34/36). Added offline six-session (3 manual/3 auto) fixture, strict schema, aggregate evaluator/CLI and 31 unit cases; protocol mapped to 19 IA screens, consent and feedback blank templates, metric dictionary and stop gates.
 - 279/279 local unit cases, API 24/52/6, lint/types and build passed. Intentional REVIEW_REQUIRED for scripted tech success/auto satisfaction below PRD targets; no human observation or live beta; real consent, rollout and release gates open. No app/data schema/deps/CI change or workflow dispatch, no spend/live API/billing/deployment. Owner review pending.
+
+## 2026-12-23 — WP-10.03 mock MVP review and vNext
+- Owner approved WP-10.02 (35/36) and chose ITERATE for mock/offline preparation. Added MVP Validation Report, decision log, retrospective, 36-ID evidence index and prioritized vNext Markdown/JSON proposal; baseline untouched. Synthetic metrics are not real UX findings; actual participants zero.
+- Corrected stale Phase 07 progress header. Five offline proposals, five blocked live gates, one deferred post-MVP item; none authorized. Mock-only Phase 10 / roadmap closure pending explicit acceptance; actual beta/staging/production NO-GO, no paid service, billing, live API, deployment or monetization. No runtime, dependency, database or CI change.
+- Final local WP-10.03 verification: 11 new review checks, 290/290 total units (38 files), API 24/52/6, lint, typecheck, build passed; no DB/Playwright redispatch or runtime changes. No participant, live API, billing, paid service or deployment. Mock acceptance remains pending.
